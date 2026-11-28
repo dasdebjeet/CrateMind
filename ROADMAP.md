@@ -44,7 +44,7 @@
 
 ## v0.3 — DQN baseline
 - [x] Add a fixed-size 8×8, four-plane Sokoban state encoder with bounds validation and unit tests.
-- [ ] Add a browser TensorFlow.js Q-network and bounded one-step TD training agent.
+- [x] Add an isolated browser TensorFlow.js online Q-network and bounded one-step TD training agent with Huber loss.
 - [ ] Test greedy/exploratory action selection, terminal targets, finite training metrics, and tensor disposal.
 - [ ] Compare DQN against Q-learning and SARSA on the same six-level evaluation matrix.
 - [ ] Add DQN as an isolated dashboard option after the engine is validated.

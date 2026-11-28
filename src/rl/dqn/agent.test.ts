@@ -1,0 +1,67 @@
+import * as tf from "@tensorflow/tfjs";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { SokobanEnvironment } from "../../game/environment";
+import { LEVELS } from "../../game/levels";
+import { DQN_STATE_SIZE } from "./stateEncoder";
+import { computeDqnTarget, DqnAgent } from "./agent";
+
+const state = () => new Float32Array(DQN_STATE_SIZE);
+
+describe("DQN target", () => {
+  it("does not bootstrap terminal transitions", () => {
+    expect(computeDqnTarget(-5, [100, 90, 80, 70], true, 0.9)).toBe(-5);
+  });
+
+  it("bootstraps from the maximum next-state value for live transitions", () => {
+    expect(computeDqnTarget(2, [1, 4, 3, 0], false, 0.5)).toBe(4);
+  });
+});
+
+describe("DqnAgent", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("builds a four-action network and returns finite Q-values", () => {
+    const agent = new DqnAgent();
+    const values = agent.predictQValues(state());
+    expect(values).toHaveLength(4);
+    expect(values.every(Number.isFinite)).toBe(true);
+    agent.dispose();
+  });
+
+  it("uses greedy action selection when exploration is disabled", () => {
+    const agent = new DqnAgent();
+    vi.spyOn(agent, "predictQValues").mockReturnValue([1, 4, 2, 3]);
+    expect(agent.chooseAction(state(), false)).toBe("down");
+    agent.dispose();
+  });
+
+  it("uses epsilon-greedy random actions when exploring", () => {
+    const agent = new DqnAgent();
+    agent.epsilon = 0.5;
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0.75);
+    expect(agent.chooseAction(state(), true)).toBe("right");
+    agent.dispose();
+  });
+
+  it("learns a bounded episode and reports finite training metrics", async () => {
+    const agent = new DqnAgent();
+    agent.epsilon = 1;
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const result = await agent.trainEpisode(new SokobanEnvironment(LEVELS[0]), 5);
+    expect(result.steps).toBe(5);
+    expect(result.reward).toBeGreaterThanOrEqual(-10);
+    expect(Number.isFinite(result.averageLoss)).toBe(true);
+    agent.dispose();
+  });
+
+  it("disposes temporary tensors after repeated updates", async () => {
+    const agent = new DqnAgent();
+    const current = state();
+    const next = state();
+    await agent.learn(current, "up", -1, next, false);
+    const warmTensorCount = tf.memory().numTensors;
+    await agent.learn(current, "right", 1, next, false);
+    expect(tf.memory().numTensors).toBe(warmTensorCount);
+    agent.dispose();
+  });
+});
