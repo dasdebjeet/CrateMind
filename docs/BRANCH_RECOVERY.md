@@ -24,7 +24,7 @@ Replace the example branch with the exact original name.
 
 - The archive tag points to the exact feature-branch commit recorded on the merged PR.
 - The original branch is retained for at least 24 hours after archiving.
-- Deletion is blocked if the archive SHA differs, the source branch moved, or the source has commits not contained in development.
+- Deletion is blocked if the archive SHA differs, the source branch moved, or the source branch has moved since the merged PR.
 - Archive tags are excluded from automatic deletion.
 - Recovery restores the archived commit only; it cannot recover uncommitted local files or commits made after the archived SHA.
 
