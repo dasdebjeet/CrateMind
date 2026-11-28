@@ -42,6 +42,13 @@
 8. **Agent evaluation** — run repeatable greedy evaluations across all unlocked levels and track success rate, deadlock rate, timeouts, average moves, and reward.
 9. **Algorithm comparison** — select tabular Q-learning or SARSA, train either policy, and compare both using identical greedy evaluation episodes.
 
+## v0.3 — DQN baseline
+- [x] Add a fixed-size 8×8, four-plane Sokoban state encoder with bounds validation and unit tests.
+- [ ] Add a browser TensorFlow.js Q-network and bounded one-step TD training agent.
+- [ ] Test greedy/exploratory action selection, terminal targets, finite training metrics, and tensor disposal.
+- [ ] Compare DQN against Q-learning and SARSA on the same six-level evaluation matrix.
+- [ ] Add DQN as an isolated dashboard option after the engine is validated.
+
 ## Planned releases after v0.2
 - **v0.3 — DQN baseline:** browser-based neural Q-function, fixed board-state encoder, tested renderer-independent agent, and comparative evaluation against tabular methods. See [DQN design](docs/DQN_DESIGN.md).
 - **v0.4 — DQN stabilization:** experience replay buffer, target network, synchronization schedule, and controlled ablation against the v0.3 baseline.
