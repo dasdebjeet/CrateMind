@@ -137,6 +137,21 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
+  const foundationMeshGeometry = useMemo(() => {
+    const vertices: number[] = [];
+    const halfWidth = (level.width + 2) / 2;
+    const halfHeight = (level.height + 2) / 2;
+    const spacing = 0.12;
+    for (let x = -halfWidth; x <= halfWidth + 0.001; x += spacing) {
+      vertices.push(x, 0, -halfHeight, x, 0, halfHeight);
+    }
+    for (let z = -halfHeight; z <= halfHeight + 0.001; z += spacing) {
+      vertices.push(-halfWidth, 0, z, halfWidth, 0, z);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    return geometry;
+  }, [level.width, level.height]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   useLayoutEffect(() => {
     ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
@@ -271,10 +286,20 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       shadow-radius={4}
     />
     <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.28]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
-      <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
+      <meshStandardMaterial
+        color={dark ? "#8990a8" : "#d9d8e8"}
+        transparent
+        opacity={0.07}
+        depthWrite={false}
+        roughness={0.95}
+      />
     </mesh>
+    {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
+    <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
+      <lineBasicMaterial color={dark ? "#505462" : "#bfc0cb"} transparent opacity={dark ? 0.62 : 0.72} />
+    </lineSegments>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
