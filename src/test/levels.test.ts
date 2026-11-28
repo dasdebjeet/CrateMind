@@ -48,7 +48,7 @@ function hasSolution(level: Level): boolean {
 
 describe("starter levels", () => {
   it("provides at least three distinct, solvable puzzles", () => {
-    expect(LEVELS).toHaveLength(3);
+    expect(LEVELS).toHaveLength(6);
     for (const level of LEVELS) {
       expect(hasSolution(level), `Level "${level.name}" must be solvable`).toBe(true);
     }

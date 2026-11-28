@@ -4,6 +4,8 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 ### Added
+- Expand the game from three starter puzzles to six progressively unlocked levels; completed-level progress is saved in local browser storage.
+### Added
 - Animate Q-learning training one transition at a time on the visible 3D board, with episode rewards recorded at episode completion.
 - Explain the latest agent decision with exploration/exploitation mode, selected action value, best-known action, and strongest alternatives.
 ### Improved

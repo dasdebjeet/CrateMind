@@ -8,9 +8,11 @@ CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Le
 
 - 3D grid environment rendered with React Three Fiber and Three.js.
 - Manual keyboard / on-screen movement, crate pushing, and undo (Ctrl+Z / Cmd+Z).
-- Three starter puzzle layouts.
+- Six progressively unlocked puzzle layouts, including multi-crate and turn-based challenges.
 - Renderer-independent Sokoban environment with state encoding and reward signals.
 - Tabular Q-learning agent with configurable epsilon, alpha, and gamma.
+- Live animated training, decision explanations, and greedy agent playback.
+- Level progression with locally persisted unlocks.
 - Training controls, episode reward chart, and current-state Q-value display.
 
 ## MVP roadmap

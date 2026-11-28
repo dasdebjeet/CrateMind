@@ -8,7 +8,7 @@ CrateMind is a 3D version of Sokoban: move the player around the board and push 
 - The on-screen directional pad provides the same controls.
 - Use **Undo move** or press **Ctrl+Z / Cmd+Z** to reverse the last successful move, including a crate push. Undo can be used repeatedly until the start of the current run.
 - Use **Reset Board** to restore the current level and clear the undo history.
-- Select level 01, 02, or 03 above the board to change puzzles.
+- Select any unlocked level above the board. Complete a puzzle to unlock the next one; progress is saved in this browser. Use **Next level** on the completion banner to continue. Six puzzles are currently available.
 - Switch between Human and AI Agent in the Control Mode panel.
 
 Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind detects several common static deadlocks: non-goal corners, completely blocked 2×2 crate/wall clusters, and crates pinned against a wall when their reachable wall-side lane contains no goal. A detected deadlock stops movement and the board displays a recovery message. Use **Undo move** to reverse the mistake, or reset the board. This is still a heuristic, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions may go undetected.
@@ -23,4 +23,4 @@ Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outsi
 
 ## AI playback
 
-Train the agent in the Training Lab first. Once it has a Q-table, choose Play Agent to watch its current greedy policy make one move at a time. Playback stops when the puzzle is solved or its safety step limit is reached. The agent is not guaranteed to solve a level after a small number of training episodes.
+Train the agent in the Training Lab first. Training now advances one step at a time on the visible board, so you can watch the player and crates move. The decision panel identifies exploration versus exploitation and shows the selected action value and alternatives. Once it has a Q-table, choose Play Agent to watch its current greedy policy make one move at a time. Playback stops when the puzzle is solved or its safety step limit is reached. The agent is not guaranteed to solve a level after a small number of training episodes.
