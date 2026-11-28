@@ -46,6 +46,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 40 | `fix/rounded-3d-ghost-agent` | [#47](https://github.com/dasdebjeet/CrateMind/pull/47) | Deleted | `b6fe253669d243393272003c04ecdae3e11e37bc` | `archive/fix/rounded-3d-ghost-agent` | 2026-11-28T10:06:02Z | 2026-11-28T14:04:03.458Z | Available |
 | 41 | `feature/spherical-pacman-ghost` | [#49](https://github.com/dasdebjeet/CrateMind/pull/49) | Deleted | `101a732621260713c04c0d87a77c95c786f80fa2` | `archive/feature/spherical-pacman-ghost` | 2026-11-28T10:17:39Z | 2026-11-28T14:04:01.424Z | Available |
 | 42 | `feature/reference-ghost-model` | [#50](https://github.com/dasdebjeet/CrateMind/pull/50) | Archived | `0a6f8d3076c77b6dc8d90f99e8944122532e8084` | `archive/feature/reference-ghost-model` | 2026-11-28T14:03:34Z | — | Restore workflow available |
+| 43 | `fix/true-volumetric-ghost` | [#52](https://github.com/dasdebjeet/CrateMind/pull/52) | Archived | `f040f5e9ee771faae46c3e68846202baba677a85` | `archive/fix/true-volumetric-ghost` | 2026-11-28T14:23:10Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
