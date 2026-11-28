@@ -149,11 +149,15 @@ async function restore(branch) {
   console.log("Restored " + branch + " at " + backup.sha);
 }
 const event = process.env.EVENT_NAME;
+const headCommitMessage = process.env.HEAD_COMMIT_MESSAGE || "";
+const isRegisterOnlyAutomationCommit = headCommitMessage.startsWith("docs: update recoverable branch lifecycle register");
 if (event === "pull_request") {
   if (process.env.PR_ACTION === "closed" && process.env.PR_MERGED === "true") {
     const p = await call("/pulls/" + Number(process.env.PR_NUMBER));
     if (p) await archive(p);
   }
+} else if (event === "push" && isRegisterOnlyAutomationCommit) {
+  console.log("Skipping register-only automation commit; this prevents a self-triggering push loop.");
 } else if (event === "push") await archiveBacklog();
 else if (event === "schedule") await cleanup();
 else if (event === "workflow_dispatch") {

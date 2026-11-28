@@ -3,6 +3,8 @@ name: Recoverable branch lifecycle
 on:
   push:
     branches: [development]
+    paths-ignore:
+      - docs/BRANCH_CLEANUP.md
   pull_request:
     types: [closed]
     branches: [development]
@@ -52,6 +54,7 @@ jobs:
           PR_ACTION: ${{ github.event.action }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_MERGED: ${{ github.event.pull_request.merged }}
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
           INPUT_ACTION: ${{ inputs.action }}
           INPUT_BRANCH: ${{ inputs.branch }}
           INPUT_CONFIRM_RESTORE: ${{ inputs.confirm_restore }}
