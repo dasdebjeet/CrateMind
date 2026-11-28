@@ -151,8 +151,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const pulse = mood === "success" ? 1 + Math.sin(time * 8) * 0.045 : mood === "error" ? 1 + Math.sin(time * 22) * 0.018 : 1 + Math.sin(time * 1.65) * 0.012;
     ghost.scale.set(1, pulse, 1);
     ghost.position.y = 0.47 + idleFloat * 0.045 + moodLift + moodBounce;
-    ghost.position.x += Math.sin(time * 0.9) * 0.0007;
-    ghost.position.z += Math.cos(time * 0.82) * 0.0007;
+    ghost.position.x = player.x - offsetX + 0.5 + Math.sin(time * 0.9) * 0.008;
+    ghost.position.z = player.y - offsetZ + 0.5 + Math.cos(time * 0.82) * 0.008;
     ghost.rotation.x = Math.sin(time * 0.82) * 0.018;
     ghost.rotation.z = mood === "success" ? Math.sin(time * 5.5) * 0.055 : mood === "error" ? Math.sin(time * 28) * 0.075 : Math.sin(time * 1.1) * 0.018;
     ghost.rotation.y = mood === "success" ? Math.sin(time * 3.5) * 0.24 : Math.sin(time * 0.7) * 0.025;
