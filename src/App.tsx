@@ -27,24 +27,42 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
   const dark = theme === "dark";
   const ghostShape = useMemo(() => {
     const shape = new Shape();
-    shape.moveTo(-0.34, -0.25);
-    shape.bezierCurveTo(-0.28, -0.10, -0.23, -0.10, -0.17, -0.25);
-    shape.bezierCurveTo(-0.11, -0.40, -0.06, -0.40, 0, -0.25);
-    shape.bezierCurveTo(0.06, -0.10, 0.11, -0.10, 0.17, -0.25);
-    shape.bezierCurveTo(0.23, -0.40, 0.28, -0.40, 0.34, -0.25);
-    shape.bezierCurveTo(0.37, 0.02, 0.34, 0.48, 0, 0.48);
-    shape.bezierCurveTo(-0.34, 0.48, -0.37, 0.02, -0.34, -0.25);
+    // Dome gently widens toward a four-lobed, rounded hem.
+    shape.moveTo(-0.32, -0.18);
+    shape.bezierCurveTo(-0.31, 0.10, -0.28, 0.48, 0, 0.48);
+    shape.bezierCurveTo(0.28, 0.48, 0.31, 0.10, 0.32, -0.18);
+    shape.bezierCurveTo(0.34, -0.34, 0.29, -0.39, 0.255, -0.39);
+    shape.bezierCurveTo(0.205, -0.39, 0.205, -0.19, 0.17, -0.19);
+    shape.bezierCurveTo(0.135, -0.19, 0.135, -0.39, 0.085, -0.39);
+    shape.bezierCurveTo(0.035, -0.39, 0.035, -0.19, 0, -0.19);
+    shape.bezierCurveTo(-0.035, -0.19, -0.035, -0.39, -0.085, -0.39);
+    shape.bezierCurveTo(-0.135, -0.39, -0.135, -0.19, -0.17, -0.19);
+    shape.bezierCurveTo(-0.205, -0.19, -0.205, -0.39, -0.255, -0.39);
+    shape.bezierCurveTo(-0.29, -0.39, -0.34, -0.34, -0.32, -0.18);
+    return shape;
+  }, []);
+  const ghostCavity = useMemo(() => {
+    const shape = new Shape();
+    shape.moveTo(-0.285, -0.15);
+    shape.bezierCurveTo(-0.22, -0.08, -0.16, -0.10, -0.105, -0.15);
+    shape.bezierCurveTo(-0.04, -0.20, 0.04, -0.20, 0.105, -0.15);
+    shape.bezierCurveTo(0.16, -0.10, 0.22, -0.08, 0.285, -0.15);
+    shape.bezierCurveTo(0.25, -0.29, 0.19, -0.31, 0.17, -0.25);
+    shape.bezierCurveTo(0.12, -0.19, 0.05, -0.30, 0, -0.25);
+    shape.bezierCurveTo(-0.05, -0.30, -0.12, -0.19, -0.17, -0.25);
+    shape.bezierCurveTo(-0.19, -0.31, -0.25, -0.29, -0.285, -0.15);
     return shape;
   }, []);
   const ghostGeometry = useMemo(() => ghostShape, [ghostShape]);
+  const cavityGeometry = useMemo(() => ghostCavity, [ghostCavity]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
     <color attach="background" args={[dark ? "#101112" : "#f7f7f8"]} />
     <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
-    <ambientLight intensity={dark ? 0.8 : 1.15} />
-    <directionalLight position={[5, 10, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} />
-    <pointLight position={[-5, 4, -4]} intensity={dark ? 24 : 12} color={dark ? "#935bfd" : "#7650e8"} />
+    <ambientLight intensity={dark ? 0.72 : 1.05} />
+    <directionalLight position={[-3, 7, 5]} intensity={dark ? 1.8 : 2.0} castShadow shadow-mapSize={[2048, 2048]} />
+    <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.55]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
       <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
@@ -65,41 +83,36 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
         {/* One continuous, beveled silhouette: rounded dome above a four-wave ghost hem. */}
         <mesh castShadow receiveShadow>
-          <extrudeGeometry args={[ghostGeometry, { depth: 0.42, bevelEnabled: true, bevelSegments: 8, steps: 1, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 32 }]} />
+          <extrudeGeometry args={[ghostGeometry, { depth: 0.42, bevelEnabled: true, bevelSegments: 10, steps: 1, bevelSize: 0.055, bevelThickness: 0.055, curveSegments: 40 }]} />
           <meshPhysicalMaterial
-            color={dark ? "#b9d5f4" : "#dcecff"}
-            roughness={0.2}
-            metalness={0.02}
-            clearcoat={0.9}
-            clearcoatRoughness={0.16}
-            emissive={dark ? "#182b49" : "#9ebde8"}
-            emissiveIntensity={0.12}
+            color={dark ? "#aebfe6" : "#c9dcf5"}
+            roughness={0.3}
+            metalness={0}
+            clearcoat={0.48}
+            clearcoatRoughness={0.28}
           />
         </mesh>
-        {/* Deep blue glossy eye sockets with bright, rounded eyeballs and small pupils. */}
-        <mesh position={[-0.125,0.13,0.225]} scale={[1,1.18,0.52]} castShadow>
-          <sphereGeometry args={[0.092,32,24]} />
-          <meshPhysicalMaterial color="#343d70" roughness={0.2} metalness={0.08} clearcoat={1} />
+        {/* Recessed blue-violet underside: a shadowed inner surface, not a mouth. */}
+        <mesh position={[0, 0, 0.435]} castShadow>
+          <shapeGeometry args={[cavityGeometry, 32]} />
+          <meshStandardMaterial color={dark ? "#6678a8" : "#879bc5"} roughness={0.62} side={2} />
         </mesh>
-        <mesh position={[0.125,0.13,0.225]} scale={[1,1.18,0.52]} castShadow>
-          <sphereGeometry args={[0.092,32,24]} />
-          <meshPhysicalMaterial color="#343d70" roughness={0.2} metalness={0.08} clearcoat={1} />
+        {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
+        <mesh position={[-0.125,0.13,0.465]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
+          <sphereGeometry args={[0.09,40,32]} />
+          <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[-0.105,0.145,0.267]} scale={[0.72,0.82,0.58]}>
-          <sphereGeometry args={[0.078,32,24]} />
-          <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1} />
+        <mesh position={[0.125,0.13,0.465]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
+          <sphereGeometry args={[0.09,40,32]} />
+          <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[0.145,0.145,0.267]} scale={[0.72,0.82,0.58]}>
-          <sphereGeometry args={[0.078,32,24]} />
-          <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1} />
+        <mesh position={[-0.108,0.142,0.505]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
+          <sphereGeometry args={[0.078,36,28]} />
+          <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
-        <mesh position={[-0.115,0.135,0.307]} scale={[0.8,1,0.5]}>
-          <sphereGeometry args={[0.027,20,16]} />
-          <meshBasicMaterial color="#18213b" />
-        </mesh>
-        <mesh position={[0.135,0.135,0.307]} scale={[0.8,1,0.5]}>
-          <sphereGeometry args={[0.027,20,16]} />
-          <meshBasicMaterial color="#18213b" />
+        <mesh position={[0.142,0.142,0.505]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
+          <sphereGeometry args={[0.078,36,28]} />
+          <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
       </group>
     </Float>

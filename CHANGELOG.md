@@ -1,4 +1,5 @@
 ## Unreleased
+- Refine the 3D ghost to match the detailed reference: pastel ice-blue satin dome, four rounded hem lobes, recessed blue-violet underside shading, and inward-angled oval periwinkle eyes with off-white centers under soft studio lighting.
 - Match the supplied ghost reference with a continuous beveled 3D silhouette, pale glossy blue material, scalloped hem, and layered dark-blue/white eyes; preserve the existing float animation and game controls.
 - Refine the agent into a true spherical Pac-Man-inspired ghost: equal-axis round body, softly scalloped lower hem, and dimensional eyes; keep movement and Sokoban rules unchanged.
 - Improve the RL learning-cycle guide with clearly separated, numbered steps; lock page scrolling and background keyboard moves while help dialogs are open; rename the About entry point to Help & Learn.
