@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
 import { Activity, Bot, BookOpen, Box, BrainCircuit, GraduationCap, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
+import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -98,29 +98,12 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     return geometry;
   }, []);
   const ghostRef = useRef<Group>(null);
-  const directionalLightRef = useRef<DirectionalLight>(null);
-  const camera = useThree((state) => state.camera);
-  const shadowRight = useMemo(() => new Vector3(), []);
-  const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   useLayoutEffect(() => {
     ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
   }, [level.id, offsetX, offsetZ]);
   useFrame(({ clock }, delta) => {
-    // Keep the key light just above and to the camera's screen-left. OrbitControls
-    // rotates the camera, so updating this vector keeps board shadows responsive
-    // to every orbit angle instead of leaving them locked to world-space north.
-    const light = directionalLightRef.current;
-    if (light) {
-      shadowRight.setFromMatrixColumn(camera.matrixWorld, 0).normalize();
-      shadowAzimuth.set(camera.position.x, 0, camera.position.z).normalize();
-      light.position.copy(shadowAzimuth).multiplyScalar(6).addScaledVector(shadowRight, -3);
-      light.position.y = 8;
-      light.target.position.set(0, 0, 0);
-      light.target.updateMatrixWorld();
-      light.shadow.needsUpdate = true;
-    }
     const ghost = ghostRef.current;
     if (!ghost) return;
     const blend = 1 - Math.exp(-delta * 16);
@@ -139,7 +122,6 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
     <ambientLight intensity={dark ? 0.42 : 0.58} />
     <directionalLight
-      ref={directionalLightRef}
       position={[-3, 8, 5]}
       intensity={dark ? 2.15 : 2.5}
       castShadow
@@ -150,9 +132,9 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       shadow-camera-bottom={-shadowExtent}
       shadow-camera-near={0.1}
       shadow-camera-far={30}
-      shadow-bias={-0.00015}
-      shadow-normalBias={0.025}
-      shadow-radius={4}
+      shadow-bias={-0.00008}
+      shadow-normalBias={0.015}
+      shadow-radius={3}
     />
     <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.28]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
