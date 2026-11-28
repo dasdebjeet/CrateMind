@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
 import { Activity, Bot, Box, BrainCircuit, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound } from "lucide-react";
@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
 import { QLearningAgent } from "./rl/qLearning";
+import type { AgentDecision } from "./rl/qLearning";
 import type { Action, Position } from "./game/types";
 
 type ThemePreference = "light" | "dark" | "system";
@@ -68,6 +69,9 @@ export default function App() {
   const [alpha, setAlpha] = useState(0.2);
   const [gamma, setGamma] = useState(0.95);
   const [lastReward, setLastReward] = useState(0);
+  const [selectedDecision, setSelectedDecision] = useState<AgentDecision | null>(null);
+  const trainingEnvRef = useRef<SokobanEnvironment | null>(null);
+  const episodeRewardRef = useRef(0);
   const [theme, setTheme] = useState<ThemePreference>(() => {
     const saved = window.localStorage.getItem("cratemind.theme");
     return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
@@ -125,14 +129,38 @@ export default function App() {
   useEffect(() => {
     if (!training) return;
     const timer = window.setInterval(() => {
-      agent.alpha = alpha; agent.gamma = gamma; agent.epsilon = epsilon;
-      const result = agent.trainEpisode(new SokobanEnvironment(LEVELS[levelIndex]));
-      setEpisodes(v => v + 1); setLastReward(result.reward);
-      setHistory(h => [...h.slice(-39), { episode: episodes + 1, reward: result.reward }]);
-      setEpsilon(v => Math.max(0.03, v * 0.992));
-    }, 90);
+      agent.alpha = alpha;
+      agent.gamma = gamma;
+      agent.epsilon = epsilon;
+      // One transition per tick keeps the learning environment visible on the board.
+      if (!trainingEnvRef.current) {
+        trainingEnvRef.current = new SokobanEnvironment(LEVELS[levelIndex]);
+        episodeRewardRef.current = 0;
+        const fresh = trainingEnvRef.current;
+        setEnv(fresh);
+        setSnapshot({ player: { ...fresh.player }, crates: fresh.crates.map(p => ({ ...p })), steps: 0, solved: false, deadlocked: fresh.deadlocked });
+        setLastReward(0);
+      }
+      const trainingEnv = trainingEnvRef.current;
+      if (!trainingEnv) return;
+      const state = trainingEnv.getState();
+      const decision = agent.decideAction(state, true);
+      const result = trainingEnv.step(decision.action);
+      agent.learn(state, decision.action, result.reward, result.state, result.solved || result.deadlocked);
+      episodeRewardRef.current += result.reward;
+      setSelectedDecision(decision);
+      setLastReward(result.reward);
+      setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+      if (result.solved || result.deadlocked || trainingEnv.steps >= 180) {
+        const completedReward = episodeRewardRef.current;
+        setEpisodes(v => v + 1);
+        setHistory(h => [...h.slice(-39), { episode: (h[h.length - 1]?.episode ?? 0) + 1, reward: completedReward }]);
+        setEpsilon(v => Math.max(0.03, v * 0.992));
+        trainingEnvRef.current = null;
+      }
+    }, 260);
     return () => window.clearInterval(timer);
-  }, [training, agent, alpha, gamma, epsilon, levelIndex, episodes]);
+  }, [training, agent, alpha, gamma, epsilon, levelIndex]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
@@ -150,8 +178,8 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [aiPlaying, training, env, agent, sync]);
 
-  const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
+  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; episodeRewardRef.current = 0; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
+  const changeLevel = (index: number) => { trainingEnvRef.current = null; episodeRewardRef.current = 0; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const qCount = agent.q.size;
   const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
   const actionButtons: { action: Action; Icon: typeof ChevronUp }[] = [{ action: "up", Icon: ChevronUp }, { action: "left", Icon: ChevronLeft }, { action: "down", Icon: ChevronDown }, { action: "right", Icon: ChevronRight }];
@@ -175,13 +203,13 @@ export default function App() {
         </div>
       </div>
       <aside className="side-column">
-        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">Learning lab</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"Training":"Ready"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"Pause learning":"Start learning"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> Watch agent</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
+        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">Learning lab</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"Training":"Ready"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");if(!training){trainingEnvRef.current=null;episodeRewardRef.current=0;setSelectedDecision(null)}setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"Pause learning":"Start learning"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> Watch agent</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
           <div className="parameter"><div><label>Exploration <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>setEpsilon(Number(e.target.value))}/><small>How often the agent tries a random action.</small></div>
           <div className="parameter"><div><label>Learning rate <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>setAlpha(Number(e.target.value))}/><small>How strongly new information updates its knowledge.</small></div>
           <div className="parameter"><div><label>Discount factor <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>setGamma(Number(e.target.value))}/><small>How much future rewards matter right now.</small></div>
         </div>
         <div className="panel chart-panel"><div className="panel-head"><div><span className="panel-kicker">Learning progress</span><h3><Activity size={16}/> Episode rewards</h3></div><span className="chart-unit">Reward</span></div><div className="chart-area">{history.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={history}><defs><linearGradient id="rewardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55d9a5" stopOpacity={0.3}/><stop offset="100%" stopColor="#55d9a5" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#23322b" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="episode" tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false} width={30}/><Tooltip contentStyle={{background:"#111a16",border:"1px solid #2c4036",borderRadius:8,color:"#e6f1eb"}}/><Area type="monotone" dataKey="reward" stroke="#55d9a5" fill="url(#rewardFill)" strokeWidth={2} /></AreaChart></ResponsiveContainer>:<div className="empty-chart"><Activity size={22}/><span>Start training to see the agent learn</span></div>}</div></div>
-        <div className="panel q-panel"><div className="panel-head"><div><span className="panel-kicker">Current position</span><h3><Cpu size={16}/> Action values · Q(s,a)</h3></div><span className="chart-unit">Q-table</span></div><div className="q-bars">{(["UP","RIGHT","DOWN","LEFT"] as const).map((name,i)=><div className="q-row" key={name}><span>{name}</span><div className="q-track"><i style={{width:`${Math.max(3,Math.min(100,(qValues[[0,3,1,2][i]]+2)/5*100))}%`}}/></div><b>{qValues[[0,3,1,2][i]].toFixed(2)}</b></div>)}</div><p className="q-note">Higher Q-values mean the agent expects more long-term reward from that action.</p></div>
+        <div className="panel q-panel"><div className="panel-head"><div><span className="panel-kicker">Current position</span><h3><Cpu size={16}/> Action values · Q(s,a)</h3></div><span className="chart-unit">Q-table</span></div><div className="q-bars">{(["UP","RIGHT","DOWN","LEFT"] as const).map((name,i)=><div className="q-row" key={name}><span>{name}</span><div className="q-track"><i style={{width:`${Math.max(3,Math.min(100,(qValues[[0,3,1,2][i]]+2)/5*100))}%`}}/></div><b>{qValues[[0,3,1,2][i]].toFixed(2)}</b></div>)}</div><p className="q-note">Higher Q-values mean the agent expects more long-term reward from that action.</p>{selectedDecision&&<div className="decision-summary"><div className="decision-head"><span>Latest decision</span><b className={selectedDecision.mode}>{selectedDecision.mode==="explore"?"Exploration":"Exploitation"}</b></div><div className="decision-action"><strong>{selectedDecision.action.toUpperCase()}</strong><span>Q-value {selectedDecision.qValue.toFixed(2)}</span></div><p>{selectedDecision.mode==="explore"?"The agent tried a random action to gather experience.":"The agent selected its highest-valued action based on current knowledge."}{selectedDecision.mode==="explore"?" Its current best-known action is "+selectedDecision.bestAction.toUpperCase()+" ("+selectedDecision.bestQValue.toFixed(2)+").":""}</p><div className="decision-alternatives"><span>Other options</span>{selectedDecision.alternatives.slice(0,2).map(item=><small key={item.action}>{item.action.toUpperCase()} · {item.value.toFixed(2)}</small>)}</div></div>}</div>
       </aside>
     </section>
     <footer className="footer"><span>CrateMind <b>·</b> Learn by playing</span><span><Gauge size={13}/> Tabular Q-learning <b>·</b> Sokoban</span></footer>
