@@ -16,7 +16,7 @@
 - [x] Automated CI, tests, and production build pass
 - [x] Learning guide and project documentation
 - [x] Light / dark / system appearance preferences
-- [x] Distinctive colorful visual palette across dashboard and 3D board
+- [x] Reference-inspired violet / near-black / white palette across dashboard and 3D board, with light and dark variants
 
 ## Gameplay depth — v0.2
 - [x] Undo the last successful move, including crate pushes.
