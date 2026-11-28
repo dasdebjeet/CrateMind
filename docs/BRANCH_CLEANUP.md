@@ -11,7 +11,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Pending archive | `—` | `—` | — | — | Archive pending |
 | 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Pending archive | `—` | `—` | — | — | Archive pending |
 | 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | `—` | `—` | — | — | — |
-| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | `—` | `—` | — | — | — |
+| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Archived | `0a755cd9746bdec745e38b424b1de73452adcc6a` | `archive/feature/undo-moves` | 2026-11-28T05:03:51Z | — | Restore workflow available |
 | 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Archived | `9baeb5b201f6de951383e56cb2fde40e9c5fd4ed` | `archive/feature/advanced-deadlock-detection` | 2026-11-28T05:03:48Z | — | Restore workflow available |
 | 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Archived | `cef88bfd27d98309457b3f9d2fce1f989b2d1a14` | `archive/feature/reference-color-theme` | 2026-11-28T05:03:45Z | — | Restore workflow available |
 | 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Archived | `79a6aafcba9dfa2fc46eae052f7ac9706a790393` | `archive/feature/visible-training-and-agent-diagnostics` | 2026-11-28T05:03:43Z | — | Restore workflow available |
