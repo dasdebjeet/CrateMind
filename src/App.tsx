@@ -246,7 +246,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           })}
         </group>
     </group>
-    <ContactShadows position={[0,-0.12,0] opacity={0.28} blur={2.8} scale={Math.max(level.width, level.height) + 4} resolution={512} frames={Infinity} />
+    <ContactShadows position={[0,-0.12,0]} opacity={0.28} blur={2.8} scale={Math.max(level.width, level.height) + 4} resolution={512} frames={Infinity} />
     <OrbitControls enablePan={false} minPolarAngle={0.55} maxPolarAngle={1.35} minDistance={7} maxDistance={15} />
   </>;
 }
