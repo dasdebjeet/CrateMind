@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Float32BufferAttribute, Shape } from "three";
+import { BufferGeometry, Float32BufferAttribute } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 
@@ -65,19 +65,6 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     geometry.computeVertexNormals();
     return geometry;
   }, []);
-  const ghostCavity = useMemo(() => {
-    const shape = new Shape();
-    shape.moveTo(-0.285, -0.15);
-    shape.bezierCurveTo(-0.22, -0.08, -0.16, -0.10, -0.105, -0.15);
-    shape.bezierCurveTo(-0.04, -0.20, 0.04, -0.20, 0.105, -0.15);
-    shape.bezierCurveTo(0.16, -0.10, 0.22, -0.08, 0.285, -0.15);
-    shape.bezierCurveTo(0.25, -0.29, 0.19, -0.31, 0.17, -0.25);
-    shape.bezierCurveTo(0.12, -0.19, 0.05, -0.30, 0, -0.25);
-    shape.bezierCurveTo(-0.05, -0.30, -0.12, -0.19, -0.17, -0.25);
-    shape.bezierCurveTo(-0.19, -0.31, -0.25, -0.29, -0.285, -0.15);
-    return shape;
-  }, []);
-  const cavityGeometry = useMemo(() => ghostCavity, [ghostCavity]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
@@ -114,11 +101,6 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
             clearcoat={0.28}
             clearcoatRoughness={0.38}
           />
-        </mesh>
-        {/* Recessed blue-violet underside: a shadowed inner surface, not a mouth. */}
-        <mesh position={[0, 0, 0.435]} castShadow>
-          <shapeGeometry args={[cavityGeometry, 32]} />
-          <meshStandardMaterial color={dark ? "#6678a8" : "#879bc5"} roughness={0.62} side={2} />
         </mesh>
         {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
         <mesh position={[-0.125,0.105,0.342]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
