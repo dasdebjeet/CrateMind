@@ -1,3 +1,6 @@
+## Unreleased
+- Move the gameplay and reinforcement-learning guides into the About CrateMind dialog, keeping the main header focused and the guides one click away.
+
 # Changelog
 
 All notable project changes are documented here.
