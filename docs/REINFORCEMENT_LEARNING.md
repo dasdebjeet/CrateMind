@@ -1,6 +1,6 @@
 # Reinforcement learning lab
 
-CrateMind includes tabular Q-learning and a renderer-independent tabular SARSA agent. The current dashboard continues to train with Q-learning; SARSA is available in the RL engine as the first step toward an algorithm comparison mode.
+CrateMind includes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
 
 ## The learning loop
 
@@ -49,4 +49,13 @@ SARSA is an on-policy temporal-difference method. Its update uses the next actio
 
 Here, `a′` is selected by the behavior policy. This differs from Q-learning, which bootstraps from the maximum next-state action value regardless of which action the behavior policy selects. Terminal transitions do not bootstrap. The new `SarsaAgent` exposes `learnOnPolicy` for a single transition and `trainEpisode` for bounded environment training, with the same reward/step/solved/deadlocked result shape as the Q-learning agent.
 
-The dashboard has not yet gained an algorithm selector, so its existing controls and evaluation view still use Q-learning. A follow-up integration will add algorithm selection and side-by-side evaluation without changing the default behavior.
+## Choosing an algorithm
+
+- **Q-learning** is off-policy: it updates toward the maximum estimated value in the next state, even if the behavior policy would choose another action.
+- **SARSA** is on-policy: it updates toward the value of the next action actually selected by the epsilon-greedy behavior policy. During animated training, CrateMind carries that selected action into the next transition so the update and behavior policy stay aligned.
+
+The dashboard defaults to Q-learning. Selecting SARSA switches training, agent playback, Q-value inspection, and evaluation to the SARSA agent. The two agents keep separate in-memory Q-tables. Reset Agent clears only the currently selected algorithm.
+
+## Comparing policies
+
+Use **Compare both algorithms** in the Learning Progress panel to evaluate the current Q-learning and SARSA policies over the same six levels, with five greedy episodes per level (30 episodes per algorithm). The comparison reports solved percentage, solved episodes, deadlock rate, and average moves among solved episodes. Evaluation is greedy and does not train or mutate either Q-table.

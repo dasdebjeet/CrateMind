@@ -3,6 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Added
+- Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
 ### Fixed
 - Prevent fast-training batches from monopolizing the browser main thread; yield between episodes and avoid restarting the training loop on every exploration-rate update.
 ### Added
