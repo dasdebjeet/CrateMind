@@ -12,6 +12,9 @@ export class SokobanEnvironment {
   player: Position;
   crates: Position[];
   steps = 0;
+  private history: { player: Position; crates: Position[]; steps: number }[] = [];
+
+  get canUndo() { return this.history.length > 0; }
 
   constructor(level: Level) {
     this.level = level;
@@ -23,10 +26,20 @@ export class SokobanEnvironment {
     this.player = { ...this.level.player };
     this.crates = this.level.crates.map(p => ({ ...p }));
     this.steps = 0;
+    this.history = [];
     return this.getState();
   }
 
   get solved() { return this.level.goals.every(g => this.crates.some(c => same(c, g))); }
+
+  undo() {
+    const previous = this.history.pop();
+    if (!previous) return false;
+    this.player = { ...previous.player };
+    this.crates = previous.crates.map(crate => ({ ...crate }));
+    this.steps = previous.steps;
+    return true;
+  }
 
   get deadlocked() {
     const goals = new Set(this.level.goals.map(key));
@@ -62,6 +75,7 @@ export class SokobanEnvironment {
       this.crates[crateIndex] = beyond;
       pushed = true;
     }
+    this.history.push({ player: { ...this.player }, crates: this.crates.map(crate => ({ ...crate })), steps: this.steps });
     this.player = next;
     this.steps += 1;
     const solved = this.solved;
