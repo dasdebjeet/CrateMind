@@ -21,14 +21,16 @@ export class QLearningAgent {
     return this.q.get(state)!;
   }
 
-  decideAction(state: string, explore = true): AgentDecision {
+  decideAction(state: string, explore = true, legalActions: readonly Action[] = ACTIONS): AgentDecision {
     const rawValues = this.values(state);
-    let bestIndex = 0;
-    for (let i = 1; i < rawValues.length; i++) {
-      if (rawValues[i] > rawValues[bestIndex]) bestIndex = i;
+    const legalIndices = ACTIONS.map((action, index) => legalActions.includes(action) ? index : -1).filter(index => index >= 0);
+    const candidates = legalIndices.length ? legalIndices : ACTIONS.map((_, index) => index);
+    let bestIndex = candidates[0];
+    for (const index of candidates.slice(1)) {
+      if (rawValues[index] > rawValues[bestIndex]) bestIndex = index;
     }
     const isExploring = explore && Math.random() < this.epsilon;
-    const selectedIndex = isExploring ? Math.floor(Math.random() * ACTIONS.length) : bestIndex;
+    const selectedIndex = isExploring ? candidates[Math.floor(Math.random() * candidates.length)] : bestIndex;
     const values = Object.fromEntries(ACTIONS.map((action, index) => [action, rawValues[index]])) as Record<Action, number>;
     const alternatives = ACTIONS.map((action, index) => ({ action, value: rawValues[index] }))
       .filter(item => item.action !== ACTIONS[selectedIndex])
@@ -40,14 +42,20 @@ export class QLearningAgent {
     };
   }
 
-  chooseAction(state: string, explore = true): Action {
-    return this.decideAction(state, explore).action;
+  chooseAction(state: string, explore = true, legalActions: readonly Action[] = ACTIONS): Action {
+    return this.decideAction(state, explore, legalActions).action;
   }
 
-  learn(state: string, action: Action, reward: number, nextState: string, done: boolean) {
+  learn(
+    state: string, action: Action, reward: number, nextState: string, done: boolean,
+    nextLegalActions: readonly Action[] = ACTIONS
+  ) {
     const index = ACTIONS.indexOf(action);
     const current = this.values(state);
-    const nextMax = done ? 0 : Math.max(...this.values(nextState));
+    const nextValues = this.values(nextState);
+    const legalNextValues = ACTIONS.filter(candidate => nextLegalActions.includes(candidate))
+      .map(candidate => nextValues[ACTIONS.indexOf(candidate)]);
+    const nextMax = done || legalNextValues.length === 0 ? 0 : Math.max(...legalNextValues);
     current[index] += this.alpha * (reward + this.gamma * nextMax - current[index]);
   }
 
@@ -57,9 +65,10 @@ export class QLearningAgent {
     let steps = 0;
     while (steps < maxSteps && !env.solved && !env.deadlocked) {
       const state = env.getState();
-      const action = this.chooseAction(state);
+      const action = this.chooseAction(state, true, env.getLegalActions());
       const result = env.step(action);
-      this.learn(state, action, result.reward, result.state, result.solved || result.deadlocked);
+      this.learn(state, action, result.reward, result.state, result.solved || result.deadlocked,
+        env.getLegalActions());
       totalReward += result.reward;
       steps++;
     }
