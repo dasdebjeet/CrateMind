@@ -64,6 +64,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 58 | `feat/cute-prototype-six-gradient-eyes` | [#68](https://github.com/dasdebjeet/CrateMind/pull/68) | Archived | `ade00f9d95a64ce7d436a18f59106cfd2af48d0d` | `archive/feat/cute-prototype-six-gradient-eyes` | 2026-11-28T18:40:53Z | — | Restore workflow available |
 | 59 | `feat/cute-flowing-gradient-recessed-eyes` | [#69](https://github.com/dasdebjeet/CrateMind/pull/69) | Archived | `0615261a335e217bcf7a93035a1031363de4f3d6` | `archive/feat/cute-flowing-gradient-recessed-eyes` | 2026-11-28T18:48:34Z | — | Restore workflow available |
 | 60 | `fix/cute-aurora-orb-anime-eyes` | [#70](https://github.com/dasdebjeet/CrateMind/pull/70) | Archived | `5a7bb24a34c34db169cdac1213c5e61c02425642` | `archive/fix/cute-aurora-orb-anime-eyes` | 2026-11-28T18:57:28Z | — | Restore workflow available |
+| 61 | `fix/cute-visible-eyes` | [#71](https://github.com/dasdebjeet/CrateMind/pull/71) | Archived | `8fbc4b7761ade52d13492a7cbff97a73dbdf639b` | `archive/fix/cute-visible-eyes` | 2026-11-28T19:03:57Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
