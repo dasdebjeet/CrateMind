@@ -1,0 +1,48 @@
+# Changelog
+
+All notable project changes are documented here.
+
+## [Unreleased]
+### Added
+- Expand the game from three starter puzzles to six progressively unlocked levels; completed-level progress is saved in local browser storage.
+### Added
+- Animate Q-learning training one transition at a time on the visible 3D board, with episode rewards recorded at episode completion.
+- Explain the latest agent decision with exploration/exploitation mode, selected action value, best-known action, and strongest alternatives.
+### Improved
+- Expand static deadlock detection to blocked 2×2 crate/wall clusters and wall-pinned crates with no goal in their reachable lane.
+### Added
+- Undo the last successful move, including crate pushes, with Ctrl+Z / Cmd+Z keyboard support.
+### Improved
+- Refresh the interface with a vivid violet, cyan, coral, and mint palette while preserving readable light and dark themes.
+- Give the 3D board stronger visual separation: lavender goal tiles, amber goal markers, coral crates, and a cyan player.
+### Added
+- Detect simple non-goal corner deadlocks, apply a strong negative reward, and stop the affected training episode.
+- Show a clear crate-stuck message and reset action in the game view.
+### Improved
+- Replace several all-caps dashboard labels with clearer, more approachable interface copy and calmer typography.
+### Added
+- Light, dark, and system appearance modes with browser-persisted preference and OS preference tracking.
+- User documentation covering setup, gameplay, Q-learning concepts, troubleshooting, and branch cleanup.
+- Ordered feature-branch cleanup register for merged PR branches.
+### Improved
+- Refine light-theme surfaces, controls, focus visibility, and responsive theme selector.
+- Match the 3D environment background and floor palette to the selected appearance.
+### Fixed
+- Include level identity in environment state keys so Q-learning values cannot leak between boards with identical coordinates.
+### Improved
+- Split React, Three.js, charting, and icon dependencies into separate browser bundles to reduce the initial JavaScript payload.
+### Improved
+- Add animated, step-by-step greedy playback for the learned Q-learning policy.
+- Keep training episodes separate from visible gameplay playback.
+- Open the second starter level's route and add breadth-first solvability coverage for all starter levels.
+### Added
+- GitHub Pages preview deployment from `development`; production deploys from `main`.
+- Initial React, TypeScript, and Vite application scaffold.
+- 3D Sokoban board with manual controls and three starter layouts.
+- Renderer-independent environment transitions and reward signals.
+- Tabular Q-learning baseline with tunable hyperparameters.
+- Training dashboard with reward history and Q-value inspection.
+- Initial environment unit tests.
+- GitHub Pages deployment workflow, publishing the production build from `main`.
+### Changed
+- Configure Vite asset paths for the `/CrateMind/` GitHub Pages project URL.

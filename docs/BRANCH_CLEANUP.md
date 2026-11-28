@@ -1,0 +1,38 @@
+# Feature branch lifecycle register
+
+This register is maintained by the recoverable branch lifecycle automation. Only merged feature/* branches targeting development are eligible.
+
+| Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
+|---:|---|---:|---|---|---|---|---|---|
+| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Archived | `34c485502e4ab1645695bac79ab52c949bc6b981` | `archive/feature/foundation-scaffold` | 2026-11-28T05:07:42.139Z | — | Restore workflow available (archive branch) |
+| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Archived | `ac0d58b07ed825d5325a6fb154e5aeb92be1e1f2` | `archive/feature/pages-enable` | 2026-11-28T05:04:07Z | — | Restore workflow available |
+| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Archived | `332ce5ec65151f8e549afbe7c2c302706266cc1e` | `archive/feature/performance-splitting` | 2026-11-28T05:04:04Z | — | Restore workflow available |
+| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Archived | `6e331705e3c9b4cf021100e60390d28aa51359c6` | `archive/feature/rl-state-isolation` | 2026-11-28T05:04:01Z | — | Restore workflow available |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Archived | `ad4901f8501d3dbf0e2f36610daa47c317256510` | `archive/feature/product-ui-docs` | 2026-11-28T05:03:59Z | — | Restore workflow available |
+| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Archived | `2bd7f2451cf90ddbf394066cce2a122d2a4e1103` | `archive/feature/deadlock-detection` | 2026-11-28T05:03:56Z | — | Restore workflow available |
+| 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Archived | `4d8ef33b54410953b90773bfc2be289aac5a775c` | `archive/feature/colorful-game-ui` | 2026-11-28T05:03:53Z | — | Restore workflow available |
+| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Archived | `0a755cd9746bdec745e38b424b1de73452adcc6a` | `archive/feature/undo-moves` | 2026-11-28T05:03:51Z | — | Restore workflow available |
+| 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Archived | `9baeb5b201f6de951383e56cb2fde40e9c5fd4ed` | `archive/feature/advanced-deadlock-detection` | 2026-11-28T05:03:48Z | — | Restore workflow available |
+| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Archived | `cef88bfd27d98309457b3f9d2fce1f989b2d1a14` | `archive/feature/reference-color-theme` | 2026-11-28T05:03:45Z | — | Restore workflow available |
+| 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Archived | `79a6aafcba9dfa2fc46eae052f7ac9706a790393` | `archive/feature/visible-training-and-agent-diagnostics` | 2026-11-28T05:03:43Z | — | Restore workflow available |
+| 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Archived | `bf56636ad73a261d53edb8fdc986a26fb0c4badf` | `archive/feature/level-progression` | 2026-11-28T05:03:40Z | — | Restore workflow available |
+| 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
+| 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
+
+## Lifecycle and recovery policy
+
+1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
+2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
+3. The original branch remains available for a 24-hour grace period.
+4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
+5. Archive refs under archive/* are permanent and excluded from cleanup.
+6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
+7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
+
+## Status meanings
+
+- **Active** — feature branch still exists and has not yet been archived.
+- **Pending archive** — original remote ref is absent; the merged PR commit still needs an archive tag.
+- **Archived** — exact commit is backed up; 24-hour grace period is in progress.
+- **Deleted** — original branch ref was deleted; archive remains restorable.
+- **Restored** — original branch name was recreated from the archive; automatic cleanup skips it until a new lifecycle is explicitly established.

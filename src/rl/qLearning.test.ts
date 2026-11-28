@@ -1,0 +1,37 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { QLearningAgent } from "./qLearning";
+
+describe("QLearningAgent decision diagnostics", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("reports the greedy action and ranks its alternatives", () => {
+    const agent = new QLearningAgent();
+    agent.q.set("state", [1, 5, 3, 2]);
+    const decision = agent.decideAction("state", false);
+    expect(decision.action).toBe("down");
+    expect(decision.bestAction).toBe("down");
+    expect(decision.qValue).toBe(5);
+    expect(decision.mode).toBe("exploit");
+    expect(decision.alternatives[0]).toEqual({ action: "left", value: 3 });
+  });
+
+  it("identifies a random exploratory action separately from the best-known action", () => {
+    const agent = new QLearningAgent();
+    agent.epsilon = 0.5;
+    agent.q.set("state", [1, 5, 3, 2]);
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0.75);
+    const decision = agent.decideAction("state", true);
+    expect(decision.mode).toBe("explore");
+    expect(decision.action).toBe("right");
+    expect(decision.bestAction).toBe("down");
+    expect(decision.bestQValue).toBe(5);
+  });
+
+  it("keeps deterministic playback greedy even when exploration is enabled on the agent", () => {
+    const agent = new QLearningAgent();
+    agent.epsilon = 1;
+    agent.q.set("state", [0, 0, 4, 1]);
+    expect(agent.decideAction("state", false).action).toBe("left");
+    expect(agent.decideAction("state", false).mode).toBe("exploit");
+  });
+});
