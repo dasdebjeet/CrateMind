@@ -2,7 +2,7 @@ const repo = process.env.GITHUB_REPOSITORY;
 const token = process.env.GITHUB_TOKEN;
 const api = "https://api.github.com/repos/" + repo;
 const q = String.fromCharCode(96);
-const grace = 24 * 60 * 60 * 1000;
+const grace = 30 * 60 * 1000;
 const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
 if (!repo || !token) throw new Error("Missing GitHub environment.");
 async function call(path, options = {}) {
