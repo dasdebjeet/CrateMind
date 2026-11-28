@@ -65,9 +65,9 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const heightSegments = 56;
     const vertices: number[] = [];
     const indices: number[] = [];
-    const topY = 0.43;
-    const bodyRadius = 0.42;
-    const hemAngle = 2.2;
+    const topY = 0.47;
+    const bodyRadius = 0.44;
+    const hemAngle = 2.48;
     // Start at a single sealed apex and sweep down to a softly scalloped hem.
     // A bottom fan closes the underside, so the ghost is a watertight shell
     // rather than an open tube with a pinhole at the crown.
@@ -106,6 +106,9 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     }
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
     geometry.setIndex(indices);
+    geometry.userData.basePositions = new Float32Array(vertices);
+    geometry.userData.radialSegments = radialSegments;
+    geometry.userData.heightSegments = heightSegments;
     geometry.computeVertexNormals();
     return geometry;
   }, []);
@@ -140,25 +143,65 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.position.x += (player.x - offsetX + 0.5 - ghost.position.x) * blend;
     ghost.position.z += (player.y - offsetZ + 0.5 - ghost.position.z) * blend;
     const time = clock.elapsedTime;
-    const pulse = mood === "success" ? 1 + Math.sin(time * 11) * 0.085 : mood === "error" ? 1 + Math.sin(time * 28) * 0.025 : mood === "move" ? 1 + Math.sin(time * 15) * 0.035 : 1 + Math.sin(time * 2.2) * 0.012;
+    // Continuous levitation: a slow primary rise/fall with a smaller lateral
+    // drift. Mood reactions layer on top without replacing the idle float.
+    const idleFloat = Math.sin(time * 1.65);
+    const moodLift = mood === "success" ? Math.abs(Math.sin(time * 7.5)) * 0.13 : 0;
+    const moodBounce = mood === "move" ? Math.sin(time * 10) * 0.025 : mood === "error" ? Math.sin(time * 22) * 0.012 : 0;
+    const pulse = mood === "success" ? 1 + Math.sin(time * 8) * 0.045 : mood === "error" ? 1 + Math.sin(time * 22) * 0.018 : 1 + Math.sin(time * 1.65) * 0.012;
     ghost.scale.set(1, pulse, 1);
-    ghost.position.y = 0.42 + (mood === "success" ? Math.abs(Math.sin(time * 8)) * 0.16 : mood === "error" ? Math.sin(time * 25) * 0.018 : mood === "move" ? Math.sin(time * 14) * 0.045 : Math.sin(time * 2.2) * 0.018);
-    ghost.rotation.z = mood === "success" ? Math.sin(time * 6) * 0.075 : mood === "error" ? Math.sin(time * 34) * 0.095 : mood === "move" ? Math.sin(time * 13) * 0.045 : Math.sin(time * 1.4) * 0.012;
-    ghost.rotation.y = mood === "success" ? Math.sin(time * 4) * 0.32 : 0;
+    ghost.position.y = 0.47 + idleFloat * 0.045 + moodLift + moodBounce;
+    ghost.position.x += Math.sin(time * 0.9) * 0.0007;
+    ghost.position.z += Math.cos(time * 0.82) * 0.0007;
+    ghost.rotation.x = Math.sin(time * 0.82) * 0.018;
+    ghost.rotation.z = mood === "success" ? Math.sin(time * 5.5) * 0.055 : mood === "error" ? Math.sin(time * 28) * 0.075 : Math.sin(time * 1.1) * 0.018;
+    ghost.rotation.y = mood === "success" ? Math.sin(time * 3.5) * 0.24 : Math.sin(time * 0.7) * 0.025;
 
-    // A quiet cyan halo and four drifting motes make the scalloped hem feel
-    // like it is hovering above the board instead of touching it.
+    // Deform the lower shell as a travelling, overlapping wave. The upper
+    // dome stays calm and spherical while the four hem lobes softly lag and
+    // flow around the body, rather than moving as a rigid ring.
+    const positionAttribute = ghostGeometry.getAttribute("position");
+    const positions = positionAttribute.array as Float32Array;
+    const basePositions = ghostGeometry.userData.basePositions as Float32Array;
+    const radialSegments = ghostGeometry.userData.radialSegments as number;
+    const heightSegments = ghostGeometry.userData.heightSegments as number;
+    for (let iy = 0; iy <= heightSegments; iy += 1) {
+      const t = iy / heightSegments;
+      const hemWeight = Math.pow(t, 5.5);
+      for (let ix = 0; ix <= radialSegments; ix += 1) {
+        const vertex = iy * (radialSegments + 1) + ix;
+        const offset = vertex * 3;
+        const angle = (ix / radialSegments) * Math.PI * 2;
+        const travellingWave = Math.sin(angle * 2.2 - time * 1.8 + t * 2.1) * 0.027;
+        const secondaryWave = Math.sin(angle * 3.4 + time * 1.25 - t * 3.0) * 0.012;
+        const wave = (travellingWave + secondaryWave) * hemWeight;
+        const radialFlow = Math.sin(angle * 2.2 - time * 1.8 + t * 2.1) * 0.012 * hemWeight;
+        const baseX = basePositions[offset];
+        const baseY = basePositions[offset + 1];
+        const baseZ = basePositions[offset + 2];
+        const radius = Math.hypot(baseX, baseZ) || 1;
+        positions[offset] = baseX + (baseX / radius) * radialFlow;
+        positions[offset + 1] = baseY + wave;
+        positions[offset + 2] = baseZ + (baseZ / radius) * radialFlow;
+      }
+    }
+    positionAttribute.needsUpdate = true;
+    ghostGeometry.computeVertexNormals();
+
+    // A broad, feathered underglow follows the ghost's hover. Tiny wisps
+    // drift independently so the hem reads as floating rather than a rigid ring.
     const footGlow = footGlowRef.current;
     if (footGlow) {
-      const glowPulse = 1 + Math.sin(time * 2.8) * 0.09;
+      const glowPulse = 1 + Math.sin(time * 1.65 - 0.6) * 0.11;
       footGlow.scale.set(glowPulse, 1, glowPulse);
-      footGlow.rotation.y = time * 0.22;
-      footGlow.position.y = -0.37 + Math.sin(time * 2.8) * 0.018;
+      footGlow.position.y = -0.43 - idleFloat * 0.025;
+      footGlow.rotation.y = Math.sin(time * 0.45) * 0.12;
       footGlow.children.forEach((child, index) => {
-        if (index === 0) return;
-        child.position.y = -0.015 + Math.sin(time * 3.2 + index * Math.PI / 2) * 0.035;
-        const moteScale = 0.82 + (Math.sin(time * 3.2 + index * Math.PI / 2) + 1) * 0.12;
-        child.scale.setScalar(moteScale);
+        const phase = time * (0.75 + index * 0.09) + index * 2.1;
+        child.position.x = Math.cos(phase) * (0.16 + index * 0.025);
+        child.position.z = Math.sin(phase) * (0.16 + index * 0.025);
+        child.position.y = -0.015 + Math.sin(phase * 1.4) * 0.025;
+        child.scale.setScalar(0.8 + (Math.sin(phase) + 1) * 0.16);
       });
     }
   });
@@ -207,11 +250,11 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           <meshPhysicalMaterial
             color={dark ? "#b9d4f4" : "#e3f4ff"}
             emissive="#65dfff"
-            emissiveIntensity={dark ? 0.22 : 0.12}
-            roughness={0.3}
+            emissiveIntensity={dark ? 0.34 : 0.2}
+            roughness={0.24}
             metalness={0}
-            clearcoat={0.72}
-            clearcoatRoughness={0.22}
+            clearcoat={0.82}
+            clearcoatRoughness={0.16}
           />
         </mesh>
         {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
@@ -232,18 +275,21 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
         <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
-        <group ref={footGlowRef} position={[0,-0.37,0]}>
-          <mesh rotation={[-Math.PI / 2,0,0]}>
-            <torusGeometry args={[0.245,0.012,10,72]} />
-            <meshBasicMaterial color="#72e8ff" transparent opacity={dark ? 0.62 : 0.42} />
+        <group ref={footGlowRef} position={[0,-0.43,0]}>
+          <mesh scale={[1.0,0.035,0.72]}>
+            <sphereGeometry args={[0.34,48,24]} />
+            <meshBasicMaterial color="#72e8ff" transparent opacity={dark ? 0.15 : 0.1} depthWrite={false} />
           </mesh>
-          {Array.from({ length: 4 }, (_, index) => {
-            const angle = (index / 4) * Math.PI * 2;
-            return <mesh key={index} position={[Math.cos(angle) * 0.29,0,Math.sin(angle) * 0.29]}>
-              <sphereGeometry args={[0.025,16,12]} />
-              <meshBasicMaterial color="#a2f4ff" transparent opacity={0.82} />
-            </mesh>;
-          })}
+          <mesh scale={[0.72,0.025,0.52]}>
+            <sphereGeometry args={[0.34,40,20]} />
+            <meshBasicMaterial color="#c4f8ff" transparent opacity={dark ? 0.12 : 0.075} depthWrite={false} />
+          </mesh>
+          {Array.from({ length: 4 }, (_, index) => (
+            <mesh key={index} position={[0,0,0]}>
+              <sphereGeometry args={[0.018,16,12]} />
+              <meshBasicMaterial color="#a2f4ff" transparent opacity={0.62} depthWrite={false} />
+            </mesh>
+          ))}
         </group>
     </group>
     <ContactShadows position={[0,-0.12,0]} opacity={0.28} blur={2.8} scale={Math.max(level.width, level.height) + 4} resolution={512} frames={Infinity} />
