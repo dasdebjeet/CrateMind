@@ -30,6 +30,7 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+- Replace Cute's rotating, banded aurora vertex colours with a consistent soft lavender-periwinkle body colour; preserve the 3D lighting, eyes, hover, cursor-following tilt, and six-foot animation.
 ### Added
 - Add two beginner-friendly in-app guide panels: How to play and How reinforcement learning works, including a plain-language explanation of Q-learning, SARSA, DQN, rewards, exploration, evaluation, and the current DQN baseline limitations.
 - Add `docs/BEGINNER_GUIDE.md` with the same gameplay and reinforcement-learning walkthrough.
