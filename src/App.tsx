@@ -214,6 +214,8 @@ export default function App() {
   const [ghostMood, setGhostMood] = useState<GhostMood>("idle");
   const [soundMuted, setSoundMuted] = useState(() => window.localStorage.getItem("cratemind.sound-muted") === "true");
   const audioContextRef = useRef<AudioContext | null>(null);
+  const soundMutedRef = useRef(soundMuted);
+  soundMutedRef.current = soundMuted;
   const ghostMoodTimerRef = useRef<number | undefined>(undefined);
   const lastMoveSoundAtRef = useRef(0);
 
@@ -223,14 +225,28 @@ export default function App() {
     if (mood !== "idle") {
       ghostMoodTimerRef.current = window.setTimeout(() => setGhostMood("idle"), mood === "success" ? 1900 : mood === "error" ? 900 : 380);
     }
-    if (cue && !soundMuted) {
+    if (cue && !soundMutedRef.current) {
       const now = performance.now();
       if (cue !== "move" || now - lastMoveSoundAtRef.current > 170) {
         playSoundCue(audioContextRef, cue);
         if (cue === "move") lastMoveSoundAtRef.current = now;
       }
     }
-  }, [soundMuted]);
+  }, []);
+
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (soundMutedRef.current || !window.AudioContext) return;
+      if (!audioContextRef.current) audioContextRef.current = new window.AudioContext();
+      if (audioContextRef.current.state === "suspended") void audioContextRef.current.resume();
+    };
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+  }, []);
 
   useEffect(() => {
     window.localStorage.setItem("cratemind.sound-muted", String(soundMuted));
