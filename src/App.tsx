@@ -169,7 +169,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const animatedColors = colorAttribute.array as Float32Array;
     const colorRadialSegments = ghostGeometry.userData.colorRadialSegments as number;
     const colorHeightSegments = ghostGeometry.userData.colorHeightSegments as number;
-    const hueDrift = time * 0.012;
+    const hueDrift = Math.sin(time * 0.11) * 0.11;
     for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
       const vertical = iy / colorHeightSegments;
       for (let ix = 0; ix <= colorRadialSegments; ix += 1) {
@@ -324,27 +324,27 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           />
         </mesh>
         {/* Large glossy black oval eyes with crisp white catchlights, as in prototype #6. */}
-        <mesh position={[-0.125,0.105,0.375]} rotation={[0,0,-0.10]} scale={[1,1.3,0.35]}>
+        <mesh position={[-0.125,0.105,0.389]} rotation={[0,0,-0.10]} scale={[1,1.3,0.35]}>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[0.125,0.105,0.375]} rotation={[0,0,0.10]} scale={[1,1.3,0.35]}>
+        <mesh position={[0.125,0.105,0.389]} rotation={[0,0,0.10]} scale={[1,1.3,0.35]}>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[-0.148,0.145,0.403]}>
+        <mesh position={[-0.148,0.145,0.419]} scale={[1,1,0.15]}>
           <sphereGeometry args={[0.018,20,16]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.102,0.145,0.403]}>
+        <mesh position={[0.102,0.145,0.419]} scale={[1,1,0.15]}>
           <sphereGeometry args={[0.018,20,16]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.111,0.085,0.404]}>
+        <mesh position={[-0.111,0.085,0.419]} scale={[1,1,0.2]}>
           <sphereGeometry args={[0.006,12,10]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
-        <mesh position={[0.139,0.085,0.404]}>
+        <mesh position={[0.139,0.085,0.419]} scale={[1,1,0.2]}>
           <sphereGeometry args={[0.006,12,10]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
