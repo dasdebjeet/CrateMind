@@ -18,6 +18,12 @@
 - [x] Light / dark / system appearance preferences
 - [x] Distinctive colorful visual palette across dashboard and 3D board
 
+## Gameplay depth — v0.2
+- [x] Undo the last successful move, including crate pushes.
+- [ ] Detect additional common Sokoban deadlock patterns.
+- [ ] Explain the agent's selected action and strongest alternatives.
+- [ ] Add a progression path beyond the three starter levels.
+
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
 2. **Game loop** — correct movement, collision, pushing, goals, levels.

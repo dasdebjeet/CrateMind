@@ -6,18 +6,19 @@ CrateMind is a 3D version of Sokoban: move the player around the board and push 
 
 - Arrow keys or W / A / S / D move the player.
 - The on-screen directional pad provides the same controls.
-- Use Reset Board to restore the current level.
+- Use **Undo move** or press **Ctrl+Z / Cmd+Z** to reverse the last successful move, including a crate push. Undo can be used repeatedly until the start of the current run.
+- Use **Reset Board** to restore the current level and clear the undo history.
 - Select level 01, 02, or 03 above the board to change puzzles.
 - Switch between Human and AI Agent in the Control Mode panel.
 
-Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind detects simple static corner deadlocks: if a crate is pushed into a non-goal corner, movement stops and the board displays a recovery message. Choose Reset board to try again. More complex deadlocks are not detected yet.
+Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind currently detects simple static corner deadlocks: if a crate is pushed into a non-goal corner, movement stops and the board displays a recovery message. Use **Undo move** to reverse the mistake, or reset the board. More complex deadlocks are not detected yet.
 
 ## Reading the board
 
 - Green rings mark goal tiles.
 - Wooden blocks are crates.
 - The green character is the player.
-- The move counter increments after a successful move; blocked moves do not advance the environment.
+- The move counter increments after a successful move; blocked moves do not advance the environment. Undo restores the previous move count and crate/player positions.
 - Crates placed reports how many goals currently contain a crate.
 
 ## AI playback
