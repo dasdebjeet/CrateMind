@@ -1,6 +1,6 @@
 # Reinforcement learning lab
 
-CrateMind currently exposes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). A TensorFlow.js DQN baseline and read-only campaign evaluator are implemented in the v0.3 engine; DQN is not yet available as a dashboard selection. Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
+CrateMind currently exposes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). The TensorFlow.js DQN baseline, read-only campaign evaluator, and Training Lab integration are implemented in v0.3. The dashboard keeps separate Q-learning, SARSA, and DQN agents; Q-learning remains the default. Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
 
 ## The learning loop
 
@@ -53,8 +53,9 @@ Here, `a′` is selected by the behavior policy. This differs from Q-learning, w
 
 - **Q-learning** is off-policy: it updates toward the maximum estimated value in the next state, even if the behavior policy would choose another action.
 - **SARSA** is on-policy: it updates toward the value of the next action actually selected by the epsilon-greedy behavior policy. During animated training, CrateMind carries that selected action into the next transition so the update and behavior policy stay aligned.
+- **DQN** uses a browser-side neural network to estimate four action values from the fixed four-plane board encoding. v0.3 uses one-step TD updates with Huber loss and Adam; experience replay and a target network are intentionally deferred to v0.4.
 
-The dashboard defaults to Q-learning. Selecting SARSA switches training, agent playback, Q-value inspection, and evaluation to the SARSA agent. The two agents keep separate in-memory Q-tables. Reset Agent clears only the currently selected algorithm.
+The dashboard defaults to Q-learning. Selecting an algorithm switches training, agent playback, action-value inspection, and evaluation to that agent. Q-learning and SARSA keep separate in-memory Q-tables; DQN owns an independent neural model. Reset Agent clears only the currently selected algorithm.
 
 ## Comparing policies
 
