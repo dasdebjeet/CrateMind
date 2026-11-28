@@ -83,6 +83,22 @@ export class SokobanEnvironment {
       return false;
     });
   }
+  /** Actions that can change the board; agents should not waste exploration on wall bumps. */
+  getLegalActions(): Action[] {
+    const blocked = (p: Position) =>
+      p.x < 0 || p.y < 0 || p.x >= this.level.width || p.y >= this.level.height ||
+      this.level.walls.some(w => same(w, p));
+    return (["up", "down", "left", "right"] as Action[]).filter(action => {
+      const delta = DELTAS[action];
+      const next = { x: this.player.x + delta.x, y: this.player.y + delta.y };
+      if (blocked(next)) return false;
+      const crateIndex = this.crates.findIndex(crate => same(crate, next));
+      if (crateIndex < 0) return true;
+      const beyond = { x: next.x + delta.x, y: next.y + delta.y };
+      return !blocked(beyond) && !this.crates.some((crate, index) => index !== crateIndex && same(crate, beyond));
+    });
+  }
+
   getState() {
     return [`level:${this.level.id}`, key(this.player), ...this.crates.map(key).sort()].join("|");
   }
