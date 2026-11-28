@@ -197,13 +197,13 @@ export default function App() {
           const trainingEnv = trainingEnvRef.current;
           if (!trainingEnv) { inFlight = false; return; }
           const state = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
-          const decision = dqnAgent.decideAction(state, true);
+          const decision = dqnAgent.decideAction(state, true, trainingEnv.getLegalActions());
           const result = trainingEnv.step(decision.action);
           const nextState = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
           dqnDecisionCountRef.current += 1;
           const done = result.solved || result.deadlocked || dqnDecisionCountRef.current >= 180;
           try {
-            await dqnAgent.learn(state, decision.action, result.reward, nextState, done);
+            await dqnAgent.learn(state, decision.action, result.reward, nextState, done, trainingEnv.getLegalActions());
           } catch {
             inFlight = false;
             if (!cancelled) setTraining(false);
@@ -284,18 +284,18 @@ export default function App() {
       if (!trainingEnv) return;
       const state = trainingEnv.getState();
       const decision = algorithm === "sarsa"
-        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true))
-        : agent.decideAction(state, true);
+        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true, trainingEnv.getLegalActions()))
+        : agent.decideAction(state, true, trainingEnv.getLegalActions());
       sarsaNextDecisionRef.current = null;
       const action = decision.action;
       const result = trainingEnv.step(action);
       if (algorithm === "sarsa") {
         const done = result.solved || result.deadlocked || trainingEnv.steps >= 180;
-        const nextDecision = done ? null : agent.decideAction(result.state, true);
+        const nextDecision = done ? null : agent.decideAction(result.state, true, trainingEnv.getLegalActions());
         sarsaAgent.learnOnPolicy(state, action, result.reward, result.state, nextDecision?.action ?? null, done);
         sarsaNextDecisionRef.current = nextDecision;
       } else {
-        agent.learn(state, action, result.reward, result.state, result.solved || result.deadlocked);
+        agent.learn(state, action, result.reward, result.state, result.solved || result.deadlocked, trainingEnv.getLegalActions());
       }
       episodeRewardRef.current += result.reward;
       setSelectedDecision(decision);
@@ -323,8 +323,8 @@ export default function App() {
         return;
       }
       const action = algorithm === "dqn"
-        ? dqnAgent.chooseAction(encodeDqnState(env.level, env.player, env.crates), false)
-        : agent.chooseAction(env.getState(), false);
+        ? dqnAgent.chooseAction(encodeDqnState(env.level, env.player, env.crates), false, env.getLegalActions())
+        : agent.chooseAction(env.getState(), false, env.getLegalActions());
       const result = env.step(action);
       setLastReward(result.reward);
       sync();
