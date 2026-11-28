@@ -54,6 +54,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 48 | `fix/live-training-speed-switch` | [#57](https://github.com/dasdebjeet/CrateMind/pull/57) | Deleted | `ef549bf2e1713c2f5df665ff562b3bc9d4e449be` | `archive/fix/live-training-speed-switch` | 2026-11-28T15:45:05Z | 2026-11-28T16:18:56.923Z | Available |
 | 49 | `feat/ghost-reactions-and-sound-toggle` | [#58](https://github.com/dasdebjeet/CrateMind/pull/58) | Archived | `d029632540289e0298a72370847903c3375e9d9b` | `archive/feat/ghost-reactions-and-sound-toggle` | 2026-11-28T15:57:27Z | — | Restore workflow available |
 | 50 | `fix/dynamic-board-shadows` | [#59](https://github.com/dasdebjeet/CrateMind/pull/59) | Archived | `47fae9112af86140ab8a93c880b44829be2cd869` | `archive/fix/dynamic-board-shadows` | 2026-11-28T16:18:29Z | — | Restore workflow available |
+| 51 | `fix/wall-floor-tile-intersection` | [#61](https://github.com/dasdebjeet/CrateMind/pull/61) | Archived | `239ccf0f9daa1b55c29ec58640de437c0a05feb4` | `archive/fix/wall-floor-tile-intersection` | 2026-11-28T16:45:09Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
