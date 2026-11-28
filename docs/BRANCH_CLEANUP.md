@@ -13,7 +13,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | `—` | `—` | — | — | — |
 | 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | `—` | `—` | — | — | — |
 | 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | `—` | `—` | — | — | — |
-| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | `—` | `—` | — | — | — |
+| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Archived | `cef88bfd27d98309457b3f9d2fce1f989b2d1a14` | `archive/feature/reference-color-theme` | 2026-11-28T05:03:45Z | — | Restore workflow available |
 | 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Archived | `79a6aafcba9dfa2fc46eae052f7ac9706a790393` | `archive/feature/visible-training-and-agent-diagnostics` | 2026-11-28T05:03:43Z | — | Restore workflow available |
 | 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Archived | `bf56636ad73a261d53edb8fdc986a26fb0c4badf` | `archive/feature/level-progression` | 2026-11-28T05:03:40Z | — | Restore workflow available |
 | 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
