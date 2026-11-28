@@ -5,7 +5,7 @@ import { Activity, Bot, Box, BrainCircuit, Undo2, ChevronDown, ChevronLeft, Chev
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
-import { QLearningAgent } from "./rl/qLearning";
+import { QLearningAgent, trainEpisodeBatch } from "./rl/qLearning";
 import type { AgentDecision } from "./rl/qLearning";
 import type { Action, Position } from "./game/types";
 
@@ -66,6 +66,8 @@ export default function App() {
   const [mode, setMode] = useState<"human" | "ai">("human");
   const [agent] = useState(() => new QLearningAgent());
   const [training, setTraining] = useState(false);
+  const [trainingMode, setTrainingMode] = useState<"animated" | "fast">("animated");
+  const [animationSpeed, setAnimationSpeed] = useState(260);
   const [aiPlaying, setAiPlaying] = useState(false);
   const [episodes, setEpisodes] = useState(0);
   const [history, setHistory] = useState<{ episode: number; reward: number }[]>([]);
@@ -138,10 +140,43 @@ export default function App() {
 
   useEffect(() => {
     if (!training) return;
+    agent.alpha = alpha;
+    agent.gamma = gamma;
+    agent.epsilon = epsilon;
+
+    if (trainingMode === "fast") {
+      // Learn from independent environments in small batches, yielding between batches.
+      trainingEnvRef.current = null;
+      episodeRewardRef.current = 0;
+      let cancelled = false;
+      let timer: number | undefined;
+      const runBatch = () => {
+        if (cancelled) return;
+        agent.alpha = alpha;
+        agent.gamma = gamma;
+        agent.epsilon = epsilon;
+        const batch = trainEpisodeBatch(agent, LEVELS[levelIndex], 8, 180);
+        batch.forEach(result => { if (result.solved) completeLevel(levelIndex); });
+        setEpisodes(value => value + batch.length);
+        setHistory(current => {
+          const firstEpisode = current[current.length - 1]?.episode ?? 0;
+          return [...current, ...batch.map((result, index) => ({
+            episode: firstEpisode + index + 1,
+            reward: result.reward
+          }))].slice(-40);
+        });
+        if (batch.length) setLastReward(batch[batch.length - 1].reward);
+        setEpsilon(agent.epsilon);
+        timer = window.setTimeout(runBatch, 16);
+      };
+      timer = window.setTimeout(runBatch, 0);
+      return () => {
+        cancelled = true;
+        if (timer !== undefined) window.clearTimeout(timer);
+      };
+    }
+
     const timer = window.setInterval(() => {
-      agent.alpha = alpha;
-      agent.gamma = gamma;
-      agent.epsilon = epsilon;
       // One transition per tick keeps the learning environment visible on the board.
       if (!trainingEnvRef.current) {
         trainingEnvRef.current = new SokobanEnvironment(LEVELS[levelIndex]);
@@ -169,9 +204,9 @@ export default function App() {
         setEpsilon(v => Math.max(0.03, v * 0.992));
         trainingEnvRef.current = null;
       }
-    }, 260);
+    }, animationSpeed);
     return () => window.clearInterval(timer);
-  }, [training, agent, alpha, gamma, epsilon, levelIndex, completeLevel]);
+  }, [training, trainingMode, animationSpeed, agent, alpha, gamma, epsilon, levelIndex, completeLevel]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
@@ -216,6 +251,17 @@ export default function App() {
       </div>
       <aside className="side-column">
         <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">Learning lab</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"Training":"Ready"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");if(!training){trainingEnvRef.current=null;episodeRewardRef.current=0;setSelectedDecision(null)}setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"Pause learning":"Start learning"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> Watch agent</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
+          <div className="training-options" aria-label="Training playback options">
+            <div className="training-mode-switch" role="group" aria-label="Training mode">
+              <button type="button" className={trainingMode==="animated"?"training-mode-button selected":"training-mode-button"} aria-pressed={trainingMode==="animated"} onClick={()=>{trainingEnvRef.current=null;episodeRewardRef.current=0;setTrainingMode("animated")}}>Animated</button>
+              <button type="button" className={trainingMode==="fast"?"training-mode-button selected":"training-mode-button"} aria-pressed={trainingMode==="fast"} onClick={()=>{trainingEnvRef.current=null;episodeRewardRef.current=0;setTrainingMode("fast")}}>Fast</button>
+            </div>
+            {trainingMode==="animated"&&<div className="speed-switch" role="group" aria-label="Animation speed">
+              <span>Speed</span>
+              {[{value:500,label:"0.5×"},{value:260,label:"1×"},{value:100,label:"2.5×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
+            </div>}
+            {trainingMode==="fast"&&<small className="training-mode-note">8 episodes per batch · board playback paused</small>}
+          </div>
           <div className="parameter"><div><label>Exploration <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>setEpsilon(Number(e.target.value))}/><small>How often the agent tries a random action.</small></div>
           <div className="parameter"><div><label>Learning rate <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>setAlpha(Number(e.target.value))}/><small>How strongly new information updates its knowledge.</small></div>
           <div className="parameter"><div><label>Discount factor <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>setGamma(Number(e.target.value))}/><small>How much future rewards matter right now.</small></div>
