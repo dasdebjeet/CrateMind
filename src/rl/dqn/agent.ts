@@ -2,6 +2,7 @@ import * as tf from "@tensorflow/tfjs";
 import type { Action } from "../../game/types";
 import { SokobanEnvironment } from "../../game/environment";
 import { ACTIONS } from "../qLearning";
+import type { AgentDecision } from "../qLearning";
 import { DQN_STATE_SIZE, encodeDqnState } from "./stateEncoder";
 
 export type DqnTrainingResult = {
@@ -54,16 +55,29 @@ export class DqnAgent {
     });
   }
 
-  chooseAction(state: Float32Array, explore = true): Action {
-    if (explore && Math.random() < this.epsilon) {
-      return ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
-    }
+  decideAction(state: Float32Array, explore = true): AgentDecision {
     const values = this.predictQValues(state);
     let bestIndex = 0;
     for (let index = 1; index < values.length; index++) {
       if (values[index] > values[bestIndex]) bestIndex = index;
     }
-    return ACTIONS[bestIndex];
+    const isExploring = explore && Math.random() < this.epsilon;
+    const selectedIndex = isExploring ? Math.floor(Math.random() * ACTIONS.length) : bestIndex;
+    return {
+      action: ACTIONS[selectedIndex],
+      qValue: values[selectedIndex],
+      bestAction: ACTIONS[bestIndex],
+      bestQValue: values[bestIndex],
+      mode: isExploring ? "explore" : "exploit",
+      values: Object.fromEntries(ACTIONS.map((action, index) => [action, values[index]])) as AgentDecision["values"],
+      alternatives: ACTIONS.map((action, index) => ({ action, value: values[index] }))
+        .filter(item => item.action !== ACTIONS[selectedIndex])
+        .sort((a, b) => b.value - a.value)
+    };
+  }
+
+  chooseAction(state: Float32Array, explore = true): Action {
+    return this.decideAction(state, explore).action;
   }
 
   async learn(
