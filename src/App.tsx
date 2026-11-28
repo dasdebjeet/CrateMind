@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
-import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Pause, Play, RotateCcw, Sparkles, Trophy, UserRound } from "lucide-react";
+import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
 import { QLearningAgent } from "./rl/qLearning";
 import type { Action, Position } from "./game/types";
+
+type ThemePreference = "light" | "dark" | "system";
 
 function Block({ position, color, height = 0.55, emissive = "#000000" }: { position: [number, number, number]; color: string; height?: number; emissive?: string }) {
   return <mesh position={position} castShadow receiveShadow>
@@ -15,25 +17,26 @@ function Block({ position, color, height = 0.55, emissive = "#000000" }: { posit
   </mesh>;
 }
 
-function Scene({ level, player, crates }: { level: typeof LEVELS[number]; player: Position; crates: Position[] }) {
+function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {
+  const dark = theme === "dark";
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
-    <color attach="background" args={["#090e0c"]} />
-    <fog attach="fog" args={["#090e0c", 12, 25]} />
-    <ambientLight intensity={0.8} />
+    <color attach="background" args={[dark ? "#0d1210" : "#e8eee9"]} />
+    <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
+    <ambientLight intensity={dark ? 0.8 : 1.15} />
     <directionalLight position={[5, 10, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} />
-    <pointLight position={[-5, 4, -4]} intensity={35} color="#42d6a0" />
+    <pointLight position={[-5, 4, -4]} intensity={dark ? 24 : 12} color="#42b98a" />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
-      <meshStandardMaterial color="#111a16" roughness={0.95} />
+      <meshStandardMaterial color={dark ? "#18221c" : "#d5ded7"} roughness={0.95} />
     </mesh>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
-        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? "#183e32" : "#1b2822"} height={0.12} emissive={goal ? "#0c4d36" : "#000000"} />
-        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color="#34433c" height={1.1} />}
+        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#183e32" : "#c0ddce") : (dark ? "#1b2822" : "#cbd5ce")} height={0.12} emissive={goal ? "#0c4d36" : "#000000"} />
+        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color={dark ? "#34433c" : "#8c9b90"} height={1.1} />}
         {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color="#55e6aa" />
         </mesh>}
@@ -65,6 +68,24 @@ export default function App() {
   const [alpha, setAlpha] = useState(0.2);
   const [gamma, setGamma] = useState(0.95);
   const [lastReward, setLastReward] = useState(0);
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    const saved = window.localStorage.getItem("cratemind.theme");
+    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+  });
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const next = theme === "system" ? (media.matches ? "dark" : "light") : theme;
+      setResolvedTheme(next);
+      document.documentElement.dataset.theme = next;
+    };
+    apply();
+    window.localStorage.setItem("cratemind.theme", theme);
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [theme]);
 
   const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved }), [env]);
   const move = useCallback((action: Action) => {
@@ -128,14 +149,14 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark"><Box size={20}/></span><span>crate<span className="brand-accent">mind</span><small>REINFORCEMENT LEARNING LAB</small></span></a>
       <div className="top-status"><span className="status-dot"/><span>ENVIRONMENT ONLINE</span><span className="version">ALPHA 0.1</span></div>
-      <button className="icon-button" title="About CrateMind"><CircleHelp size={18}/></button>
+      <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button" title="About CrateMind" aria-label="About CrateMind"><CircleHelp size={18}/></button>
     </header>
     <section className="hero-row"><div><div className="eyebrow"><Sparkles size={13}/> THE REINFORCEMENT LEARNING PLAYGROUND</div><h1>Push. Learn. <span>Adapt. Conquer.</span></h1><p>Every move is a decision. Every crate is a lesson. Train an agent to master the board.</p></div><div className="hero-stats"><div><span>EPISODES</span><strong>{episodes.toLocaleString()}</strong></div><div><span>Q-STATES</span><strong>{qCount.toLocaleString()}</strong></div><div><span>LAST REWARD</span><strong className={lastReward >= 0 ? "positive" : ""}>{lastReward.toFixed(1)}</strong></div></div></section>
     <section className="workspace">
       <div className="game-column">
         <div className="panel game-panel">
           <div className="panel-head"><div><span className="panel-kicker">LIVE ENVIRONMENT</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select">{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)}>{String(i+1).padStart(2,"0")}</button>)}</div></div>
-          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"MANUAL CONTROL":"AI OBSERVATION"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> PUZZLE SOLVED</div>}</div>
+          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"MANUAL CONTROL":"AI OBSERVATION"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> PUZZLE SOLVED</div>}</div>
           <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> MOVES</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> CRATES PLACED</span></div><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> RESET BOARD</button></div>
         </div>
         <div className="controls-row">

@@ -13,8 +13,9 @@
 - [x] AI playback is visible and deterministic enough to inspect
 - [x] At least three verified, solvable levels
 - [ ] Deadlock detection / reset behavior
-- [ ] Automated CI, tests, and production build pass
-- [ ] Learning guide and project documentation
+- [x] Automated CI, tests, and production build pass
+- [x] Learning guide and project documentation
+- [x] Light / dark / system appearance preferences
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
@@ -22,7 +23,8 @@
 3. **RL environment** — state/action/reward/termination API and tests.
 4. **Learning agent** — random baseline, Q-learning, exploration decay.
 5. **Observability** — episode metrics, Q-values, action explanation.
-6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs.
+6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs, and theme preferences.
+7. **Gameplay depth** — deadlock detection, undo, improved agent diagnostics, and richer progression.
 
 ## Out of scope for v0.1
 DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.

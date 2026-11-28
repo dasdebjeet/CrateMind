@@ -3,6 +3,13 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Added
+- Light, dark, and system appearance modes with browser-persisted preference and OS preference tracking.
+- User documentation covering setup, gameplay, Q-learning concepts, troubleshooting, and branch cleanup.
+- Ordered feature-branch cleanup register for merged PR branches.
+### Improved
+- Refine light-theme surfaces, controls, focus visibility, and responsive theme selector.
+- Match the 3D environment background and floor palette to the selected appearance.
 ### Fixed
 - Include level identity in environment state keys so Q-learning values cannot leak between boards with identical coordinates.
 ### Improved
