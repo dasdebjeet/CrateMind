@@ -1,0 +1,73 @@
+import type { Level } from "../game/types";
+import { SokobanEnvironment } from "../game/environment";
+import { QLearningAgent } from "./qLearning";
+
+export type AgentEvaluation = {
+  episodes: number;
+  solved: number;
+  deadlocked: number;
+  timedOut: number;
+  successRate: number;
+  deadlockRate: number;
+  averageMoves: number;
+  averageMovesWhenSolved: number;
+  averageReward: number;
+};
+
+export function evaluateAgent(
+  agent: QLearningAgent,
+  levels: readonly Level[],
+  episodesPerLevel = 5,
+  maxSteps = 180
+): AgentEvaluation {
+  if (levels.length === 0) throw new Error("At least one level is required");
+  if (!Number.isInteger(episodesPerLevel) || episodesPerLevel < 1) {
+    throw new Error("episodesPerLevel must be a positive integer");
+  }
+  if (!Number.isInteger(maxSteps) || maxSteps < 1) {
+    throw new Error("maxSteps must be a positive integer");
+  }
+
+  let solved = 0;
+  let deadlocked = 0;
+  let timedOut = 0;
+  let totalMoves = 0;
+  let solvedMoves = 0;
+  let totalReward = 0;
+  const episodes = levels.length * episodesPerLevel;
+
+  for (const level of levels) {
+    for (let episode = 0; episode < episodesPerLevel; episode++) {
+      const env = new SokobanEnvironment(level);
+      let reward = 0;
+      while (!env.solved && !env.deadlocked && env.steps < maxSteps) {
+        const state = env.getState();
+        const action = agent.chooseAction(state, false);
+        const result = env.step(action);
+        reward += result.reward;
+      }
+      totalMoves += env.steps;
+      totalReward += reward;
+      if (env.solved) {
+        solved++;
+        solvedMoves += env.steps;
+      } else if (env.deadlocked) {
+        deadlocked++;
+      } else {
+        timedOut++;
+      }
+    }
+  }
+
+  return {
+    episodes,
+    solved,
+    deadlocked,
+    timedOut,
+    successRate: solved / episodes,
+    deadlockRate: deadlocked / episodes,
+    averageMoves: totalMoves / episodes,
+    averageMovesWhenSolved: solved ? solvedMoves / solved : 0,
+    averageReward: totalReward / episodes
+  };
+}
