@@ -56,6 +56,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 50 | `fix/dynamic-board-shadows` | [#59](https://github.com/dasdebjeet/CrateMind/pull/59) | Deleted | `47fae9112af86140ab8a93c880b44829be2cd869` | `archive/fix/dynamic-board-shadows` | 2026-11-28T16:18:29Z | 2026-11-28T16:50:23.120Z | Available |
 | 51 | `fix/wall-floor-tile-intersection` | [#61](https://github.com/dasdebjeet/CrateMind/pull/61) | Archived | `239ccf0f9daa1b55c29ec58640de437c0a05feb4` | `archive/fix/wall-floor-tile-intersection` | 2026-11-28T16:45:09Z | — | Restore workflow available |
 | 52 | `fix/wall-floor-seam-followup` | [#62](https://github.com/dasdebjeet/CrateMind/pull/62) | Archived | `127d6148ea8a7fd1e21a055923b713af2eb343df` | `archive/fix/wall-floor-seam-followup` | 2026-11-28T16:49:56Z | — | Restore workflow available |
+| 53 | `fix/next-level-button-click` | [#63](https://github.com/dasdebjeet/CrateMind/pull/63) | Archived | `1af88e36ec1e5eb115782ee29a09ad60838a94e8` | `archive/fix/next-level-button-click` | 2026-11-28T17:03:08Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
