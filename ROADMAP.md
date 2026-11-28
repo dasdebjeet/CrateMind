@@ -10,8 +10,8 @@
 - [x] Renderer-independent environment and reward model
 - [x] Q-learning baseline and tunable ε / α / γ
 - [x] Training panel, reward history, and Q-value view
-- [ ] AI playback is visible and deterministic enough to inspect
-- [ ] At least three verified, solvable levels
+- [x] AI playback is visible and deterministic enough to inspect
+- [x] At least three verified, solvable levels
 - [ ] Deadlock detection / reset behavior
 - [ ] Automated CI, tests, and production build pass
 - [ ] Learning guide and project documentation
