@@ -14,6 +14,8 @@ import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/eval
 import type { Action, Position } from "./game/types";
 import { BufferGeometry, Color, Float32BufferAttribute, PerspectiveCamera, Vector3, type DirectionalLight, type Group } from "three";
 
+declare const __APP_VERSION__: string;
+
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
 type SoundCue = "move" | "error" | "success";
@@ -769,7 +771,7 @@ export default function App() {
   return <main className="app-shell">
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark"><Box size={20}/></span><span>crate<span className="brand-accent">mind</span><small>REINFORCEMENT LEARNING LAB</small></span></a>
-      <div className="top-status"><span className="status-dot"/><span>Ready to play</span><span className="version">Preview</span></div>
+      <div className="top-status"><span className="status-dot"/><span>Ready to play</span><span className="version" title="Application version">v{__APP_VERSION__}</span></div>
       <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button sound-toggle" type="button" title={soundMuted ? "Unmute sound" : "Mute sound"} aria-label={soundMuted ? "Unmute sound" : "Mute sound"} aria-pressed={soundMuted} onClick={() => setSoundMuted(value => !value)}>{soundMuted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button><button className="icon-button" type="button" title="Help & Learn" aria-label="Help & Learn" onClick={() => setHelpPanel("about")}><CircleHelp size={18}/></button>
     </header>
     <section className="hero-row"><div><div className="eyebrow"><Sparkles size={13}/> A hands-on reinforcement learning lab</div><h1>Push. Learn. <span>Adapt. Conquer.</span></h1><p>Every move is a decision. Every crate is a lesson. Train an agent to master the board.</p></div><div className="hero-stats"><div><span>Episodes</span><strong>{episodes.toLocaleString()}</strong></div><div><span>{algorithm === "dqn" ? "Network parameters" : "Learned states"}</span><strong>{qCount.toLocaleString()}</strong></div><div><span>Last reward</span><strong className={lastReward >= 0 ? "positive" : ""}>{lastReward.toFixed(1)}</strong></div></div></section>
@@ -838,6 +840,6 @@ export default function App() {
         </div>
       </section>
     </div>}
-    <footer className="footer"><span>CrateMind <b>·</b> Learn by playing</span><span><Gauge size={13}/> {algorithm==="sarsa"?"Tabular SARSA":algorithm==="dqn"?"Deep Q-Network":"Tabular Q-learning"} <b>·</b> Sokoban</span></footer>
+    <footer className="footer"><span>CrateMind <b>·</b> Learn by playing <b>·</b> <span className="footer-version">v{__APP_VERSION__}</span></span><span><Gauge size={13}/> {algorithm==="sarsa"?"Tabular SARSA":algorithm==="dqn"?"Deep Q-Network":"Tabular Q-learning"} <b>·</b> Sokoban</span></footer>
   </main>;
 }
