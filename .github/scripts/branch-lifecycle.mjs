@@ -61,6 +61,7 @@ async function updateRegister(data) {
     "- **Deleted** — original branch ref was deleted; archive remains restorable.",
     "- **Restored** — original branch name was recreated from the archive; automatic cleanup skips it until a new lifecycle is explicitly established.", ""
   ].join("\n");
+  if (output === current.text) return;
   await call("/contents/docs/BRANCH_CLEANUP.md", { method: "PUT", body: JSON.stringify({ message: "docs: update recoverable branch lifecycle register", content: Buffer.from(output).toString("base64"), sha: current.sha, branch: "development" }) });
 }
 async function getTag(name) { return call("/git/ref/tags/" + encPath(name)); }
@@ -86,8 +87,17 @@ async function mergedFeaturePRs() {
   return (prs || []).filter(p => p.merged_at && p.head.repo?.full_name === repo && eligible(p.head.ref));
 }
 async function archiveBacklog() {
-  for (const p of await mergedFeaturePRs()) await archive(p);
-  console.log("Backlog archived. This operation does not delete branches.");
+  const failures = [];
+  for (const p of await mergedFeaturePRs()) {
+    try { await archive(p); }
+    catch (error) {
+      failures.push("PR #" + p.number + " (" + p.head.ref + "): " + error.message);
+      console.log("Archive skipped without deleting anything: " + failures[failures.length - 1]);
+    }
+  }
+  if (failures.length) console.log("Backlog archive finished with " + failures.length + " item(s) requiring manual review.");
+  else console.log("Backlog archive completed successfully.");
+  console.log("This operation never deletes branches.");
 }
 async function cleanup() {
   for (const p of await mergedFeaturePRs()) {
