@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -64,7 +64,12 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const radialSegments = 96;
     const heightSegments = 56;
     const vertices: number[] = [];
+    const colors: number[] = [];
     const indices: number[] = [];
+    const topColor = new Color("#f7efff");
+    const middleColor = new Color("#d9d8ff");
+    const hemColor = new Color("#9b9eff");
+    const vertexColor = new Color();
     const topY = 0.47;
     const bodyRadius = 0.44;
     const hemAngle = 2.48;
@@ -86,6 +91,15 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           baseY + scallop,
           Math.sin(angle) * radius * subtleBulge
         );
+        // A soft vertical lavender-to-periwinkle gradient gives the shell
+        // the pearly, internally lit finish of the selected polished ghost.
+        const gradient = Math.min(1, Math.max(0, t));
+        if (gradient < 0.58) {
+          vertexColor.copy(topColor).lerp(middleColor, gradient / 0.58);
+        } else {
+          vertexColor.copy(middleColor).lerp(hemColor, (gradient - 0.58) / 0.42);
+        }
+        colors.push(vertexColor.r, vertexColor.g, vertexColor.b);
       }
     }
     for (let iy = 0; iy < heightSegments; iy += 1) {
@@ -105,6 +119,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       indices.push(lastRing + ix, lastRing + ix + 1, bottomCenter);
     }
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
     geometry.setIndex(indices);
     geometry.userData.basePositions = new Float32Array(vertices);
     geometry.userData.radialSegments = radialSegments;
@@ -259,61 +274,44 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         <mesh castShadow receiveShadow>
           <primitive object={ghostGeometry} attach="geometry" />
           <meshPhysicalMaterial
-            color={dark ? "#b9d4f4" : "#e3f4ff"}
-            emissive="#65dfff"
-            emissiveIntensity={dark ? 0.34 : 0.2}
-            roughness={0.24}
+            color="#ffffff"
+            vertexColors
+            emissive={dark ? "#7775ff" : "#8b82ff"}
+            emissiveIntensity={dark ? 0.42 : 0.3}
+            roughness={0.2}
             metalness={0}
-            clearcoat={0.82}
-            clearcoatRoughness={0.16}
+            clearcoat={0.95}
+            clearcoatRoughness={0.12}
+            sheen={0.65}
+            sheenColor="#d9d5ff"
+            sheenRoughness={0.28}
           />
         </mesh>
-        {/* Large oval periwinkle eye rims with glossy pupils that turn together with the body. */}
-        <mesh position={[-0.125,0.105,0.395]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
+        {/* Large glossy black oval eyes with crisp white catchlights, as in prototype #6. */}
+        <mesh position={[-0.125,0.105,0.405]} rotation={[0,0,-0.10]} scale={[1,1.3,0.58]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
-          <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
+          <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[0.125,0.105,0.395]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
+        <mesh position={[0.125,0.105,0.405]} rotation={[0,0,0.10]} scale={[1,1.3,0.58]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
-          <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
+          <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[-0.108,0.117,0.432]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
-          <sphereGeometry args={[0.078,36,28]} />
-          <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
+        <mesh position={[-0.148,0.145,0.456]}>
+          <sphereGeometry args={[0.018,20,16]} />
+          <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.142,0.117,0.432]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
-          <sphereGeometry args={[0.078,36,28]} />
-          <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
+        <mesh position={[0.102,0.145,0.456]}>
+          <sphereGeometry args={[0.018,20,16]} />
+          <meshBasicMaterial color="#ffffff" />
         </mesh>
-        {/* Glossy pupils sit on top of the eye whites and follow the body's gentle turn. */}
-        <group position={[-0.108,0.117,0.466]}>
-          <mesh scale={[0.92,1,0.55]}>
-            <sphereGeometry args={[0.034,32,24]} />
-            <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
-          </mesh>
-          <mesh position={[-0.009,0.012,0.019]}>
-            <sphereGeometry args={[0.009,16,12]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-          <mesh position={[0.012,-0.009,0.018]}>
-            <sphereGeometry args={[0.004,12,8]} />
-            <meshBasicMaterial color="#bcefff" />
-          </mesh>
-        </group>
-        <group position={[0.142,0.117,0.466]}>
-          <mesh scale={[0.92,1,0.55]}>
-            <sphereGeometry args={[0.034,32,24]} />
-            <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
-          </mesh>
-          <mesh position={[-0.009,0.012,0.019]}>
-            <sphereGeometry args={[0.009,16,12]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-          <mesh position={[0.012,-0.009,0.018]}>
-            <sphereGeometry args={[0.004,12,8]} />
-            <meshBasicMaterial color="#bcefff" />
-          </mesh>
-        </group>
+        <mesh position={[-0.111,0.085,0.457]}>
+          <sphereGeometry args={[0.006,12,10]} />
+          <meshBasicMaterial color="#dceaff" />
+        </mesh>
+        <mesh position={[0.139,0.085,0.457]}>
+          <sphereGeometry args={[0.006,12,10]} />
+          <meshBasicMaterial color="#dceaff" />
+        </mesh>
         <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
         <group ref={footGlowRef} position={[0,-0.43,0]}>
           <mesh scale={[1.0,0.035,0.72]}>
