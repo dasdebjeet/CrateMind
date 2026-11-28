@@ -34,6 +34,19 @@ describe("SokobanEnvironment deadlock detection", () => {
     expect(game.getLegalActions()).not.toContain("left");
   });
 
+  it("rewards pushes toward a goal and penalizes pushes away from goals", () => {
+    const game = new SokobanEnvironment(LEVELS[1]);
+    game.player = { x: 2, y: 2 };
+    const away = game.step("down");
+    expect(away.pushed).toBe(true);
+    expect(away.reward).toBeLessThan(0);
+    game.reset();
+    game.player = { x: 1, y: 3 };
+    const toward = game.step("right");
+    expect(toward.pushed).toBe(true);
+    expect(toward.reward).toBeGreaterThan(0);
+  });
+
   it("solves the simple second campaign level with a seven-move legal sequence", () => {
     const game = new SokobanEnvironment(LEVELS[1]);
     const actions = ["up", "right", "right", "right", "down", "right", "up"] as const;
