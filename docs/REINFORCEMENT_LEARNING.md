@@ -28,7 +28,7 @@ The exploration value decays gradually during training, with a lower bound, so t
 
 ## Training playback and decisions
 
-Training uses an animated environment: the player and crates update on the board for each learning step. The agent may explore (choose a random action with probability ε) or exploit (choose its current highest-valued action). The decision panel reports the selected action, its Q-value, the best-known action, and the strongest alternatives. The separate **Watch agent** control uses greedy playback without exploration so its policy is easier to inspect. Level unlocks are based on puzzle completion; training progress and the Q-table remain in memory for the current page session.
+**Animated** mode updates the player and crates for every learning step. Its speed can be set to 0.5× (500 ms per move), 1× (260 ms), or 2.5× (100 ms). **Fast** mode runs eight independent episodes per batch without rendering each transition; it yields between batches to keep the interface responsive. Both modes use the same Q-learning update and exploration decay. The agent may explore (choose a random action with probability ε) or exploit (choose its current highest-valued action). The decision panel reports the selected action, its Q-value, the best-known action, and the strongest alternatives. The separate **Watch agent** control uses greedy playback without exploration so its policy is easier to inspect. Level unlocks are based on puzzle completion; training progress and the Q-table remain in memory for the current page session.
 
 ## Dashboard
 
