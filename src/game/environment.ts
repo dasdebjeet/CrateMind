@@ -76,30 +76,9 @@ export class SokobanEnvironment {
         }
       }
 
-      // When a crate touches a horizontal wall, it can only travel along its
-      // row. If that uninterrupted wall-side corridor contains no goal, it
-      // cannot ever reach one. Apply the analogous check for vertical walls.
-      if (wallOrEdge(crate.x, crate.y - 1) || wallOrEdge(crate.x, crate.y + 1)) {
-        let left = crate.x;
-        let right = crate.x;
-        while (!wallOrEdge(left - 1, crate.y)) left--;
-        while (!wallOrEdge(right + 1, crate.y)) right++;
-        const hasGoalOnLane = this.level.goals.some(goal =>
-          goal.y === crate.y && goal.x >= left && goal.x <= right
-        );
-        if (!hasGoalOnLane) return true;
-      }
-
-      if (wallOrEdge(crate.x - 1, crate.y) || wallOrEdge(crate.x + 1, crate.y)) {
-        let top = crate.y;
-        let bottom = crate.y;
-        while (!wallOrEdge(crate.x, top - 1)) top--;
-        while (!wallOrEdge(crate.x, bottom + 1)) bottom++;
-        const hasGoalOnLane = this.level.goals.some(goal =>
-          goal.x === crate.x && goal.y >= top && goal.y <= bottom
-        );
-        if (!hasGoalOnLane) return true;
-      }
+      // Keep this detector conservative: wall-lane and tunnel heuristics can
+      // over-classify compact boards and lock out otherwise valid human play.
+      // Proven corner and fully blocked 2x2 patterns are checked above.
 
       return false;
     });
