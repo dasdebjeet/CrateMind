@@ -22,31 +22,31 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
-    <color attach="background" args={[dark ? "#0d1210" : "#e8eee9"]} />
+    <color attach="background" args={[dark ? "#101112" : "#f7f7f8"]} />
     <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
     <ambientLight intensity={dark ? 0.8 : 1.15} />
     <directionalLight position={[5, 10, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} />
-    <pointLight position={[-5, 4, -4]} intensity={dark ? 24 : 12} color="#42b98a" />
+    <pointLight position={[-5, 4, -4]} intensity={dark ? 24 : 12} color={dark ? "#935bfd" : "#7650e8"} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
-      <meshStandardMaterial color={dark ? "#18221c" : "#d5ded7"} roughness={0.95} />
+      <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
     </mesh>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
-        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#34244f" : "#e8d9ff") : (dark ? "#20283a" : "#d4d8e8")} height={0.12} emissive={goal ? "#5c36a5" : "#000000"} />
-        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color={dark ? "#45466e" : "#8991b5"} height={1.1} />}
+        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#35234f" : "#eee5ff") : (dark ? "#25262b" : "#e1e1e7")} height={0.12} emissive={goal ? (dark ? "#935bfd" : "#7650e8") : "#000000"} />
+        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color={dark ? "#3b344b" : "#b8add2"} height={1.1} />}
         {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color="#f4c76b" />
+          <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color={dark ? "#b78bff" : "#935bfd"} />
         </mesh>}
       </group>;
     }))}
-    {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color="#ff8b75" height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color="#ffd0a2" /></mesh></group>)}
+    {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color={dark ? "#ff8eaa" : "#f06c91"} height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color={dark ? "#ffd0e1" : "#fff0f4"} /></mesh></group>)}
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
-        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color="#62d8f4" roughness={0.35} metalness={0.18} emissive="#124d6a" emissiveIntensity={0.22} /></mesh>
-        <mesh position={[0,0.16,0.235]}><sphereGeometry args={[0.055,12,12]} /><meshBasicMaterial color="#07130e" /></mesh>
+        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color={dark ? "#935bfd" : "#7650e8"} roughness={0.35} metalness={0.18} emissive={dark ? "#39205f" : "#d9caff"} emissiveIntensity={0.22} /></mesh>
+        <mesh position={[0,0.16,0.235]}><sphereGeometry args={[0.055,12,12]} /><meshBasicMaterial color="#171018" /></mesh>
       </group>
     </Float>
     <ContactShadows position={[0,-0.12,0]} opacity={0.35} blur={2.5} scale={18} />
@@ -80,6 +80,7 @@ export default function App() {
       const next = theme === "system" ? (media.matches ? "dark" : "light") : theme;
       setResolvedTheme(next);
       document.documentElement.dataset.theme = next;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#101112" : "#f7f7f8");
     };
     apply();
     window.localStorage.setItem("cratemind.theme", theme);
