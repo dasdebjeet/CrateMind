@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, ContactShadows, Float, Text } from "@react-three/drei";
-import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Pause, Play, RotateCcw, Sparkles, Target, Trophy, UserRound } from "lucide-react";
+import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
+import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Pause, Play, RotateCcw, Sparkles, Trophy, UserRound } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
