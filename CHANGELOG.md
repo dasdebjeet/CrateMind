@@ -4,6 +4,8 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 ### Improved
+- Split React, Three.js, charting, and icon dependencies into separate browser bundles to reduce the initial JavaScript payload.
+### Improved
 - Add animated, step-by-step greedy playback for the learned Q-learning policy.
 - Keep training episodes separate from visible gameplay playback.
 - Open the second starter level's route and add breadth-first solvability coverage for all starter levels.
