@@ -176,27 +176,30 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         const vertex = iy * (colorRadialSegments + 1) + ix;
         const offset = vertex * 3;
         const angle = (ix / colorRadialSegments) * Math.PI * 2;
-        const flowA = Math.sin(angle * 1.35 + vertical * 3.2 - time * 0.34);
-        const flowB = Math.sin(angle * 2.15 - vertical * 4.1 + time * 0.23);
-        const flowC = Math.sin(angle * 0.7 + vertical * 6.0 - time * 0.17);
-        const hue = (0.72 + flowA * 0.145 + flowB * 0.075 + flowC * 0.035 + 1) % 1;
-        const lightness = 0.72 + (flowA * 0.5 + 0.5) * 0.075;
-        animatedVertexColor.setHSL(hue, 0.68, lightness);
+        // A broad, saturated aurora field: the hue travels through cyan,
+        // blue, violet and pink without wrapping into a near-uniform pastel.
+        // Lower lightness preserves colour separation under the scene lights.
+        const flowA = Math.sin(angle * 1.05 + vertical * 3.0 - time * 0.24);
+        const flowB = Math.sin(angle * 2.0 - vertical * 3.8 + time * 0.16);
+        const field = Math.max(-1, Math.min(1, flowA * 0.72 + flowB * 0.28));
+        const hue = 0.50 + (field + 1) * 0.195;
+        const lightness = 0.56 + flowA * 0.035;
+        animatedVertexColor.setHSL(hue, 0.92, lightness);
         animatedColors[offset] = animatedVertexColor.r;
         animatedColors[offset + 1] = animatedVertexColor.g;
         animatedColors[offset + 2] = animatedVertexColor.b;
       }
     }
     const bottomOffset = (animatedColors.length / 3 - 1) * 3;
-    animatedVertexColor.setHSL((0.72 + Math.sin(time * 0.34) * 0.12 + 1) % 1, 0.68, 0.74);
+    animatedVertexColor.setHSL(0.68 + Math.sin(time * 0.22) * 0.16, 0.92, 0.56);
     animatedColors[bottomOffset] = animatedVertexColor.r;
     animatedColors[bottomOffset + 1] = animatedVertexColor.g;
     animatedColors[bottomOffset + 2] = animatedVertexColor.b;
     colorAttribute.needsUpdate = true;
     if (ghostMaterialRef.current) {
-      // Keep the emissive contribution neutral so it brightens the aurora
-      // without washing the moving colour field into one solid hue.
-      ghostMaterialRef.current.emissive.set("#b9c9ff");
+      // No emissive wash: the saturated vertex-colour field is the light source
+      // visually, while scene lighting supplies the spherical form.
+      ghostMaterialRef.current.emissive.set("#000000");
     }
     // Continuous levitation: a slow primary rise/fall with a smaller lateral
     // drift. Mood reactions layer on top without replacing the idle float.
@@ -316,15 +319,15 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             ref={ghostMaterialRef}
             color="#ffffff"
             vertexColors
-            emissive="#b9c9ff"
-            emissiveIntensity={dark ? 0.34 : 0.24}
-            roughness={0.2}
+            emissive="#000000"
+            emissiveIntensity={0}
+            roughness={0.32}
             metalness={0}
-            clearcoat={0.95}
-            clearcoatRoughness={0.12}
-            sheen={0.65}
-            sheenColor="#d9d5ff"
-            sheenRoughness={0.28}
+            clearcoat={0.38}
+            clearcoatRoughness={0.2}
+            sheen={0.12}
+            sheenColor="#c9c5ff"
+            sheenRoughness={0.4}
           />
         </mesh>
         {/* Two large, front-facing anime eyes. Their centres sit on the front
@@ -354,7 +357,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           <sphereGeometry args={[0.011,20,16]} />
           <meshBasicMaterial color="#d9f5ff" />
         </mesh>
-        <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
+        <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.16 : 0.1} distance={1.25} decay={2} />
         <group ref={footGlowRef} position={[0,-0.43,0]}>
           <mesh scale={[1.0,0.035,0.72]}>
             <sphereGeometry args={[0.34,48,24]} />
