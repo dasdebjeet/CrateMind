@@ -4,12 +4,12 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 | Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
 |---:|---|---:|---|---|---|---|---|---|
-| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Active | — | — | — | — | — |
-| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Active | — | — | — | — | — |
-| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Active | — | — | — | — | — |
-| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Active | — | — | — | — | — |
-| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Active | — | — | — | — | — |
-| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Active | — | — | — | — | — |
+| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Pending archive | — | — | — | — | Archive pending |
+| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Pending archive | — | — | — | — | Archive pending |
+| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Pending archive | — | — | — | — | Archive pending |
+| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Pending archive | — | — | — | — | Archive pending |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Pending archive | — | — | — | — | Archive pending |
+| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Pending archive | — | — | — | — | Archive pending |
 | 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | — | — | — | — | — |
 | 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | — | — | — | — | — |
 | 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | — | — | — | — | — |
@@ -31,7 +31,8 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 ## Status meanings
 
-- **Active** — not yet archived; branch remains untouched.
+- **Active** — feature branch still exists and has not yet been archived.
+- **Pending archive** — the original remote ref is already absent; the exact merged PR commit still needs an archive tag before the register can mark it Deleted.
 - **Archived** — exact commit is backed up; 24-hour grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
 - **Restored** — original branch name was recreated from the archive.
