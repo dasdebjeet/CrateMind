@@ -26,6 +26,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 20 | `feature/sarsa-dashboard-comparison` | [#27](https://github.com/dasdebjeet/CrateMind/pull/27) | Archived | `cc915b6ade05e16ba617f052beaa25beb11c95fa` | `archive/feature/sarsa-dashboard-comparison` | 2026-11-28T06:25:33Z | — | Restore workflow available |
 | 21 | `feature/dqn-v0-3-roadmap` | [#31](https://github.com/dasdebjeet/CrateMind/pull/31) | Archived | `98e1996b7ee193082865722f5295fd97e51b12c3` | `archive/feature/dqn-v0-3-roadmap` | 2026-11-28T06:32:13Z | — | Restore workflow available |
 | 22 | `feature/dqn-state-encoder-implementation` | [#32](https://github.com/dasdebjeet/CrateMind/pull/32) | Archived | `542a4c0385145305954a667689e3aa180c23e0fb` | `archive/feature/dqn-state-encoder-implementation` | 2026-11-28T06:34:36Z | — | Restore workflow available |
+| 23 | `feature/dqn-online-agent` | [#33](https://github.com/dasdebjeet/CrateMind/pull/33) | Archived | `3e55bb41c345033f60e049d7cffbde70fd6cee40` | `archive/feature/dqn-online-agent` | 2026-11-28T06:37:32Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
