@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { SokobanEnvironment } from "./environment";
 import type { Level } from "./types";
+import { LEVELS } from "./levels";
 
 function makeLevel(goals: Level["goals"]): Level {
   const width = 6;
@@ -18,6 +19,13 @@ function makeLevel(goals: Level["goals"]): Level {
 }
 
 describe("SokobanEnvironment deadlock detection", () => {
+  it("keeps every shipped campaign level playable at its initial state", () => {
+    for (const level of LEVELS) {
+      const env = new SokobanEnvironment(level);
+      expect(env.deadlocked, level.name).toBe(false);
+    }
+  });
+
   it("detects a crate trapped in a non-goal corner", () => {
     const env = new SokobanEnvironment(makeLevel([{ x: 4, y: 4 }]));
     env.crates = [{ x: 1, y: 1 }];
@@ -33,16 +41,13 @@ describe("SokobanEnvironment deadlock detection", () => {
     expect(env.deadlocked).toBe(true);
   });
 
-  it("detects a crate pinned to a wall when its wall-side lane has no goal", () => {
+  it("does not lock human play based only on a wall-side lane heuristic", () => {
     const env = new SokobanEnvironment(makeLevel([{ x: 4, y: 4 }]));
     env.crates = [{ x: 2, y: 1 }];
-    expect(env.deadlocked).toBe(true);
-  });
-
-  it("does not flag a wall-side crate when a goal exists in its reachable lane", () => {
-    const env = new SokobanEnvironment(makeLevel([{ x: 4, y: 1 }]));
-    env.crates = [{ x: 2, y: 1 }];
     expect(env.deadlocked).toBe(false);
+    const result = env.step("down");
+    expect(result.moved).toBe(true);
+    expect(result.deadlocked).toBe(false);
   });
 
   it("does not flag crates already resting on goals", () => {
