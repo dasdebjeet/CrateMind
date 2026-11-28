@@ -1,0 +1,57 @@
+import type { Action, Level, Position, StepResult } from "./types";
+
+const DELTAS: Record<Action, Position> = {
+  up: { x: 0, y: -1 }, down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 }, right: { x: 1, y: 0 }
+};
+const same = (a: Position, b: Position) => a.x === b.x && a.y === b.y;
+const key = (p: Position) => `${p.x},${p.y}`;
+
+export class SokobanEnvironment {
+  readonly level: Level;
+  player: Position;
+  crates: Position[];
+  steps = 0;
+
+  constructor(level: Level) {
+    this.level = level;
+    this.player = { ...level.player };
+    this.crates = level.crates.map(p => ({ ...p }));
+  }
+
+  reset() {
+    this.player = { ...this.level.player };
+    this.crates = this.level.crates.map(p => ({ ...p }));
+    this.steps = 0;
+    return this.getState();
+  }
+
+  get solved() { return this.level.goals.every(g => this.crates.some(c => same(c, g))); }
+  getState() {
+    return [key(this.player), ...this.crates.map(key).sort()].join("|");
+  }
+
+  step(action: Action): StepResult {
+    const delta = DELTAS[action];
+    const next = { x: this.player.x + delta.x, y: this.player.y + delta.y };
+    const blocked = (p: Position) =>
+      p.x < 0 || p.y < 0 || p.x >= this.level.width || p.y >= this.level.height ||
+      this.level.walls.some(w => same(w, p));
+    if (blocked(next)) return { moved: false, pushed: false, solved: this.solved, state: this.getState(), reward: -2 };
+
+    const crateIndex = this.crates.findIndex(c => same(c, next));
+    let pushed = false;
+    if (crateIndex >= 0) {
+      const beyond = { x: next.x + delta.x, y: next.y + delta.y };
+      if (blocked(beyond) || this.crates.some((c, i) => i !== crateIndex && same(c, beyond))) {
+        return { moved: false, pushed: false, solved: this.solved, state: this.getState(), reward: -2 };
+      }
+      this.crates[crateIndex] = beyond;
+      pushed = true;
+    }
+    this.player = next;
+    this.steps += 1;
+    const solved = this.solved;
+    return { moved: true, pushed, solved, state: this.getState(), reward: solved ? 100 : pushed ? 2 : -0.1 };
+  }
+}
