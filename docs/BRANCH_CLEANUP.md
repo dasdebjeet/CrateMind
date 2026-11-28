@@ -8,7 +8,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Pending archive | `—` | `—` | — | — | Archive pending |
 | 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Pending archive | `—` | `—` | — | — | Archive pending |
 | 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Pending archive | `—` | `—` | — | — | Archive pending |
-| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Archived | `ad4901f8501d3dbf0e2f36610daa47c317256510` | `archive/feature/product-ui-docs` | 2026-11-28T05:03:59Z | — | Restore workflow available |
 | 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Archived | `2bd7f2451cf90ddbf394066cce2a122d2a4e1103` | `archive/feature/deadlock-detection` | 2026-11-28T05:03:56Z | — | Restore workflow available |
 | 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Archived | `4d8ef33b54410953b90773bfc2be289aac5a775c` | `archive/feature/colorful-game-ui` | 2026-11-28T05:03:53Z | — | Restore workflow available |
 | 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Archived | `0a755cd9746bdec745e38b424b1de73452adcc6a` | `archive/feature/undo-moves` | 2026-11-28T05:03:51Z | — | Restore workflow available |
