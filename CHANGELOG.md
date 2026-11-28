@@ -1,0 +1,12 @@
+# Changelog
+
+All notable project changes are documented here.
+
+## [Unreleased]
+### Added
+- Initial React, TypeScript, and Vite application scaffold.
+- 3D Sokoban board with manual controls and three starter layouts.
+- Renderer-independent environment transitions and reward signals.
+- Tabular Q-learning baseline with tunable hyperparameters.
+- Training dashboard with reward history and Q-value inspection.
+- Initial environment unit tests.
