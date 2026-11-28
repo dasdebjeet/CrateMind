@@ -286,9 +286,15 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       shadow-radius={4}
     />
     <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.28]} />
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]}>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
-      <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
+      <meshStandardMaterial
+        color={dark ? "#8990a8" : "#d9d8e8"}
+        transparent
+        opacity={0.07}
+        depthWrite={false}
+        roughness={0.95}
+      />
     </mesh>
     {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
     <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
