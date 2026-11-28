@@ -1,6 +1,6 @@
 import type { Level } from "../game/types";
 import { SokobanEnvironment } from "../game/environment";
-import { QLearningAgent } from "./qLearning";
+import { ACTIONS, QLearningAgent } from "./qLearning";
 
 export type AgentEvaluation = {
   episodes: number;
@@ -43,7 +43,12 @@ export function evaluateAgent(
       let decisions = 0;
       while (!env.solved && !env.deadlocked && decisions < maxSteps) {
         const state = env.getState();
-        const action = agent.chooseAction(state, false);
+        const values = agent.q.get(state) ?? [0, 0, 0, 0];
+        let bestIndex = 0;
+        for (let index = 1; index < values.length; index++) {
+          if (values[index] > values[bestIndex]) bestIndex = index;
+        }
+        const action = ACTIONS[bestIndex];
         const result = env.step(action);
         reward += result.reward;
         decisions++;
