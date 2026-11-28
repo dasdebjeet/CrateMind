@@ -15,6 +15,7 @@ export type StepResult = {
   moved: boolean;
   pushed: boolean;
   solved: boolean;
+  deadlocked: boolean;
   state: string;
   reward: number;
 };
