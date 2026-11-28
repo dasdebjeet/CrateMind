@@ -20,9 +20,11 @@ CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Le
 - [x] 3D environment and human controls.
 - [x] Sokoban transition and reward model.
 - [x] Tabular Q-learning baseline.
-- [ ] Reliable AI playback and episode visualization.
-- [ ] Level validation, deadlock handling, and more robust puzzles.
-- [ ] CI, unit tests, accessibility, and production verification.
+- [x] Visible greedy AI playback after training.
+- [x] Breadth-first solvability validation for all three starter levels.
+- [x] CI tests and production build verification.
+- [ ] Deadlock handling and richer puzzle progression.
+- [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
 - [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
 
 Deep Q-Networks, neural-network visualization, and advanced physics are intentionally deferred until after the MVP.
@@ -47,4 +49,4 @@ npm run build
 
 ## Branching and release policy
 
-Use feature branches → `development` → `main`. Open pull requests for each milestone. Do not merge to `main` until the development branch has passing checks and the preview has been inspected. Keep `CHANGELOG.md` current.
+Use feature branches → `development` → `main`. Open pull requests for each milestone. The GitHub Pages URL deploys `development` as the live preview and `main` as the production release. Do not promote to `main` until the development preview has been inspected and checks pass. Keep `CHANGELOG.md` current.
