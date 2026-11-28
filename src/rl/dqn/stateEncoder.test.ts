@@ -32,7 +32,7 @@ describe("encodeDqnState", () => {
     expect(at(encoded, 1, 1, 1)).toBe(1);
     expect(at(encoded, 2, 1, 1)).toBe(1);
     expect(at(encoded, 3, 0, 0)).toBe(1);
-    expect(at(encoded, 0, 7, 7)).toBe(0);
+    expect(at(encoded, 0, 13, 7)).toBe(0);
   });
 
   it("zero-pads smaller boards to the same input size", () => {
@@ -42,14 +42,25 @@ describe("encodeDqnState", () => {
       []
     );
 
-    expect(encoded).toHaveLength(8 * 8 * 4);
+    expect(encoded).toHaveLength(DQN_STATE_SIZE);
     expect(at(encoded, 3, 0, 0)).toBe(1);
     expect(at(encoded, 3, 1, 1)).toBe(0);
   });
 
-  it("rejects boards larger than the supported 8×8 campaign envelope", () => {
+  it("encodes every advanced rectangular campaign level", () => {
+    for (const level of LEVELS.slice(6)) {
+      const encoded = encodeDqnState(level, level.player, level.crates);
+      expect(encoded).toHaveLength(DQN_STATE_SIZE);
+      expect(at(encoded, 3, level.player.x, level.player.y)).toBe(1);
+      for (const wall of level.walls) expect(at(encoded, 0, wall.x, wall.y)).toBe(1);
+    }
+    expect(DQN_BOARD_WIDTH).toBe(14);
+    expect(DQN_BOARD_HEIGHT).toBe(8);
+  });
+
+  it("rejects boards larger than the supported 14×8 campaign envelope", () => {
     expect(() => encodeDqnState(
-      { width: 9, height: 8, walls: [], goals: [] },
+      { width: 15, height: 8, walls: [], goals: [] },
       { x: 0, y: 0 },
       []
     )).toThrow(RangeError);

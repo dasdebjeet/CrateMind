@@ -331,3 +331,26 @@ button:focus-visible{outline-color:var(--accent)}
 .about-guide-card strong{font:600 13px 'DM Sans',sans-serif}
 .about-guide-card small{font:11px/1.55 'DM Sans',sans-serif;color:var(--muted)}
 .about-guide-card>svg{color:var(--muted)}
+
+
+/* Keep the diagnostics card geometrically stable while decision data streams in.
+   Reserving its space prevents the document height/scrollbar from oscillating. */
+.q-panel{min-height:360px}
+.decision-summary{
+  height:156px;
+  min-height:156px;
+  max-height:156px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.decision-summary p{
+  height:31px;
+  min-height:31px;
+  max-height:31px;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.decision-alternatives{min-height:24px;flex:0 0 24px}
