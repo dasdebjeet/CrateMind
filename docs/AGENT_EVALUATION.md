@@ -1,10 +1,10 @@
 # Agent evaluation
 
-CrateMind can evaluate either the tabular Q-learning or SARSA policy without changing the live game board or running additional training. Use **Evaluate agent** for the selected algorithm, or **Compare both algorithms** to run the same evaluation suite against both.
+CrateMind can evaluate tabular Q-learning, SARSA, or the neural DQN policy without changing the live game board or running additional training. DQN evaluation is asynchronous and yields between episodes to keep the browser responsive. Use **Evaluate agent** for the selected algorithm, or **Compare both algorithms** for the tabular policies.
 
 ## What it measures
 
-The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected agent's current Q-table. Comparative evaluation runs the same level/episode matrix for Q-learning and SARSA.
+The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected policy's current learned values. Comparative evaluation runs the same level/episode matrix for Q-learning and SARSA; the DQN evaluation engine uses the same metrics and campaign matrix.
 
 - **Success rate:** solved episodes divided by all evaluation episodes.
 - **Deadlock rate:** episodes terminated by the environment's deadlock detector divided by all episodes.
@@ -25,4 +25,4 @@ Evaluation does not update Q-values, training episode counts, the visible board,
 
 ## Implementation
 
-The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. It accepts either `QLearningAgent` or `SarsaAgent` (SARSA extends the common tabular agent contract), is independent of React and Three.js, and operates on fresh `SokobanEnvironment` instances.
+The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. Tabular evaluation accepts `QLearningAgent` or `SarsaAgent`; `evaluateDqnAgent` evaluates the neural policy asynchronously. Both are independent of React and Three.js and operate on fresh `SokobanEnvironment` instances.
