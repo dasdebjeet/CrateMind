@@ -58,7 +58,7 @@ function Block({ position, color, height = 0.55, emissive = "#000000" }: { posit
 function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark"; mood: GhostMood }) {
   const dark = theme === "dark";
   // Build a genuinely volumetric, rounded ghost shell rather than extruding a flat 2D silhouette.
-  // The radius follows an egg/dome profile; four soft vertical waves shape the lower hem.
+  // The radius follows an egg/dome profile; six soft vertical waves shape the lower hem.
   const ghostGeometry = useMemo(() => {
     const geometry = new BufferGeometry();
     const radialSegments = 96;
@@ -79,7 +79,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       const hemFade = Math.pow(t, 9);
       for (let ix = 0; ix <= radialSegments; ix += 1) {
         const angle = (ix / radialSegments) * Math.PI * 2;
-        const scallop = Math.cos(angle * 4) * 0.045 * hemFade;
+        const scallop = Math.cos(angle * 6) * 0.045 * hemFade;
         const subtleBulge = 1 + 0.025 * Math.sin(Math.PI * t);
         vertices.push(
           Math.cos(angle) * radius * subtleBulge,
@@ -117,8 +117,6 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const directionalLightRef = useRef<DirectionalLight>(null);
   const camera = useThree((state) => state.camera);
   const pointer = useThree((state) => state.pointer);
-  const leftPupilRef = useRef<Group>(null);
-  const rightPupilRef = useRef<Group>(null);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -156,25 +154,18 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.position.y = 0.47 + idleFloat * 0.045 + moodLift + moodBounce;
     ghost.position.x = player.x - offsetX + 0.5 + Math.sin(time * 0.9) * 0.008;
     ghost.position.z = player.y - offsetZ + 0.5 + Math.cos(time * 0.82) * 0.008;
-    ghost.rotation.x = Math.sin(time * 0.82) * 0.018;
-    ghost.rotation.z = mood === "success" ? Math.sin(time * 5.5) * 0.055 : mood === "error" ? Math.sin(time * 28) * 0.075 : Math.sin(time * 1.1) * 0.018;
-    ghost.rotation.y = mood === "success" ? Math.sin(time * 3.5) * 0.24 : Math.sin(time * 0.7) * 0.025;
+    // The whole ghost now follows the cursor as one character: the eyes
+    // stay attached to the face while a damped pitch/yaw/roll gives Cute a
+    // gentle, readable full-body lean without snapping or affecting movement.
+    const targetPitch = -pointer.y * 0.12 + Math.sin(time * 0.82) * 0.018;
+    const targetYaw = pointer.x * 0.18 + (mood === "success" ? Math.sin(time * 3.5) * 0.24 : Math.sin(time * 0.7) * 0.025);
+    const targetRoll = pointer.x * 0.035 + (mood === "success" ? Math.sin(time * 5.5) * 0.055 : mood === "error" ? Math.sin(time * 28) * 0.075 : Math.sin(time * 1.1) * 0.018);
+    ghost.rotation.x += (targetPitch - ghost.rotation.x) * blend;
+    ghost.rotation.y += (targetYaw - ghost.rotation.y) * blend;
+    ghost.rotation.z += (targetRoll - ghost.rotation.z) * blend;
 
-    // Let the pupils gently follow the pointer within each eye, with a small
-    // travel range so the gaze stays cute and never clips the eye whites.
-    const gazeX = pointer.x * 0.024;
-    const gazeY = pointer.y * 0.021;
-    const leftPupil = leftPupilRef.current;
-    const rightPupil = rightPupilRef.current;
-    if (leftPupil && rightPupil) {
-      leftPupil.position.x += (-0.108 + gazeX - leftPupil.position.x) * blend;
-      leftPupil.position.y += (0.117 + gazeY - leftPupil.position.y) * blend;
-      rightPupil.position.x += (0.142 + gazeX - rightPupil.position.x) * blend;
-      rightPupil.position.y += (0.117 + gazeY - rightPupil.position.y) * blend;
-    }
-
-    // Deform the lower shell as a travelling, overlapping wave. The upper
-    // dome stays calm and spherical while the four hem lobes softly lag and
+    // Deform the lower shell as six travelling, overlapping waves. The upper
+    // dome stays calm and spherical while all six soft hem lobes lag and
     // flow around the body, rather than moving as a rigid ring.
     const positionAttribute = ghostGeometry.getAttribute("position");
     const positions = positionAttribute.array as Float32Array;
@@ -188,12 +179,12 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         const vertex = iy * (radialSegments + 1) + ix;
         const offset = vertex * 3;
         const angle = (ix / radialSegments) * Math.PI * 2;
-        // Four independently travelling hem lobes give Cute's little feet a
+        // Six independently travelling hem lobes give Cute's little feet a
         // soft paddling motion, with a slower secondary wave between them.
-        const footWave = Math.sin(angle * 4 - time * 1.65 + t * 1.35) * 0.052;
-        const floatWave = Math.sin(angle * 2 + time * 1.05 - t * 2.4) * 0.021;
+        const footWave = Math.sin(angle * 6 - time * 1.65 + t * 1.35) * 0.044;
+        const floatWave = Math.sin(angle * 3 + time * 1.05 - t * 2.4) * 0.018;
         const wave = (footWave + floatWave) * hemWeight;
-        const radialFlow = Math.sin(angle * 4 - time * 1.65 + t * 1.35) * 0.019 * hemWeight;
+        const radialFlow = Math.sin(angle * 6 - time * 1.65 + t * 1.35) * 0.016 * hemWeight;
         const baseX = basePositions[offset];
         const baseY = basePositions[offset + 1];
         const baseZ = basePositions[offset + 2];
@@ -277,7 +268,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             clearcoatRoughness={0.16}
           />
         </mesh>
-        {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
+        {/* Large oval periwinkle eye rims with glossy pupils that turn together with the body. */}
         <mesh position={[-0.125,0.105,0.395]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
@@ -294,8 +285,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
-        {/* Glossy pupils sit on top of the eye whites and track the cursor. */}
-        <group ref={leftPupilRef} position={[-0.108,0.117,0.466]}>
+        {/* Glossy pupils sit on top of the eye whites and follow the body's gentle turn. */}
+        <group position={[-0.108,0.117,0.466]}>
           <mesh scale={[0.92,1,0.55]}>
             <sphereGeometry args={[0.034,32,24]} />
             <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
@@ -309,7 +300,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             <meshBasicMaterial color="#bcefff" />
           </mesh>
         </group>
-        <group ref={rightPupilRef} position={[0.142,0.117,0.466]}>
+        <group position={[0.142,0.117,0.466]}>
           <mesh scale={[0.92,1,0.55]}>
             <sphereGeometry args={[0.034,32,24]} />
             <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
