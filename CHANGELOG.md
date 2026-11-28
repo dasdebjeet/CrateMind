@@ -3,6 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Fixed
+- Include level identity in environment state keys so Q-learning values cannot leak between boards with identical coordinates.
 ### Improved
 - Split React, Three.js, charting, and icon dependencies into separate browser bundles to reduce the initial JavaScript payload.
 ### Improved
