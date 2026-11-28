@@ -29,7 +29,6 @@ function Scene({ level, player, crates }: { level: typeof LEVELS[number]; player
       <meshStandardMaterial color="#111a16" roughness={0.95} />
     </mesh>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
-      const p = { x, y };
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
