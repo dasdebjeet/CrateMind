@@ -116,6 +116,9 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const footGlowRef = useRef<Group>(null);
   const directionalLightRef = useRef<DirectionalLight>(null);
   const camera = useThree((state) => state.camera);
+  const pointer = useThree((state) => state.pointer);
+  const leftPupilRef = useRef<Group>(null);
+  const rightPupilRef = useRef<Group>(null);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -157,6 +160,19 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.rotation.z = mood === "success" ? Math.sin(time * 5.5) * 0.055 : mood === "error" ? Math.sin(time * 28) * 0.075 : Math.sin(time * 1.1) * 0.018;
     ghost.rotation.y = mood === "success" ? Math.sin(time * 3.5) * 0.24 : Math.sin(time * 0.7) * 0.025;
 
+    // Let the pupils gently follow the pointer within each eye, with a small
+    // travel range so the gaze stays cute and never clips the eye whites.
+    const gazeX = pointer.x * 0.024;
+    const gazeY = pointer.y * 0.021;
+    const leftPupil = leftPupilRef.current;
+    const rightPupil = rightPupilRef.current;
+    if (leftPupil && rightPupil) {
+      leftPupil.position.x += (-0.108 + gazeX - leftPupil.position.x) * blend;
+      leftPupil.position.y += (0.117 + gazeY - leftPupil.position.y) * blend;
+      rightPupil.position.x += (0.142 + gazeX - rightPupil.position.x) * blend;
+      rightPupil.position.y += (0.117 + gazeY - rightPupil.position.y) * blend;
+    }
+
     // Deform the lower shell as a travelling, overlapping wave. The upper
     // dome stays calm and spherical while the four hem lobes softly lag and
     // flow around the body, rather than moving as a rigid ring.
@@ -172,10 +188,12 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         const vertex = iy * (radialSegments + 1) + ix;
         const offset = vertex * 3;
         const angle = (ix / radialSegments) * Math.PI * 2;
-        const travellingWave = Math.sin(angle * 2.2 - time * 1.8 + t * 2.1) * 0.027;
-        const secondaryWave = Math.sin(angle * 3.4 + time * 1.25 - t * 3.0) * 0.012;
-        const wave = (travellingWave + secondaryWave) * hemWeight;
-        const radialFlow = Math.sin(angle * 2.2 - time * 1.8 + t * 2.1) * 0.012 * hemWeight;
+        // Four independently travelling hem lobes give Cute's little feet a
+        // soft paddling motion, with a slower secondary wave between them.
+        const footWave = Math.sin(angle * 4 - time * 1.65 + t * 1.35) * 0.052;
+        const floatWave = Math.sin(angle * 2 + time * 1.05 - t * 2.4) * 0.021;
+        const wave = (footWave + floatWave) * hemWeight;
+        const radialFlow = Math.sin(angle * 4 - time * 1.65 + t * 1.35) * 0.019 * hemWeight;
         const baseX = basePositions[offset];
         const baseY = basePositions[offset + 1];
         const baseZ = basePositions[offset + 2];
@@ -276,6 +294,35 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
+        {/* Glossy pupils sit on top of the eye whites and track the cursor. */}
+        <group ref={leftPupilRef} position={[-0.108,0.117,0.466]}>
+          <mesh scale={[0.92,1,0.55]}>
+            <sphereGeometry args={[0.034,32,24]} />
+            <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
+          </mesh>
+          <mesh position={[-0.009,0.012,0.019]}>
+            <sphereGeometry args={[0.009,16,12]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          <mesh position={[0.012,-0.009,0.018]}>
+            <sphereGeometry args={[0.004,12,8]} />
+            <meshBasicMaterial color="#bcefff" />
+          </mesh>
+        </group>
+        <group ref={rightPupilRef} position={[0.142,0.117,0.466]}>
+          <mesh scale={[0.92,1,0.55]}>
+            <sphereGeometry args={[0.034,32,24]} />
+            <meshPhysicalMaterial color="#18223d" roughness={0.12} clearcoat={1} clearcoatRoughness={0.06} />
+          </mesh>
+          <mesh position={[-0.009,0.012,0.019]}>
+            <sphereGeometry args={[0.009,16,12]} />
+            <meshBasicMaterial color="#ffffff" />
+          </mesh>
+          <mesh position={[0.012,-0.009,0.018]}>
+            <sphereGeometry args={[0.004,12,8]} />
+            <meshBasicMaterial color="#bcefff" />
+          </mesh>
+        </group>
         <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
         <group ref={footGlowRef} position={[0,-0.43,0]}>
           <mesh scale={[1.0,0.035,0.72]}>
