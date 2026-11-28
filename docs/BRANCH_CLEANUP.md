@@ -20,6 +20,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
 | 15 | `feature/30-minute-branch-cleanup` | [#20](https://github.com/dasdebjeet/CrateMind/pull/20) | Archived | `2163bb4eb3e543313a277d3b587597530289a0a8` | `archive/feature/30-minute-branch-cleanup` | 2026-11-28T05:32:07Z | — | Restore workflow available |
 | 16 | `feature/prevent-lifecycle-workflow-loop` | [#22](https://github.com/dasdebjeet/CrateMind/pull/22) | Archived | `a96c2d1367e15e3f2cf2b1f7976c4ddcdd94d1c5` | `archive/feature/prevent-lifecycle-workflow-loop` | 2026-11-28T05:44:21Z | — | Restore workflow available |
+| 17 | `feature/agent-evaluation` | [#23](https://github.com/dasdebjeet/CrateMind/pull/23) | Archived | `0f4012a2d4e6bcae5c81671bb027bd8d122cbc4d` | `archive/feature/agent-evaluation` | 2026-11-28T05:57:56Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
