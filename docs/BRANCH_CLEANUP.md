@@ -58,7 +58,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 52 | `fix/wall-floor-seam-followup` | [#62](https://github.com/dasdebjeet/CrateMind/pull/62) | Deleted | `127d6148ea8a7fd1e21a055923b713af2eb343df` | `archive/fix/wall-floor-seam-followup` | 2026-11-28T16:49:56Z | 2026-11-28T17:20:33.941Z | Available |
 | 53 | `fix/next-level-button-click` | [#63](https://github.com/dasdebjeet/CrateMind/pull/63) | Archived | `1af88e36ec1e5eb115782ee29a09ad60838a94e8` | `archive/fix/next-level-button-click` | 2026-11-28T17:03:08Z | — | Restore workflow available |
 | 54 | `feat/polished-glowing-ghost` | [#64](https://github.com/dasdebjeet/CrateMind/pull/64) | Archived | `e261074b1c26c2f1805a333c7a31db311c5facae` | `archive/feat/polished-glowing-ghost` | 2026-11-28T17:20:06Z | — | Restore workflow available |
-| 55 | `fix/ghost-fluid-floating-motion` | [#65](https://github.com/dasdebjeet/CrateMind/pull/65) | Archived | `c2f46c3528f63455bc2b756a5679e0b7a5481907` | `archive/fix/ghost-fluid-floating-motion` | 2026-11-28T17:28:49Z | — | Restore workflow available |
+| 55 | `fix/ghost-fluid-floating-motion` | [#65](https://github.com/dasdebjeet/CrateMind/pull/65) | Deleted | `c2f46c3528f63455bc2b756a5679e0b7a5481907` | `archive/fix/ghost-fluid-floating-motion` | 2026-11-28T17:28:49Z | 2026-11-28T18:06:55.211Z | Available |
 
 ## Lifecycle and recovery policy
 
