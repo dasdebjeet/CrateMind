@@ -5,6 +5,7 @@ All notable project changes are documented here.
 ## [Unreleased]
 ### Added
 - Add a fixed-size 8×8 four-plane DQN state encoder with board/position bounds checks and unit coverage.
+- Add an isolated TensorFlow.js online DQN baseline with epsilon-greedy actions, one-step TD targets, Huber loss, bounded episodes, and explicit tensor cleanup.
 ### Added
 - Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
 ### Fixed
