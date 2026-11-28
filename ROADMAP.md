@@ -24,6 +24,7 @@
 - [x] Explain the agent's selected action and strongest alternatives.
 - [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
 - [x] Add fast batched training alongside adjustable animated playback.
+- [x] Keep fast training responsive by yielding between individual episodes and preserving live hyperparameter updates during mode switches.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
 - [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.
 
