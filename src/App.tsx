@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
-import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
-import { Activity, Bot, BookOpen, Box, BrainCircuit, GraduationCap, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound, X } from "lucide-react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { OrbitControls, ContactShadows } from "@react-three/drei";
+import { Activity, Bot, BookOpen, Box, BrainCircuit, GraduationCap, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound, Volume2, VolumeX, X } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
@@ -12,9 +12,41 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Float32BufferAttribute } from "three";
+import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
+type GhostMood = "idle" | "move" | "error" | "success";
+type SoundCue = "move" | "error" | "success";
+
+function playSoundCue(contextRef: { current: AudioContext | null }, cue: SoundCue) {
+  if (typeof window === "undefined" || !window.AudioContext) return;
+  let context = contextRef.current;
+  if (!context) {
+    context = new window.AudioContext();
+    contextRef.current = context;
+  }
+  if (context.state === "suspended") void context.resume();
+  const notes: [number, number, number, OscillatorType][] = cue === "move"
+    ? [[520, 0, 0.075, "sine"]]
+    : cue === "error"
+      ? [[250, 0, 0.11, "triangle"], [185, 0.09, 0.12, "triangle"]]
+      : [[660, 0, 0.12, "sine"], [880, 0.11, 0.18, "sine"]];
+  const startAt = context.currentTime;
+  for (const [frequency, offset, duration, wave] of notes) {
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const start = startAt + offset;
+    oscillator.type = wave;
+    oscillator.frequency.setValueAtTime(frequency, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.045, start + 0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + 0.02);
+  }
+}
 
 function Block({ position, color, height = 0.55, emissive = "#000000" }: { position: [number, number, number]; color: string; height?: number; emissive?: string }) {
   return <mesh position={position} castShadow receiveShadow>
@@ -23,7 +55,7 @@ function Block({ position, color, height = 0.55, emissive = "#000000" }: { posit
   </mesh>;
 }
 
-function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {
+function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark"; mood: GhostMood }) {
   const dark = theme === "dark";
   // Build a genuinely volumetric, rounded ghost shell rather than extruding a flat 2D silhouette.
   // The radius follows an egg/dome profile; four soft vertical waves shape the lower hem.
@@ -65,7 +97,24 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     geometry.computeVertexNormals();
     return geometry;
   }, []);
+  const ghostRef = useRef<Group>(null);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
+  useLayoutEffect(() => {
+    ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
+  }, [level.id, offsetX, offsetZ]);
+  useFrame(({ clock }, delta) => {
+    const ghost = ghostRef.current;
+    if (!ghost) return;
+    const blend = 1 - Math.exp(-delta * 16);
+    ghost.position.x += (player.x - offsetX + 0.5 - ghost.position.x) * blend;
+    ghost.position.z += (player.y - offsetZ + 0.5 - ghost.position.z) * blend;
+    const time = clock.elapsedTime;
+    const pulse = mood === "success" ? 1 + Math.sin(time * 11) * 0.085 : mood === "error" ? 1 + Math.sin(time * 28) * 0.025 : mood === "move" ? 1 + Math.sin(time * 15) * 0.035 : 1 + Math.sin(time * 2.2) * 0.012;
+    ghost.scale.set(1, pulse, 1);
+    ghost.position.y = 0.42 + (mood === "success" ? Math.abs(Math.sin(time * 8)) * 0.16 : mood === "error" ? Math.sin(time * 25) * 0.018 : mood === "move" ? Math.sin(time * 14) * 0.045 : Math.sin(time * 2.2) * 0.018);
+    ghost.rotation.z = mood === "success" ? Math.sin(time * 6) * 0.075 : mood === "error" ? Math.sin(time * 34) * 0.095 : mood === "move" ? Math.sin(time * 13) * 0.045 : Math.sin(time * 1.4) * 0.012;
+    ghost.rotation.y = mood === "success" ? Math.sin(time * 4) * 0.32 : 0;
+  });
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
     <color attach="background" args={[dark ? "#101112" : "#f7f7f8"]} />
@@ -89,8 +138,7 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
       </group>;
     }))}
     {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color={dark ? "#ff8eaa" : "#f06c91"} height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color={dark ? "#ffd0e1" : "#fff0f4"} /></mesh></group>)}
-    <Float speed={2} floatIntensity={0.08}>
-      <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
+    <group ref={ghostRef}>
         {/* One continuous, beveled silhouette: rounded dome above a four-wave ghost hem. */}
         <mesh castShadow receiveShadow>
           <primitive object={ghostGeometry} attach="geometry" />
@@ -119,8 +167,7 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
-      </group>
-    </Float>
+    </group>
     <ContactShadows position={[0,-0.12,0]} opacity={0.35} blur={2.5} scale={18} />
     <OrbitControls enablePan={false} minPolarAngle={0.55} maxPolarAngle={1.35} minDistance={7} maxDistance={15} />
   </>;
@@ -167,6 +214,51 @@ export default function App() {
   });
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
   const [helpPanel, setHelpPanel] = useState<"about" | "how-to-play" | "rl-explained" | null>(null);
+  const [ghostMood, setGhostMood] = useState<GhostMood>("idle");
+  const [soundMuted, setSoundMuted] = useState(() => window.localStorage.getItem("cratemind.sound-muted") === "true");
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const soundMutedRef = useRef(soundMuted);
+  soundMutedRef.current = soundMuted;
+  const ghostMoodTimerRef = useRef<number | undefined>(undefined);
+  const lastMoveSoundAtRef = useRef(0);
+
+  const reactGhost = useCallback((mood: GhostMood, cue?: SoundCue) => {
+    setGhostMood(mood);
+    if (ghostMoodTimerRef.current !== undefined) window.clearTimeout(ghostMoodTimerRef.current);
+    if (mood !== "idle") {
+      ghostMoodTimerRef.current = window.setTimeout(() => setGhostMood("idle"), mood === "success" ? 1900 : mood === "error" ? 900 : 380);
+    }
+    if (cue && !soundMutedRef.current) {
+      const now = performance.now();
+      if (cue !== "move" || now - lastMoveSoundAtRef.current > 170) {
+        playSoundCue(audioContextRef, cue);
+        if (cue === "move") lastMoveSoundAtRef.current = now;
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (soundMutedRef.current || !window.AudioContext) return;
+      if (!audioContextRef.current) audioContextRef.current = new window.AudioContext();
+      if (audioContextRef.current.state === "suspended") void audioContextRef.current.resume();
+    };
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
+    return () => {
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
+    };
+  }, []);
+
+  useEffect(() => {
+    window.localStorage.setItem("cratemind.sound-muted", String(soundMuted));
+  }, [soundMuted]);
+
+  useEffect(() => () => {
+    if (ghostMoodTimerRef.current !== undefined) window.clearTimeout(ghostMoodTimerRef.current);
+    if (audioContextRef.current) void audioContextRef.current.close();
+  }, []);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -206,8 +298,13 @@ export default function App() {
   const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved, deadlocked: env.deadlocked }), [env]);
   const move = useCallback((action: Action) => {
     if (mode !== "human" || snapshot.solved || snapshot.deadlocked) return;
-    const result = env.step(action); setLastReward(result.reward); if (result.solved) completeLevel(levelIndex); sync();
-  }, [env, mode, snapshot.solved, snapshot.deadlocked, sync, completeLevel, levelIndex]);
+    const result = env.step(action);
+    setLastReward(result.reward);
+    if (result.solved) { reactGhost("success", "success"); completeLevel(levelIndex); }
+    else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+    else reactGhost("move", "move");
+    sync();
+  }, [env, mode, snapshot.solved, snapshot.deadlocked, sync, completeLevel, levelIndex, reactGhost]);
 
   const undo = useCallback(() => {
     if (mode !== "human" || !env.undo()) return;
@@ -256,7 +353,7 @@ export default function App() {
             const result = await dqnAgent.trainEpisode(new SokobanEnvironment(LEVELS[levelIndex]), 180);
             if (cancelled) return;
             dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
-            if (result.solved) completeLevel(levelIndex);
+            if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
             setEpisodes(value => value + 1);
             setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: result.reward }]);
             setLastReward(result.reward);
@@ -300,7 +397,9 @@ export default function App() {
           setSelectedDecision(decision);
           setLastReward(result.reward);
           setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
-          if (result.solved) completeLevel(levelIndex);
+          if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
+          else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+          else reactGhost("move", "move");
           if (done) {
             const completedReward = episodeRewardRef.current;
             setEpisodes(value => value + 1);
@@ -338,7 +437,7 @@ export default function App() {
         agent.gamma = trainingParamsRef.current.gamma;
         const result = agent.trainEpisode(new SokobanEnvironment(LEVELS[levelIndex]), 180);
         agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
-        if (result.solved) completeLevel(levelIndex);
+        if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
         setEpisodes(value => value + 1);
         setHistory(current => [
           ...current.slice(-39),
@@ -393,7 +492,9 @@ export default function App() {
       setSelectedDecision(decision);
       setLastReward(result.reward);
       setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
-      if (result.solved) completeLevel(levelIndex);
+      if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
+      else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+      else reactGhost("move", "move");
       if (result.solved || result.deadlocked || trainingEnv.steps >= 180) {
         const completedReward = episodeRewardRef.current;
         setEpisodes(v => v + 1);
@@ -411,7 +512,7 @@ export default function App() {
       cancelled = true;
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [training, trainingMode, agent, algorithm, dqnAgent, levelIndex, completeLevel]);
+  }, [training, trainingMode, agent, algorithm, dqnAgent, levelIndex, completeLevel, reactGhost]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
@@ -426,11 +527,13 @@ export default function App() {
       const result = env.step(action);
       setLastReward(result.reward);
       sync();
-      if (result.solved) completeLevel(levelIndex);
+      if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
+      else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+      else reactGhost("move", "move");
       if (result.solved || result.deadlocked || env.steps >= 180) setAiPlaying(false);
     }, 420 / animationSpeed);
     return () => window.clearInterval(timer);
-  }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex, animationSpeed]);
+  }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex, animationSpeed, reactGhost]);
 
   const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
   const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
@@ -445,14 +548,14 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark"><Box size={20}/></span><span>crate<span className="brand-accent">mind</span><small>REINFORCEMENT LEARNING LAB</small></span></a>
       <div className="top-status"><span className="status-dot"/><span>Ready to play</span><span className="version">Preview</span></div>
-      <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button" type="button" title="Help & Learn" aria-label="Help & Learn" onClick={() => setHelpPanel("about")}><CircleHelp size={18}/></button>
+      <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button sound-toggle" type="button" title={soundMuted ? "Unmute sound" : "Mute sound"} aria-label={soundMuted ? "Unmute sound" : "Mute sound"} aria-pressed={soundMuted} onClick={() => setSoundMuted(value => !value)}>{soundMuted ? <VolumeX size={17}/> : <Volume2 size={17}/>}</button><button className="icon-button" type="button" title="Help & Learn" aria-label="Help & Learn" onClick={() => setHelpPanel("about")}><CircleHelp size={18}/></button>
     </header>
     <section className="hero-row"><div><div className="eyebrow"><Sparkles size={13}/> A hands-on reinforcement learning lab</div><h1>Push. Learn. <span>Adapt. Conquer.</span></h1><p>Every move is a decision. Every crate is a lesson. Train an agent to master the board.</p></div><div className="hero-stats"><div><span>Episodes</span><strong>{episodes.toLocaleString()}</strong></div><div><span>{algorithm === "dqn" ? "Network parameters" : "Learned states"}</span><strong>{qCount.toLocaleString()}</strong></div><div><span>Last reward</span><strong className={lastReward >= 0 ? "positive" : ""}>{lastReward.toFixed(1)}</strong></div></div></section>
     <section className="workspace">
       <div className="game-column">
         <div className="panel game-panel">
           <div className="panel-head"><div><span className="panel-kicker">Game board</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select" aria-label={`Unlocked ${unlockedLevel + 1} of ${LEVELS.length} levels`}>{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)} disabled={i>unlockedLevel} aria-label={i>unlockedLevel?`Level ${i+1} locked`:`Play level ${i+1}: ${l.name}`} title={i>unlockedLevel?"Complete the previous level to unlock":l.name}>{i>unlockedLevel?"🔒":String(i+1).padStart(2,"0")}</button>)}</div></div>
-          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {training?(trainingMode==="fast"?"Fast training · board paused":"Training · animated"):mode==="human"?"Your turn":aiPlaying?"Agent playing":"Agent ready"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved{levelIndex<LEVELS.length-1&&<button className="next-level-button" onClick={()=>changeLevel(levelIndex+1)}>Next level <ChevronRight size={14}/></button>}</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
+          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme} mood={ghostMood}/></Canvas><div className="scene-tag"><span className="status-dot"/> {training?(trainingMode==="fast"?"Fast training · board paused":"Training · animated"):mode==="human"?"Your turn":aiPlaying?"Agent playing":"Agent ready"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved{levelIndex<LEVELS.length-1&&<button className="next-level-button" onClick={()=>changeLevel(levelIndex+1)}>Next level <ChevronRight size={14}/></button>}</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
           <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> Moves</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> Goals filled</span></div><button className="subtle-button" onClick={undo} disabled={mode !== "human" || !env.canUndo}><Undo2 size={14}/> Undo move</button><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> Reset board</button></div>
         </div>
         <div className="controls-row">
