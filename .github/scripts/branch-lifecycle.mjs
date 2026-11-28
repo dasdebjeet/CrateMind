@@ -76,7 +76,8 @@ async function archive(pr) {
   if (!ref || ref.object.type !== "tag") throw new Error("Archive ref missing or not annotated: " + name);
   const tagObject = await call("/git/tags/" + ref.object.sha);
   if (!tagObject || tagObject.object.type !== "commit" || tagObject.object.sha !== pr.head.sha) throw new Error("Archive SHA mismatch; deletion blocked for " + branch);
-  await updateRegister({ branch, pr: pr.number, status: "Archived", sha: pr.head.sha, archiveRef: name, archivedAt: tagObject.tagger.date, deletedAt: "", recovery: "Restore workflow available" });
+  const prior = rowsFrom((await getRegister()).text).find(x => x.branch === branch);
+  if (prior?.status !== "Restored") await updateRegister({ branch, pr: pr.number, status: "Archived", sha: pr.head.sha, archiveRef: name, archivedAt: tagObject.tagger.date, deletedAt: "", recovery: "Restore workflow available" });
   console.log("Verified " + name + " -> " + pr.head.sha);
 }
 async function mergedFeaturePRs() {
@@ -90,6 +91,8 @@ async function archiveBacklog() {
 async function cleanup() {
   for (const p of await mergedFeaturePRs()) {
     const branch = p.head.ref, name = tagName(branch), ref = await getTag(name);
+    const prior = rowsFrom((await getRegister()).text).find(x => x.branch === branch);
+    if (prior?.status === "Restored") { console.log("Restored branch is protected from repeat cleanup: " + branch); continue; }
     if (!ref || ref.object.type !== "tag") { console.log("No archive; skip " + branch); continue; }
     const tag = await call("/git/tags/" + ref.object.sha);
     if (!tag || tag.object.type !== "commit" || tag.object.sha !== p.head.sha) { console.log("Archive mismatch; skip " + branch); continue; }
@@ -114,7 +117,7 @@ async function restore(branch) {
   if (!tag || tag.object.type !== "commit") throw new Error("Archive tag is invalid.");
   if (await call("/git/ref/heads/" + encPath(branch))) throw new Error("Branch already exists; refusing to overwrite.");
   await call("/git/refs", { method: "POST", body: JSON.stringify({ ref: "refs/heads/" + branch, sha: tag.object.sha }) });
-  await updateRegister({ branch, sha: tag.object.sha, archiveRef: tagName(branch), status: "Restored", deletedAt: "", recovery: "Restored " + new Date().toISOString() });
+  await updateRegister({ branch, sha: tag.object.sha, archiveRef: tagName(branch), status: "Restored", recovery: "Restored " + new Date().toISOString() });
   console.log("Restored " + branch + " at " + tag.object.sha);
 }
 const event = process.env.EVENT_NAME;
