@@ -213,7 +213,7 @@ export default function App() {
           episodeRewardRef.current += result.reward;
           setSelectedDecision(decision);
           setLastReward(result.reward);
-          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: dqnDecisionCountRef.current, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
           if (result.solved) completeLevel(levelIndex);
           if (done) {
             const completedReward = episodeRewardRef.current;
@@ -312,7 +312,7 @@ export default function App() {
       }
     }, animationSpeed);
     return () => window.clearInterval(timer);
-  }, [training, trainingMode, animationSpeed, agent, algorithm, dqnAgent, epsilon, gamma, levelIndex, completeLevel]);
+  }, [training, trainingMode, animationSpeed, agent, algorithm, dqnAgent, levelIndex, completeLevel]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
