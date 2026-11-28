@@ -1,4 +1,5 @@
 ## Unreleased
+- Animate Cute's entire shell with a slowly drifting lavender, periwinkle, cyan, and pink emissive gradient; recess the glossy eyes into the face and bring their catchlights flush with the surface.
 - Refine Cute toward polished ghost prototype #6 with a pearly lavender-to-periwinkle vertex gradient, stronger soft emissive glow, satin clearcoat, and large glossy black eyes with white catchlights.
 - Give Cute six distinct scalloped feet with a coordinated travelling paddling motion, and smoothly tilt the entire ghost toward the cursor so its eyes and body turn together.
 - Replace the rigid under-ghost ring with continuous levitation, a travelling lower-shell wave that softly deforms the scalloped hem, and a feathered underglow with independently drifting wisps; restore the prototype's rounder silhouette and luminous satin finish.

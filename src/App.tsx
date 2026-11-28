@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group, type MeshPhysicalMaterial } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -131,8 +131,10 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const ghostRef = useRef<Group>(null);
   const footGlowRef = useRef<Group>(null);
   const directionalLightRef = useRef<DirectionalLight>(null);
+  const ghostMaterialRef = useRef<MeshPhysicalMaterial>(null);
   const camera = useThree((state) => state.camera);
   const pointer = useThree((state) => state.pointer);
+  const animatedVertexColor = useMemo(() => new Color(), []);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -160,6 +162,38 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.position.x += (player.x - offsetX + 0.5 - ghost.position.x) * blend;
     ghost.position.z += (player.y - offsetZ + 0.5 - ghost.position.z) * blend;
     const time = clock.elapsedTime;
+    // Slowly animate a full-shell spectral gradient. The hue drifts across
+    // the whole body while a restrained vertical/angular offset keeps the
+    // lavender, periwinkle, cyan and pink tones flowing rather than flat.
+    const colorAttribute = ghostGeometry.getAttribute("color");
+    const animatedColors = colorAttribute.array as Float32Array;
+    const colorRadialSegments = ghostGeometry.userData.radialSegments as number;
+    const colorHeightSegments = ghostGeometry.userData.heightSegments as number;
+    const hueDrift = Math.sin(time * 0.11) * 0.11;
+    for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
+      const vertical = iy / colorHeightSegments;
+      for (let ix = 0; ix <= colorRadialSegments; ix += 1) {
+        const vertex = iy * (colorRadialSegments + 1) + ix;
+        const offset = vertex * 3;
+        const angle = (ix / colorRadialSegments) * Math.PI * 2;
+        const hue = (0.70 + hueDrift + (1 - vertical) * 0.075
+          + Math.sin(angle * 2 - time * 0.2) * 0.018 + 1) % 1;
+        const lightness = 0.84 - vertical * 0.055;
+        animatedVertexColor.setHSL(hue, 0.43, lightness);
+        animatedColors[offset] = animatedVertexColor.r;
+        animatedColors[offset + 1] = animatedVertexColor.g;
+        animatedColors[offset + 2] = animatedVertexColor.b;
+      }
+    }
+    const bottomOffset = (animatedColors.length / 3 - 1) * 3;
+    animatedVertexColor.setHSL((0.70 + hueDrift + 0.075 + 1) % 1, 0.43, 0.785);
+    animatedColors[bottomOffset] = animatedVertexColor.r;
+    animatedColors[bottomOffset + 1] = animatedVertexColor.g;
+    animatedColors[bottomOffset + 2] = animatedVertexColor.b;
+    colorAttribute.needsUpdate = true;
+    if (ghostMaterialRef.current) {
+      ghostMaterialRef.current.emissive.setHSL((0.70 + hueDrift + 1) % 1, 0.48, 0.58);
+    }
     // Continuous levitation: a slow primary rise/fall with a smaller lateral
     // drift. Mood reactions layer on top without replacing the idle float.
     const idleFloat = Math.sin(time * 1.65);
@@ -275,6 +309,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         <mesh castShadow receiveShadow>
           <primitive object={ghostGeometry} attach="geometry" />
           <meshPhysicalMaterial
+            ref={ghostMaterialRef}
             color="#ffffff"
             vertexColors
             emissive={dark ? "#7775ff" : "#8b82ff"}
@@ -289,27 +324,27 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
           />
         </mesh>
         {/* Large glossy black oval eyes with crisp white catchlights, as in prototype #6. */}
-        <mesh position={[-0.125,0.105,0.405]} rotation={[0,0,-0.10]} scale={[1,1.3,0.58]} castShadow>
+        <mesh position={[-0.125,0.105,0.389]} rotation={[0,0,-0.10]} scale={[1,1.3,0.35]}>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[0.125,0.105,0.405]} rotation={[0,0,0.10]} scale={[1,1.3,0.58]} castShadow>
+        <mesh position={[0.125,0.105,0.389]} rotation={[0,0,0.10]} scale={[1,1.3,0.35]}>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[-0.148,0.145,0.456]}>
+        <mesh position={[-0.148,0.145,0.419]} scale={[1,1,0.15]}>
           <sphereGeometry args={[0.018,20,16]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.102,0.145,0.456]}>
+        <mesh position={[0.102,0.145,0.419]} scale={[1,1,0.15]}>
           <sphereGeometry args={[0.018,20,16]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.111,0.085,0.457]}>
+        <mesh position={[-0.111,0.085,0.419]} scale={[1,1,0.2]}>
           <sphereGeometry args={[0.006,12,10]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
-        <mesh position={[0.139,0.085,0.457]}>
+        <mesh position={[0.139,0.085,0.419]} scale={[1,1,0.2]}>
           <sphereGeometry args={[0.006,12,10]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
