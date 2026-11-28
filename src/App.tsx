@@ -137,17 +137,16 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
-  const floorGridGeometry = useMemo(() => {
+  const foundationMeshGeometry = useMemo(() => {
     const vertices: number[] = [];
-    const halfWidth = level.width / 2;
-    const halfHeight = level.height / 2;
-    for (let x = 0; x <= level.width; x += 1) {
-      const coordinate = x - halfWidth;
-      vertices.push(coordinate, 0, -halfHeight, coordinate, 0, halfHeight);
+    const halfWidth = (level.width + 2) / 2;
+    const halfHeight = (level.height + 2) / 2;
+    const spacing = 0.12;
+    for (let x = -halfWidth; x <= halfWidth + 0.001; x += spacing) {
+      vertices.push(x, 0, -halfHeight, x, 0, halfHeight);
     }
-    for (let z = 0; z <= level.height; z += 1) {
-      const coordinate = z - halfHeight;
-      vertices.push(-halfWidth, 0, coordinate, halfWidth, 0, coordinate);
+    for (let z = -halfHeight; z <= halfHeight + 0.001; z += spacing) {
+      vertices.push(-halfWidth, 0, z, halfWidth, 0, z);
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
@@ -291,18 +290,15 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       <planeGeometry args={[level.width + 2, level.height + 2]} />
       <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
     </mesh>
-    {/* One continuous floor slab with a true wireframe-style cell grid. */}
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} receiveShadow>
-      <planeGeometry args={[level.width, level.height]} />
-      <meshStandardMaterial color={dark ? "#25262b" : "#f1f1f5"} roughness={0.92} />
-    </mesh>
-    <lineSegments position={[0, 0.022, 0]} geometry={floorGridGeometry}>
-      <lineBasicMaterial color={dark ? "#596071" : "#b9bac5"} transparent opacity={dark ? 0.78 : 0.88} />
+    {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
+    <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
+      <lineBasicMaterial color={dark ? "#505462" : "#bfc0cb"} transparent opacity={dark ? 0.62 : 0.72} />
     </lineSegments>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
+        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#35234f" : "#eee5ff") : (dark ? "#25262b" : "#e1e1e7")} height={0.12} emissive={goal ? (dark ? "#935bfd" : "#7650e8") : "#000000"} />
         {wall && <Block position={[x - offsetX + 0.5, 0.568, y - offsetZ + 0.5]} color={dark ? "#3b344b" : "#b8add2"} height={1.1} />}
         {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color={dark ? "#b78bff" : "#935bfd"} />
