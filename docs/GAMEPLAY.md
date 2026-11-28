@@ -10,7 +10,7 @@ CrateMind is a 3D version of Sokoban: move the player around the board and push 
 - Select level 01, 02, or 03 above the board to change puzzles.
 - Switch between Human and AI Agent in the Control Mode panel.
 
-Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. Plan pushes carefully: a crate pushed into a non-goal corner may become stuck.
+Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind detects simple static corner deadlocks: if a crate is pushed into a non-goal corner, movement stops and the board displays a recovery message. Choose Reset board to try again. More complex deadlocks are not detected yet.
 
 ## Reading the board
 

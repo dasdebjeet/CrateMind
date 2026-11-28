@@ -27,6 +27,19 @@ export class SokobanEnvironment {
   }
 
   get solved() { return this.level.goals.every(g => this.crates.some(c => same(c, g))); }
+
+  get deadlocked() {
+    const goals = new Set(this.level.goals.map(key));
+    const wallOrEdge = (x: number, y: number) =>
+      x < 0 || y < 0 || x >= this.level.width || y >= this.level.height ||
+      this.level.walls.some(w => w.x === x && w.y === y);
+    return this.crates.some(crate => {
+      if (goals.has(key(crate))) return false;
+      const verticalBlocked = wallOrEdge(crate.x, crate.y - 1) || wallOrEdge(crate.x, crate.y + 1);
+      const horizontalBlocked = wallOrEdge(crate.x - 1, crate.y) || wallOrEdge(crate.x + 1, crate.y);
+      return verticalBlocked && horizontalBlocked;
+    });
+  }
   getState() {
     return [`level:${this.level.id}`, key(this.player), ...this.crates.map(key).sort()].join("|");
   }
@@ -37,14 +50,14 @@ export class SokobanEnvironment {
     const blocked = (p: Position) =>
       p.x < 0 || p.y < 0 || p.x >= this.level.width || p.y >= this.level.height ||
       this.level.walls.some(w => same(w, p));
-    if (blocked(next)) return { moved: false, pushed: false, solved: this.solved, state: this.getState(), reward: -2 };
+    if (blocked(next)) return { moved: false, pushed: false, solved: this.solved, deadlocked: this.deadlocked, state: this.getState(), reward: -2 };
 
     const crateIndex = this.crates.findIndex(c => same(c, next));
     let pushed = false;
     if (crateIndex >= 0) {
       const beyond = { x: next.x + delta.x, y: next.y + delta.y };
       if (blocked(beyond) || this.crates.some((c, i) => i !== crateIndex && same(c, beyond))) {
-        return { moved: false, pushed: false, solved: this.solved, state: this.getState(), reward: -2 };
+        return { moved: false, pushed: false, solved: this.solved, deadlocked: this.deadlocked, state: this.getState(), reward: -2 };
       }
       this.crates[crateIndex] = beyond;
       pushed = true;
@@ -52,6 +65,7 @@ export class SokobanEnvironment {
     this.player = next;
     this.steps += 1;
     const solved = this.solved;
-    return { moved: true, pushed, solved, state: this.getState(), reward: solved ? 100 : pushed ? 2 : -0.1 };
+    const deadlocked = !solved && this.deadlocked;
+    return { moved: true, pushed, solved, deadlocked, state: this.getState(), reward: solved ? 100 : deadlocked ? -50 : pushed ? 2 : -0.1 };
   }
 }

@@ -34,14 +34,14 @@ export class QLearningAgent {
     env.reset();
     let totalReward = 0;
     let steps = 0;
-    while (steps < maxSteps && !env.solved) {
+    while (steps < maxSteps && !env.solved && !env.deadlocked) {
       const state = env.getState();
       const action = this.chooseAction(state);
       const result = env.step(action);
-      this.learn(state, action, result.reward, result.state, result.solved);
+      this.learn(state, action, result.reward, result.state, result.solved || result.deadlocked);
       totalReward += result.reward;
       steps++;
     }
-    return { reward: totalReward, steps, solved: env.solved };
+    return { reward: totalReward, steps, solved: env.solved, deadlocked: env.deadlocked };
   }
 }
