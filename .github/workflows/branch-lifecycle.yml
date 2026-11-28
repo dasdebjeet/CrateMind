@@ -1,6 +1,8 @@
 name: Recoverable branch lifecycle
 
 on:
+  push:
+    branches: [development]
   pull_request:
     types: [closed]
     branches: [development]
