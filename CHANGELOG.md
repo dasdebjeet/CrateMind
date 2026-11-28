@@ -3,6 +3,9 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Improved
+- Refresh the interface with a vivid violet, cyan, coral, and mint palette while preserving readable light and dark themes.
+- Give the 3D board stronger visual separation: lavender goal tiles, amber goal markers, coral crates, and a cyan player.
 ### Added
 - Detect simple non-goal corner deadlocks, apply a strong negative reward, and stop the affected training episode.
 - Show a clear crate-stuck message and reset action in the game view.
