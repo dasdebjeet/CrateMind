@@ -241,3 +241,5 @@ button:focus-visible{outline-color:var(--accent)}
 .decision-summary p{font-size:10px;line-height:1.55;color:var(--muted);margin:0 0 10px}
 .decision-alternatives{justify-content:flex-start;flex-wrap:wrap}
 .decision-alternatives small{font:9px var(--mono);color:var(--text);background:var(--surface-raised);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
+
+.level:disabled{opacity:.42;cursor:not-allowed;filter:none}.next-level-button{display:inline-flex;align-items:center;gap:5px;margin-left:12px;padding:6px 9px;border:0;border-radius:6px;background:var(--accent);color:#fff;font:600 11px 'DM Sans',sans-serif;cursor:pointer}.next-level-button:hover{filter:brightness(1.08)}
