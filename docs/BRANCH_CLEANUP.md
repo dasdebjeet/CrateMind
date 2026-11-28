@@ -44,6 +44,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 38 | `fix/cleanup-on-development-push` | [#45](https://github.com/dasdebjeet/CrateMind/pull/45) | Archived | `4b54e2b66ec02948b02ee5323039f8142ebda7c8` | `archive/fix/cleanup-on-development-push` | 2026-11-28T09:40:22Z | — | Restore workflow available |
 | 39 | `feat/pacman-ghost-agent` | [#46](https://github.com/dasdebjeet/CrateMind/pull/46) | Archived | `5ec45f260f8dcf5fe5162efa981ddcc7c7da7317` | `archive/feat/pacman-ghost-agent` | 2026-11-28T09:59:28Z | — | Restore workflow available |
 | 40 | `fix/rounded-3d-ghost-agent` | [#47](https://github.com/dasdebjeet/CrateMind/pull/47) | Archived | `b6fe253669d243393272003c04ecdae3e11e37bc` | `archive/fix/rounded-3d-ghost-agent` | 2026-11-28T10:06:02Z | — | Restore workflow available |
+| 41 | `feature/spherical-pacman-ghost` | [#49](https://github.com/dasdebjeet/CrateMind/pull/49) | Archived | `101a732621260713c04c0d87a77c95c786f80fa2` | `archive/feature/spherical-pacman-ghost` | 2026-11-28T10:17:39Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
