@@ -61,4 +61,4 @@ The dashboard defaults to Q-learning. Selecting an algorithm switches training, 
 
 ## Comparing policies
 
-Use **Compare both algorithms** in the Learning Progress panel to evaluate the current Q-learning and SARSA policies over the same six levels, with five greedy episodes per level (30 episodes per algorithm). The comparison reports solved percentage, solved episodes, deadlock rate, and average moves among solved episodes. Evaluation is greedy and does not train or mutate either Q-table.
+Use **Evaluate** to run 30 greedy episodes on the currently selected level for the selected algorithm. Use **Compare agents on this level** to run Q-learning, SARSA, and DQN on that same puzzle. The dashboard reports success rate, solved episodes, deadlock rate, timeouts, average reward, and average moves among solved episodes. Evaluation does not train or mutate the agents. Switching levels clears the displayed evaluation so results cannot be confused across puzzles.
