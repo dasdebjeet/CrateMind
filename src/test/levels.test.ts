@@ -47,8 +47,13 @@ function hasSolution(level: Level): boolean {
 }
 
 describe("starter levels", () => {
-  it("provides at least three distinct, solvable puzzles", () => {
-    expect(LEVELS).toHaveLength(6);
+  it("provides ten distinct, solvable puzzles including four advanced rectangular levels", () => {
+    expect(LEVELS).toHaveLength(10);
+    for (const level of LEVELS.slice(6)) {
+      expect(level.width).toBeGreaterThan(level.height);
+      expect(level.width).toBeGreaterThanOrEqual(12);
+      expect(level.crates).toHaveLength(level.goals.length);
+    }
     for (const level of LEVELS) {
       expect(hasSolution(level), `Level "${level.name}" must be solvable`).toBe(true);
     }

@@ -1,16 +1,18 @@
 # Reinforcement learning lab
 
-CrateMind includes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
+CrateMind currently exposes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). The TensorFlow.js DQN baseline, read-only campaign evaluator, and Training Lab integration are implemented in v0.3. The dashboard keeps separate Q-learning, SARSA, and DQN agents; Q-learning remains the default. Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
 
 ## The learning loop
 
 1. The environment encodes the player position, crate positions, and level identity as a state.
-2. The agent selects an action: up, down, left, or right.
+2. The environment exposes the legal actions from the current player/crate configuration; agents choose and explore only among those actions.
 3. The environment applies the move and returns the next state, reward, and whether the puzzle was solved.
-4. The agent updates the selected action value using the Q-learning update.
-5. Training can run as animated single-step playback or as fast batches of eight independent episodes. Both modes update the same Q-table and add completed episode returns to the reward chart.
+4. The agent updates the selected action value using the algorithm-specific target. Q-learning and DQN bootstrap only from legal next actions; SARSA uses the next legal action selected by its behavior policy.
+5. Training can run as animated single-step playback or as fast independent episodes. Both modes update the selected agent and add completed episode returns to the reward chart.
 
-A training episode ends when the puzzle is solved, the step limit is reached, or the environment detects a static deadlock. Detection covers non-goal corners, fully blocked 2×2 crate/wall clusters, and wall-pinned crates whose reachable wall-side lane has no goal. A detected deadlock receives a strong negative reward so the agent can learn to avoid that outcome. These are useful static heuristics, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions remain future work.
+A training episode ends when the puzzle is solved, the step limit is reached, or the environment detects a static deadlock. Detection is deliberately conservative: it covers non-goal corners and fully blocked 2×2 crate/wall clusters, but does not claim to detect every Sokoban deadlock. Complex freeze patterns and tunnel interactions remain future work. Illegal wall bumps and blocked pushes are excluded from agent action selection rather than repeatedly sampled as negative-reward actions.
+
+For non-terminal pushes, reward reflects crate-goal progress: a push that reduces the moved crate's Manhattan distance to its nearest goal receives a positive shaping reward; a push that increases that distance receives a negative shaping reward. Ordinary movement has a small step cost, deadlocks receive a strong penalty, and solving the level receives the terminal reward. This discourages pointless back-and-forth pushing loops instead of rewarding every push equally.
 
 The update is:
 
@@ -53,9 +55,10 @@ Here, `a′` is selected by the behavior policy. This differs from Q-learning, w
 
 - **Q-learning** is off-policy: it updates toward the maximum estimated value in the next state, even if the behavior policy would choose another action.
 - **SARSA** is on-policy: it updates toward the value of the next action actually selected by the epsilon-greedy behavior policy. During animated training, CrateMind carries that selected action into the next transition so the update and behavior policy stay aligned.
+- **DQN** uses a browser-side neural network to estimate four action values from the fixed four-plane board encoding. v0.3 uses one-step TD updates with Huber loss and Adam; experience replay and a target network are intentionally deferred to v0.4.
 
-The dashboard defaults to Q-learning. Selecting SARSA switches training, agent playback, Q-value inspection, and evaluation to the SARSA agent. The two agents keep separate in-memory Q-tables. Reset Agent clears only the currently selected algorithm.
+The dashboard defaults to Q-learning. Selecting an algorithm switches training, agent playback, action-value inspection, and evaluation to that agent. Q-learning and SARSA keep separate in-memory Q-tables; DQN owns an independent neural model. Reset Agent clears only the currently selected algorithm.
 
 ## Comparing policies
 
-Use **Compare both algorithms** in the Learning Progress panel to evaluate the current Q-learning and SARSA policies over the same six levels, with five greedy episodes per level (30 episodes per algorithm). The comparison reports solved percentage, solved episodes, deadlock rate, and average moves among solved episodes. Evaluation is greedy and does not train or mutate either Q-table.
+Use **Evaluate** to run 30 greedy episodes on the currently selected level for the selected algorithm. Use **Compare agents on this level** to run Q-learning, SARSA, and DQN on that same puzzle. The dashboard reports success rate, solved episodes, deadlock rate, timeouts, average reward, and average moves among solved episodes. Evaluation does not train or mutate the agents. Switching levels clears the displayed evaluation so results cannot be confused across puzzles.

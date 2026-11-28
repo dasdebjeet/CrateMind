@@ -76,34 +76,29 @@ export class SokobanEnvironment {
         }
       }
 
-      // When a crate touches a horizontal wall, it can only travel along its
-      // row. If that uninterrupted wall-side corridor contains no goal, it
-      // cannot ever reach one. Apply the analogous check for vertical walls.
-      if (wallOrEdge(crate.x, crate.y - 1) || wallOrEdge(crate.x, crate.y + 1)) {
-        let left = crate.x;
-        let right = crate.x;
-        while (!wallOrEdge(left - 1, crate.y)) left--;
-        while (!wallOrEdge(right + 1, crate.y)) right++;
-        const hasGoalOnLane = this.level.goals.some(goal =>
-          goal.y === crate.y && goal.x >= left && goal.x <= right
-        );
-        if (!hasGoalOnLane) return true;
-      }
-
-      if (wallOrEdge(crate.x - 1, crate.y) || wallOrEdge(crate.x + 1, crate.y)) {
-        let top = crate.y;
-        let bottom = crate.y;
-        while (!wallOrEdge(crate.x, top - 1)) top--;
-        while (!wallOrEdge(crate.x, bottom + 1)) bottom++;
-        const hasGoalOnLane = this.level.goals.some(goal =>
-          goal.x === crate.x && goal.y >= top && goal.y <= bottom
-        );
-        if (!hasGoalOnLane) return true;
-      }
+      // Keep this detector conservative: wall-lane and tunnel heuristics can
+      // over-classify compact boards and lock out otherwise valid human play.
+      // Proven corner and fully blocked 2x2 patterns are checked above.
 
       return false;
     });
   }
+  /** Actions that can change the board; agents should not waste exploration on wall bumps. */
+  getLegalActions(): Action[] {
+    const blocked = (p: Position) =>
+      p.x < 0 || p.y < 0 || p.x >= this.level.width || p.y >= this.level.height ||
+      this.level.walls.some(w => same(w, p));
+    return (["up", "down", "left", "right"] as Action[]).filter(action => {
+      const delta = DELTAS[action];
+      const next = { x: this.player.x + delta.x, y: this.player.y + delta.y };
+      if (blocked(next)) return false;
+      const crateIndex = this.crates.findIndex(crate => same(crate, next));
+      if (crateIndex < 0) return true;
+      const beyond = { x: next.x + delta.x, y: next.y + delta.y };
+      return !blocked(beyond) && !this.crates.some((crate, index) => index !== crateIndex && same(crate, beyond));
+    });
+  }
+
   getState() {
     return [`level:${this.level.id}`, key(this.player), ...this.crates.map(key).sort()].join("|");
   }
@@ -118,6 +113,9 @@ export class SokobanEnvironment {
 
     const previous = { player: { ...this.player }, crates: this.crates.map(crate => ({ ...crate })), steps: this.steps };
     const crateIndex = this.crates.findIndex(c => same(c, next));
+    const crateDistanceBefore = crateIndex >= 0
+      ? Math.min(...this.level.goals.map(goal => Math.abs(this.crates[crateIndex].x - goal.x) + Math.abs(this.crates[crateIndex].y - goal.y)))
+      : 0;
     let pushed = false;
     if (crateIndex >= 0) {
       const beyond = { x: next.x + delta.x, y: next.y + delta.y };
@@ -132,6 +130,14 @@ export class SokobanEnvironment {
     this.steps += 1;
     const solved = this.solved;
     const deadlocked = !solved && this.deadlocked;
-    return { moved: true, pushed, solved, deadlocked, state: this.getState(), reward: solved ? 100 : deadlocked ? -50 : pushed ? 2 : -0.1 };
+    const movedCrate = pushed ? this.crates[crateIndex] : null;
+    const crateDistanceAfter = movedCrate
+      ? Math.min(...this.level.goals.map(goal => Math.abs(movedCrate.x - goal.x) + Math.abs(movedCrate.y - goal.y)))
+      : crateDistanceBefore;
+    // Reward progress, not pushing for its own sake. This makes reversible
+    // crate-pushing loops unattractive and gives sparse-goal puzzles feedback.
+    const progressReward = pushed ? crateDistanceBefore - crateDistanceAfter - 0.1 : -0.1;
+    const reward = solved ? 100 : deadlocked ? -50 : progressReward;
+    return { moved: true, pushed, solved, deadlocked, state: this.getState(), reward };
   }
 }
