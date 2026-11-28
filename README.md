@@ -24,10 +24,14 @@ CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Le
 - [x] Breadth-first solvability validation for all three starter levels.
 - [x] CI tests and production build verification.
 - [ ] Deadlock handling and richer puzzle progression.
-- [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
-- [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
+- [x] User documentation for setup, gameplay, and the Q-learning lab.
+- [x] Light, dark, and system appearance preferences.
 
 Deep Q-Networks, neural-network visualization, and advanced physics are intentionally deferred until after the MVP.
+
+## Documentation
+
+Start with [`docs/README.md`](docs/README.md) for the user guide, gameplay instructions, RL concepts, troubleshooting, and feature-branch cleanup register.
 
 ## Tech stack
 
