@@ -32,3 +32,5 @@ Replace the example branch with the exact original name.
 ## Automation activation note
 
 The merge-event archive handler becomes active as soon as this workflow is merged into development. GitHub runs scheduled workflows only from the repository's default branch, so the hourly 24-hour expiry cleanup and manual workflow-dispatch controls become available after this workflow is promoted to the default branch (currently main) through the normal reviewed PR process. Until then, no scheduled deletion occurs.
+
+A restored branch is marked Restored and is excluded from subsequent automatic cleanup runs. The deletion timestamp remains in the lifecycle register as an audit record.
