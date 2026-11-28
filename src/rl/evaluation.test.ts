@@ -38,8 +38,10 @@ describe("evaluateAgent", () => {
     const agent = new QLearningAgent();
     const live = new SokobanEnvironment(solvedInOne);
     const before = live.getState();
+    const qSize = agent.q.size;
     evaluateAgent(agent, [solvedInOne], 1, 5);
     expect(live.getState()).toBe(before);
+    expect(agent.q.size).toBe(qSize);
   });
 
   it("rejects invalid evaluation settings", () => {
