@@ -53,6 +53,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 47 | `fix/dqn-rectangular-levels-and-layout-jitter` | [#56](https://github.com/dasdebjeet/CrateMind/pull/56) | Archived | `a39f81fb82c8e6dcbf3a26295bf7428110665b0c` | `archive/fix/dqn-rectangular-levels-and-layout-jitter` | 2026-11-28T15:31:49Z | — | Restore workflow available |
 | 48 | `fix/live-training-speed-switch` | [#57](https://github.com/dasdebjeet/CrateMind/pull/57) | Archived | `ef549bf2e1713c2f5df665ff562b3bc9d4e449be` | `archive/fix/live-training-speed-switch` | 2026-11-28T15:45:05Z | — | Restore workflow available |
 | 49 | `feat/ghost-reactions-and-sound-toggle` | [#58](https://github.com/dasdebjeet/CrateMind/pull/58) | Archived | `d029632540289e0298a72370847903c3375e9d9b` | `archive/feat/ghost-reactions-and-sound-toggle` | 2026-11-28T15:57:27Z | — | Restore workflow available |
+| 50 | `fix/dynamic-board-shadows` | [#59](https://github.com/dasdebjeet/CrateMind/pull/59) | Archived | `47fae9112af86140ab8a93c880b44829be2cd869` | `archive/fix/dynamic-board-shadows` | 2026-11-28T16:18:29Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
