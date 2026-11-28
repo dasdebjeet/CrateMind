@@ -21,11 +21,11 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 ## Lifecycle and recovery policy
 
-1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.
+1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
 3. The original branch remains available for a 24-hour grace period.
 4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
-5. Archive refs under archive/* are permanent and excluded from cleanup.
+5. Archive tags and archive branches under archive/* are retained indefinitely by automation and excluded from cleanup.
 6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
 7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
 
