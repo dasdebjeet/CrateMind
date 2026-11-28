@@ -1,4 +1,5 @@
-- Make the complete interface responsive across phones and tablets: fluid board sizing, swipeable level selection, touch-sized controls, stacked dashboard panels, and compact help dialogs.\n## Unreleased
+- Make the complete interface responsive across phones and tablets: fluid board sizing, swipeable level selection, touch-sized controls, stacked dashboard panels, and compact help dialogs.
+## Unreleased
 - Replace Cute's pale, over-emissive body tint with a saturated cyan-to-blue-to-violet-to-pink aurora field that moves across the shell; remove body emissive wash, reduce the face-area point light, and tone down clearcoat so the colour gradient remains distinct while the body keeps its 3D shading.
 - Move Cute's two matching round black anime eyes onto the visible front surface of the orb, enlarge them, and add clearly visible mirrored white pupils and glints; fix the previous eye meshes being buried inside the body.
 - Replace Cute's near-static body tint with a visibly travelling, multi-wave cyan/blue/violet/pink aurora gradient across the complete spherical shell; keep emissive lighting neutral so the moving colour field stays visible.
