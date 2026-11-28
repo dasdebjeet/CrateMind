@@ -40,17 +40,19 @@ export function evaluateAgent(
     for (let episode = 0; episode < episodesPerLevel; episode++) {
       const env = new SokobanEnvironment(level);
       let reward = 0;
-      while (!env.solved && !env.deadlocked && env.steps < maxSteps) {
+      let decisions = 0;
+      while (!env.solved && !env.deadlocked && decisions < maxSteps) {
         const state = env.getState();
         const action = agent.chooseAction(state, false);
         const result = env.step(action);
         reward += result.reward;
+        decisions++;
       }
-      totalMoves += env.steps;
+      totalMoves += decisions;
       totalReward += reward;
       if (env.solved) {
         solved++;
-        solvedMoves += env.steps;
+        solvedMoves += decisions;
       } else if (env.deadlocked) {
         deadlocked++;
       } else {
