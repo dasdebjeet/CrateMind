@@ -16,6 +16,7 @@
 - [x] Automated CI, tests, and production build pass
 - [x] Learning guide and project documentation
 - [x] Light / dark / system appearance preferences
+- [x] Distinctive colorful visual palette across dashboard and 3D board
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
