@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { Shape } from "three";
+import { BufferGeometry, Float32BufferAttribute, Shape } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 
@@ -25,21 +25,45 @@ function Block({ position, color, height = 0.55, emissive = "#000000" }: { posit
 
 function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {
   const dark = theme === "dark";
-  const ghostShape = useMemo(() => {
-    const shape = new Shape();
-    // Dome gently widens toward a four-lobed, rounded hem.
-    shape.moveTo(-0.32, -0.18);
-    shape.bezierCurveTo(-0.31, 0.10, -0.28, 0.48, 0, 0.48);
-    shape.bezierCurveTo(0.28, 0.48, 0.31, 0.10, 0.32, -0.18);
-    shape.bezierCurveTo(0.34, -0.34, 0.29, -0.39, 0.255, -0.39);
-    shape.bezierCurveTo(0.205, -0.39, 0.205, -0.19, 0.17, -0.19);
-    shape.bezierCurveTo(0.135, -0.19, 0.135, -0.39, 0.085, -0.39);
-    shape.bezierCurveTo(0.035, -0.39, 0.035, -0.19, 0, -0.19);
-    shape.bezierCurveTo(-0.035, -0.19, -0.035, -0.39, -0.085, -0.39);
-    shape.bezierCurveTo(-0.135, -0.39, -0.135, -0.19, -0.17, -0.19);
-    shape.bezierCurveTo(-0.205, -0.19, -0.205, -0.39, -0.255, -0.39);
-    shape.bezierCurveTo(-0.29, -0.39, -0.34, -0.34, -0.32, -0.18);
-    return shape;
+  // Build a genuinely volumetric, rounded ghost shell rather than extruding a flat 2D silhouette.
+  // The radius follows an egg/dome profile; four soft vertical waves shape the lower hem.
+  const ghostGeometry = useMemo(() => {
+    const geometry = new BufferGeometry();
+    const radialSegments = 96;
+    const heightSegments = 48;
+    const vertices: number[] = [];
+    const indices: number[] = [];
+    for (let iy = 0; iy <= heightSegments; iy += 1) {
+      const t = iy / heightSegments;
+      const baseY = -0.37 + t * 0.86;
+      const normalizedY = (baseY - 0.035) / 0.485;
+      const radius = 0.365 * Math.sqrt(Math.max(0, 1 - normalizedY * normalizedY));
+      const hemFade = Math.pow(1 - t, 5);
+      for (let ix = 0; ix <= radialSegments; ix += 1) {
+        const angle = (ix / radialSegments) * Math.PI * 2;
+        const scallop = Math.cos(angle * 4) * 0.052 * hemFade;
+        const y = baseY + scallop;
+        const subtleBulge = 1 + 0.035 * Math.sin(Math.PI * t);
+        vertices.push(
+          Math.cos(angle) * radius * subtleBulge,
+          y,
+          Math.sin(angle) * radius * subtleBulge
+        );
+      }
+    }
+    for (let iy = 0; iy < heightSegments; iy += 1) {
+      for (let ix = 0; ix < radialSegments; ix += 1) {
+        const a = iy * (radialSegments + 1) + ix;
+        const b = (iy + 1) * (radialSegments + 1) + ix;
+        const c = a + 1;
+        const d = b + 1;
+        indices.push(a, b, c, c, b, d);
+      }
+    }
+    geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
   }, []);
   const ghostCavity = useMemo(() => {
     const shape = new Shape();
@@ -53,16 +77,15 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     shape.bezierCurveTo(-0.19, -0.31, -0.25, -0.29, -0.285, -0.15);
     return shape;
   }, []);
-  const ghostGeometry = useMemo(() => ghostShape, [ghostShape]);
   const cavityGeometry = useMemo(() => ghostCavity, [ghostCavity]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
     <color attach="background" args={[dark ? "#101112" : "#f7f7f8"]} />
     <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
-    <ambientLight intensity={dark ? 0.72 : 1.05} />
-    <directionalLight position={[-3, 7, 5]} intensity={dark ? 1.8 : 2.0} castShadow shadow-mapSize={[2048, 2048]} />
-    <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.55]} />
+    <ambientLight intensity={dark ? 0.42 : 0.58} />
+    <directionalLight position={[-3, 7, 5]} intensity={dark ? 2.15 : 2.5} castShadow shadow-mapSize={[2048, 2048]} />
+    <hemisphereLight args={[dark ? "#d9e6ff" : "#ffffff", dark ? "#313b5c" : "#b9c5dd", 0.28]} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
       <planeGeometry args={[level.width + 2, level.height + 2]} />
       <meshStandardMaterial color={dark ? "#1a1b1e" : "#e9e9ed"} roughness={0.95} />
@@ -83,13 +106,13 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
         {/* One continuous, beveled silhouette: rounded dome above a four-wave ghost hem. */}
         <mesh castShadow receiveShadow>
-          <extrudeGeometry args={[ghostGeometry, { depth: 0.42, bevelEnabled: true, bevelSegments: 10, steps: 1, bevelSize: 0.055, bevelThickness: 0.055, curveSegments: 40 }]} />
+          <primitive object={ghostGeometry} attach="geometry" />
           <meshPhysicalMaterial
             color={dark ? "#aebfe6" : "#c9dcf5"}
-            roughness={0.3}
+            roughness={0.38}
             metalness={0}
-            clearcoat={0.48}
-            clearcoatRoughness={0.28}
+            clearcoat={0.28}
+            clearcoatRoughness={0.38}
           />
         </mesh>
         {/* Recessed blue-violet underside: a shadowed inner surface, not a mouth. */}
@@ -98,19 +121,19 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
           <meshStandardMaterial color={dark ? "#6678a8" : "#879bc5"} roughness={0.62} side={2} />
         </mesh>
         {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
-        <mesh position={[-0.125,0.13,0.465]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
+        <mesh position={[-0.125,0.105,0.342]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[0.125,0.13,0.465]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
+        <mesh position={[0.125,0.105,0.342]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[-0.108,0.142,0.505]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
+        <mesh position={[-0.108,0.117,0.378]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
-        <mesh position={[0.142,0.142,0.505]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
+        <mesh position={[0.142,0.117,0.378]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
