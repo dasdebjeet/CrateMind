@@ -1,4 +1,5 @@
 ## Unreleased
+- Fix wall-to-floor intersections by aligning wall-block bases with the top surface of their underlying floor tiles, removing the overlapping geometry that caused visible bottom-edge flicker while orbiting.
 - Make board shadows responsive to OrbitControls rotation by moving the directional key light with the camera azimuth, fitting its shadow frustum to each level, and continuously refreshing contact shadows as Cute and crates move.
 - Give Cute state-aware 3D reactions: smooth movement bob/tilt, a brief wobble for blocked moves or deadlocks, and a celebratory bounce for solved levels.
 - Add short synthesized movement, error, and level-complete sound cues with a header mute/unmute toggle; persist the mute preference across reloads and throttle rapid movement sounds.
