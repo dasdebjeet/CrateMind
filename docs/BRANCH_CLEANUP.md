@@ -66,6 +66,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 60 | `fix/cute-aurora-orb-anime-eyes` | [#70](https://github.com/dasdebjeet/CrateMind/pull/70) | Archived | `5a7bb24a34c34db169cdac1213c5e61c02425642` | `archive/fix/cute-aurora-orb-anime-eyes` | 2026-11-28T18:57:28Z | — | Restore workflow available |
 | 61 | `fix/cute-visible-eyes` | [#71](https://github.com/dasdebjeet/CrateMind/pull/71) | Archived | `8fbc4b7761ade52d13492a7cbff97a73dbdf639b` | `archive/fix/cute-visible-eyes` | 2026-11-28T19:03:57Z | — | Restore workflow available |
 | 62 | `fix/cute-solid-body-color` | [#73](https://github.com/dasdebjeet/CrateMind/pull/73) | Archived | `1d638a787770d5d26b12883096da220c24cfc939` | `archive/fix/cute-solid-body-color` | 2026-11-28T19:19:02Z | — | Restore workflow available |
+| 63 | `feat/responsive-mobile-tablet` | [#74](https://github.com/dasdebjeet/CrateMind/pull/74) | Archived | `86c3fcf8301518e0682298cc11e76656dc52efd5` | `archive/feat/responsive-mobile-tablet` | 2026-11-28T19:28:59Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
