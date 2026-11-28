@@ -28,9 +28,10 @@ v0.3 is the neural-function-approximation baseline, not the full stabilized DQN 
 5. Compare DQN, Q-learning, and SARSA on the same six levels and evaluation episode matrix. Report success, deadlocks, timeouts, moves, reward, and training cost; do not assume DQN wins on these small boards.
 6. Run the full CI suite and production build before connecting the agent to the dashboard.
 
-## Integration order
+## Implementation status
 
-- First land the state encoder and DQN engine with tests.
-- Then add DQN as a third algorithm option, keeping Q-learning as the default and each agent's model/table isolated.
+- [x] Fixed-size four-plane state encoder and bounds tests.
+- [x] Online TensorFlow.js Q-network, epsilon-greedy selection, one-step TD update, Huber loss, bounded episode loop, and tensor disposal tests.
+- [ ] Add DQN as a third algorithm option, keeping Q-learning as the default and each agent's model/table isolated.
 - Add model lifecycle controls and evaluation labels so the neural model is never confused with a tabular Q-table.
 - Keep experience replay, target-network synchronization, checkpoint persistence, and custom board editing out of this milestone.
