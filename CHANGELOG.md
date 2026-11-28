@@ -9,6 +9,9 @@ All notable project changes are documented here.
 ### Added
 - Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
 ### Fixed
+- Mask illegal player moves and blocked crate pushes from exploration, greedy playback, TD bootstrap targets, and policy evaluation for Q-learning, SARSA, and DQN.
+- Shape non-terminal crate-push rewards by distance-to-goal progress so reversible push loops are not rewarded as progress.
+- Add a seven-move Level 2 regression path and action-mask/reward-shaping tests.
 - Make human-play deadlock detection conservative: remove wall-lane heuristics that could falsely freeze a run; retain non-goal corner and fully blocked 2×2 checks.
 - Prevent fast-training batches from monopolizing the browser main thread; yield between episodes and avoid restarting the training loop on every exploration-rate update.
 ### Added
