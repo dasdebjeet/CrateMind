@@ -1,4 +1,5 @@
 ## Unreleased
+- Improve the RL learning-cycle guide with clearly separated, numbered steps; lock page scrolling and background keyboard moves while help dialogs are open; rename the About entry point to Help & Learn.
 - Move the gameplay and reinforcement-learning guides into the About CrateMind dialog, keeping the main header focused and the guides one click away.
 
 # Changelog
