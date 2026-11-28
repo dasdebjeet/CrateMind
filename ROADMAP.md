@@ -24,6 +24,7 @@
 - [x] Explain the agent's selected action and strongest alternatives.
 - [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
+- [x] Add fast batched training alongside adjustable animated playback.
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
