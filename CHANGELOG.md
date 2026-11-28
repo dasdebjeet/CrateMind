@@ -4,6 +4,9 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 ### Added
+- Add two beginner-friendly in-app guide panels: How to play and How reinforcement learning works, including a plain-language explanation of Q-learning, SARSA, DQN, rewards, exploration, evaluation, and the current DQN baseline limitations.
+- Add `docs/BEGINNER_GUIDE.md` with the same gameplay and reinforcement-learning walkthrough.
+### Added
 - Add a fixed-size 8×8 four-plane DQN state encoder with board/position bounds checks and unit coverage.
 - Add an isolated TensorFlow.js online DQN baseline with epsilon-greedy actions, one-step TD targets, Huber loss, bounded episodes, and explicit tensor cleanup.
 ### Added
