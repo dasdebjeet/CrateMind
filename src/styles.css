@@ -48,3 +48,6 @@ button:focus-visible{outline:2px solid var(--green);outline-offset:3px}
 button:disabled{cursor:not-allowed}
 @media(max-width:560px){.theme-option{padding:6px}.theme-option span{display:none}.topbar{gap:10px}.theme-switch{margin-left:auto}.top-status{margin-left:0}.theme-option svg{width:16px;height:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.deadlock-banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:#21150fbd;color:#ffd0a1;font:600 19px 'DM Sans',sans-serif;letter-spacing:.01em;pointer-events:none}
+:root[data-theme="light"] .deadlock-banner{background:#fff7eddf;color:#9a4d1d}
