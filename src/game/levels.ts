@@ -19,7 +19,7 @@ export const LEVELS: Level[] = [
       ...Array.from({ length: 8 }, (_, x) => ({ x, y: 6 })),
       ...Array.from({ length: 5 }, (_, y) => ({ x: 0, y: y + 1 })),
       ...Array.from({ length: 5 }, (_, y) => ({ x: 7, y: y + 1 })),
-      { x: 3, y: 2 }, { x: 4, y: 2 }, { x: 3, y: 3 }, { x: 5, y: 4 }
+      // Open central lane keeps the crate route accessible for a first pushing puzzle.
     ],
     goals: [{ x: 5, y: 2 }], player: { x: 1, y: 4 }, crates: [{ x: 2, y: 3 }]
   },
