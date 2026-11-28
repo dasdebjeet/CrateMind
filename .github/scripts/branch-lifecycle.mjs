@@ -77,7 +77,7 @@ async function archive(pr) {
   const tagObject = await call("/git/tags/" + ref.object.sha);
   if (!tagObject || tagObject.object.type !== "commit" || tagObject.object.sha !== pr.head.sha) throw new Error("Archive SHA mismatch; deletion blocked for " + branch);
   const prior = rowsFrom((await getRegister()).text).find(x => x.branch === branch);
-  if (prior?.status !== "Restored") await updateRegister({ branch, pr: pr.number, status: "Archived", sha: pr.head.sha, archiveRef: name, archivedAt: tagObject.tagger.date, deletedAt: "", recovery: "Restore workflow available" });
+  if (prior?.status !== "Restored" && prior?.status !== "Deleted") await updateRegister({ branch, pr: pr.number, status: "Archived", sha: pr.head.sha, archiveRef: name, archivedAt: tagObject.tagger.date, deletedAt: "", recovery: "Restore workflow available" });
   console.log("Verified " + name + " -> " + pr.head.sha);
 }
 async function mergedFeaturePRs() {
@@ -92,7 +92,7 @@ async function cleanup() {
   for (const p of await mergedFeaturePRs()) {
     const branch = p.head.ref, name = tagName(branch), ref = await getTag(name);
     const prior = rowsFrom((await getRegister()).text).find(x => x.branch === branch);
-    if (prior?.status === "Restored") { console.log("Restored branch is protected from repeat cleanup: " + branch); continue; }
+    if (prior?.status === "Restored" || prior?.status === "Deleted") { console.log("Previously restored/deleted branch is protected from repeat cleanup: " + branch); continue; }
     if (!ref || ref.object.type !== "tag") { console.log("No archive; skip " + branch); continue; }
     const tag = await call("/git/tags/" + ref.object.sha);
     if (!tag || tag.object.type !== "commit" || tag.object.sha !== p.head.sha) { console.log("Archive mismatch; skip " + branch); continue; }
@@ -100,7 +100,7 @@ async function cleanup() {
     if (!Number.isFinite(archived) || Date.now() - archived < grace) { console.log("Grace period active; skip " + branch); continue; }
     const branchRef = await call("/git/ref/heads/" + encPath(branch));
     if (!branchRef) {
-      await updateRegister({ branch, pr: p.number, status: "Deleted", sha: p.head.sha, archiveRef: name, archivedAt: tag.tagger.date, deletedAt: new Date().toISOString(), recovery: "Available" });
+      if (prior?.status !== "Deleted") await updateRegister({ branch, pr: p.number, status: "Deleted", sha: p.head.sha, archiveRef: name, archivedAt: tag.tagger.date, deletedAt: new Date().toISOString(), recovery: "Available" });
       continue;
     }
     if (branchRef.object.sha !== p.head.sha) { console.log("Branch moved; skip " + branch); continue; }
