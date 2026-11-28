@@ -35,17 +35,17 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
       const wall = level.walls.some(w => w.x === x && w.y === y);
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
-        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#183e32" : "#c0ddce") : (dark ? "#1b2822" : "#cbd5ce")} height={0.12} emissive={goal ? "#0c4d36" : "#000000"} />
-        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color={dark ? "#34433c" : "#8c9b90"} height={1.1} />}
+        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#34244f" : "#e8d9ff") : (dark ? "#20283a" : "#d4d8e8")} height={0.12} emissive={goal ? "#5c36a5" : "#000000"} />
+        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color={dark ? "#45466e" : "#8991b5"} height={1.1} />}
         {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color="#55e6aa" />
+          <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color="#f4c76b" />
         </mesh>}
       </group>;
     }))}
-    {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color="#c18a4b" height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color="#f0c58a" /></mesh></group>)}
+    {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color="#ff8b75" height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color="#ffd0a2" /></mesh></group>)}
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
-        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color="#5ce0ac" roughness={0.35} metalness={0.18} /></mesh>
+        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color="#62d8f4" roughness={0.35} metalness={0.18} emissive="#124d6a" emissiveIntensity={0.22} /></mesh>
         <mesh position={[0,0.16,0.235]}><sphereGeometry args={[0.055,12,12]} /><meshBasicMaterial color="#07130e" /></mesh>
       </group>
     </Float>
