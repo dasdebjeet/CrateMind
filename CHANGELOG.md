@@ -3,8 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
-### Planned
-- Define the v0.3 DQN baseline, fixed 8×8 four-plane state encoder, browser TensorFlow.js model, validation strategy, and v0.4 replay/target-network boundary.
+### Added
+- Add a fixed-size 8×8 four-plane DQN state encoder with board/position bounds checks and unit coverage.
 ### Added
 - Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
 ### Fixed
