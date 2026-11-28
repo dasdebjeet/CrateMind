@@ -26,7 +26,7 @@
 - [x] Add fast batched training alongside adjustable animated playback.
 - [x] Keep fast training responsive by yielding between individual episodes and preserving live hyperparameter updates during mode switches.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
-- [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.
+- [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.\n- [x] Add a renderer-independent on-policy SARSA agent and unit coverage; UI algorithm selection and comparative evaluation remain next steps.
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.

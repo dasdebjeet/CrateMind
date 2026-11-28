@@ -1,6 +1,6 @@
 # Reinforcement learning lab
 
-CrateMind currently uses tabular Q-learning. It learns an estimate of the long-term value of taking an action in a particular game state.
+CrateMind includes tabular Q-learning and a renderer-independent tabular SARSA agent. The current dashboard continues to train with Q-learning; SARSA is available in the RL engine as the first step toward an algorithm comparison mode.
 
 ## The learning loop
 
@@ -39,3 +39,14 @@ The exploration value decays gradually during training, with a lower bound, so t
 - **Action values · Q(s,a):** estimated values for the four possible actions from the current state. They are estimates, not probabilities.
 
 Training runs in the browser and updates the Q-table in memory. Refreshing the page resets the current learning session; persistent agent storage is not currently implemented.
+
+
+## SARSA engine
+
+SARSA is an on-policy temporal-difference method. Its update uses the next action actually selected by the current epsilon-greedy policy:
+
+`Q(s,a) ← Q(s,a) + α [r + γ Q(s′,a′) − Q(s,a)]`
+
+Here, `a′` is selected by the behavior policy. This differs from Q-learning, which bootstraps from the maximum next-state action value regardless of which action the behavior policy selects. Terminal transitions do not bootstrap. The new `SarsaAgent` exposes `learnOnPolicy` for a single transition and `trainEpisode` for bounded environment training, with the same reward/step/solved/deadlocked result shape as the Q-learning agent.
+
+The dashboard has not yet gained an algorithm selector, so its existing controls and evaluation view still use Q-learning. A follow-up integration will add algorithm selection and side-by-side evaluation without changing the default behavior.
