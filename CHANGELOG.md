@@ -1,4 +1,5 @@
 ## Unreleased
+- Move Cute's two matching round black anime eyes onto the visible front surface of the orb, enlarge them, and add clearly visible mirrored white pupils and glints; fix the previous eye meshes being buried inside the body.
 - Replace Cute's near-static body tint with a visibly travelling, multi-wave cyan/blue/violet/pink aurora gradient across the complete spherical shell; keep emissive lighting neutral so the moving colour field stays visible.
 - Redesign Cute's eyes as a symmetrical pair of round, embedded glossy black anime eyes with clear white pupils and matching highlights; eliminate the protruding oval alien-eye appearance.
 - Animate Cute's entire shell with a slowly drifting lavender, periwinkle, cyan, and pink emissive gradient; recess the glossy eyes into the face and bring their catchlights flush with the surface.
