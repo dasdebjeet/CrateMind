@@ -143,6 +143,8 @@ export default function App() {
   const [training, setTraining] = useState(false);
   const [trainingMode, setTrainingMode] = useState<"animated" | "fast">("animated");
   const [animationSpeed, setAnimationSpeed] = useState(1);
+  const animationSpeedRef = useRef(animationSpeed);
+  animationSpeedRef.current = animationSpeed;
   const [aiPlaying, setAiPlaying] = useState(false);
   const [episodes, setEpisodes] = useState(0);
   const [history, setHistory] = useState<{ episode: number; reward: number }[]>([]);
@@ -311,7 +313,7 @@ export default function App() {
             schedule(16);
           } else {
             inFlight = false;
-            schedule(260 / animationSpeed);
+            schedule(260 / animationSpeedRef.current);
           }
         };
         schedule = (delay: number) => { timer = window.setTimeout(() => { void runStep(); }, delay); };
@@ -354,7 +356,13 @@ export default function App() {
       };
     }
 
-    const timer = window.setInterval(() => {
+    let timer: number | undefined;
+    let cancelled = false;
+    const schedule = () => {
+      timer = window.setTimeout(tick, 260 / animationSpeedRef.current);
+    };
+    const tick = () => {
+      if (cancelled) return;
       // One transition per tick keeps the learning environment visible on the board.
       if (!trainingEnvRef.current) {
         trainingEnvRef.current = new SokobanEnvironment(LEVELS[levelIndex]);
@@ -395,9 +403,15 @@ export default function App() {
         trainingEnvRef.current = null;
         sarsaNextDecisionRef.current = null;
       }
-    }, 260 / animationSpeed);
-    return () => window.clearInterval(timer);
-  }, [training, trainingMode, animationSpeed, agent, algorithm, dqnAgent, levelIndex, completeLevel]);
+
+      schedule();
+    };
+    schedule();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [training, trainingMode, agent, algorithm, dqnAgent, levelIndex, completeLevel]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
