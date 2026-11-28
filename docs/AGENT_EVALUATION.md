@@ -26,3 +26,8 @@ Evaluation does not update Q-values, training episode counts, the visible board,
 ## Implementation
 
 The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. Tabular evaluation accepts `QLearningAgent` or `SarsaAgent`; `evaluateDqnAgent` evaluates the neural policy asynchronously. Both are independent of React and Three.js and operate on fresh `SokobanEnvironment` instances.
+
+
+## Focused level evaluation
+
+The Training Lab evaluates the currently selected level, not the entire campaign, so a specific puzzle can be diagnosed independently. Single-agent evaluation and the three-agent comparison each run 30 greedy episodes on that level. Training and evaluation are separate: evaluation does not update the policy. Changing levels clears previous results so metrics are never mistaken for results from a different puzzle.
