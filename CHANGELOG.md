@@ -1,4 +1,5 @@
 ## Unreleased
+- Display the package's semantic version in the header and footer, with Vite injecting the value directly from `package.json` so the UI stays in sync with releases.
 - Further soften the foundation mesh in dark mode with a muted teal-to-indigo-to-plum palette and 0.12 line opacity; keep the light-mode gradient unchanged.
 - Reduce the neon foundation mesh opacity to 0.32 in dark mode and 0.26 in light mode so the gradient stays atmospheric and the game board remains the visual focus.
 - Give the transparent foundation mesh a theme-aware cyan-to-blue-to-violet-to-magenta neon gradient using per-vertex colors, while keeping the floor tiles unchanged.
