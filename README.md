@@ -23,7 +23,9 @@ CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Le
 - [x] Visible greedy AI playback after training.
 - [x] Breadth-first solvability validation for all three starter levels.
 - [x] CI tests and production build verification.
-- [x] Basic corner deadlock handling and recovery guidance.\n- [x] Undo the last successful move, including crate pushes.\n- [ ] More advanced deadlock detection and richer puzzle progression.
+- [x] Basic corner deadlock handling and recovery guidance.
+- [x] Undo the last successful move, including crate pushes.
+- [ ] More advanced deadlock detection and richer puzzle progression.
 - [x] User documentation for setup, gameplay, and the Q-learning lab.
 - [x] Light, dark, and system appearance preferences.
 
