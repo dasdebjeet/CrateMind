@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
-import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound } from "lucide-react";
+import { Activity, Bot, Box, BrainCircuit, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
@@ -91,7 +91,13 @@ export default function App() {
   const move = useCallback((action: Action) => {
     if (mode !== "human" || snapshot.solved || snapshot.deadlocked) return;
     const result = env.step(action); setLastReward(result.reward); sync();
-  }, [env, mode, snapshot.solved, sync]);
+  }, [env, mode, snapshot.solved, snapshot.deadlocked, sync]);
+
+  const undo = useCallback(() => {
+    if (mode !== "human" || !env.undo()) return;
+    setLastReward(0);
+    sync();
+  }, [env, mode, sync]);
 
   const playAgent = () => {
     setTraining(false);
@@ -104,13 +110,16 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault(); undo(); return;
+      }
       const map: Record<string, Action> = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
       const action = map[event.key];
       if (action) { event.preventDefault(); move(action); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [move]);
+  }, [move, undo]);
 
   useEffect(() => {
     if (!training) return;
@@ -157,7 +166,7 @@ export default function App() {
         <div className="panel game-panel">
           <div className="panel-head"><div><span className="panel-kicker">Game board</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select">{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)}>{String(i+1).padStart(2,"0")}</button>)}</div></div>
           <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"Your turn":"Agent playing"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
-          <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> Moves</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> Goals filled</span></div><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> Reset board</button></div>
+          <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> Moves</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> Goals filled</span></div><button className="subtle-button" onClick={undo} disabled={mode !== "human" || !env.canUndo}><Undo2 size={14}/> Undo move</button><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> Reset board</button></div>
         </div>
         <div className="controls-row">
           <div className="panel control-panel"><div className="panel-head compact"><div><span className="panel-kicker">Movement</span><h3>Make a move</h3></div><span className="key-hint">WASD or arrows</span></div><div className="dpad">{actionButtons.map(({action,Icon})=><button key={action} onClick={()=>move(action)} disabled={mode!=="human"||snapshot.solved||snapshot.deadlocked} className={"dpad-key "+action}><Icon size={18}/></button>)}</div></div>
