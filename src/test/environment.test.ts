@@ -5,7 +5,7 @@ import type { Level } from "../game/types";
 const level: Level = {
   id: 0, name: "test", width: 5, height: 5,
   walls: [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }, { x: 4, y: 0 }],
-  goals: [{ x: 3, y: 2 }], player: { x: 1, y: 2 }, crates: [{ x: 2, y: 2 }]
+  goals: [{ x: 4, y: 2 }], player: { x: 1, y: 2 }, crates: [{ x: 2, y: 2 }]
 };
 
 describe("SokobanEnvironment", () => {
