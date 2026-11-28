@@ -1,0 +1,135 @@
+const repo = process.env.GITHUB_REPOSITORY;
+const token = process.env.GITHUB_TOKEN;
+const api = "https://api.github.com/repos/" + repo;
+const q = String.fromCharCode(96);
+const grace = 24 * 60 * 60 * 1000;
+const headers = { Accept: "application/vnd.github+json", Authorization: "Bearer " + token, "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" };
+if (!repo || !token) throw new Error("Missing GitHub environment.");
+async function call(path, options = {}) {
+  const res = await fetch(api + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error((options.method || "GET") + " " + path + " => " + res.status + " " + await res.text());
+  return res.status === 204 ? null : res.json();
+}
+const encPath = (s) => s.split("/").map(encodeURIComponent).join("/");
+const eligible = (b) => typeof b === "string" && b.startsWith("feature/") && b !== "main" && b !== "development";
+const tagName = (b) => "archive/" + b;
+async function getRegister() {
+  const f = await call("/contents/docs/BRANCH_CLEANUP.md?ref=development");
+  if (!f) throw new Error("Cleanup register missing on development.");
+  return { sha: f.sha, text: Buffer.from(f.content, "base64").toString("utf8") };
+}
+function rowsFrom(text) {
+  const rows = [];
+  for (const line of text.split("\n")) {
+    if (!line.startsWith("|") || !line.includes("feature/")) continue;
+    const c = line.split("|").slice(1, -1).map(x => x.trim());
+    if (c.length < 4) continue;
+    const branch = c[1].replaceAll(q, "");
+    if (!eligible(branch)) continue;
+    const match = c[2].match(/#(\d+)/);
+    rows.push({ branch, pr: match ? Number(match[1]) : null, status: c[3] || "Active", sha: (c[4] || "").replaceAll(q, ""), archiveRef: (c[5] || "").replaceAll(q, ""), archivedAt: c[6] === "—" ? "" : c[6], deletedAt: c[7] === "—" ? "" : c[7], recovery: c[8] === "—" ? "" : (c[8] || "") });
+  }
+  return rows;
+}
+async function updateRegister(data) {
+  const current = await getRegister();
+  const rows = rowsFrom(current.text);
+  let row = rows.find(x => x.branch === data.branch);
+  if (!row) { row = { branch: data.branch, pr: data.pr || null, status: "Active", sha: "", archiveRef: "", archivedAt: "", deletedAt: "", recovery: "" }; rows.push(row); }
+  Object.assign(row, data);
+  rows.sort((a,b) => (a.pr || 999999) - (b.pr || 999999));
+  const cell = x => x ? String(x).replaceAll("|", "\\|") : "—";
+  const output = [
+    "# Feature branch lifecycle register", "",
+    "This register is maintained by the recoverable branch lifecycle automation. Only merged feature/* branches targeting development are eligible.", "",
+    "| Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |",
+    "|---:|---|---:|---|---|---|---|---|---|",
+    ...rows.map((x,i) => "| " + (i+1) + " | " + q + x.branch + q + " | " + (x.pr ? "[#" + x.pr + "](https://github.com/" + repo + "/pull/" + x.pr + ")" : "—") + " | " + cell(x.status) + " | " + (x.sha ? q+x.sha+q : "—") + " | " + (x.archiveRef ? q+x.archiveRef+q : "—") + " | " + cell(x.archivedAt) + " | " + cell(x.deletedAt) + " | " + cell(x.recovery) + " |"),
+    "", "## Lifecycle and recovery policy", "",
+    "1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.",
+    "2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.",
+    "3. The original branch remains available for a 24-hour grace period.",
+    "4. Scheduled cleanup verifies the PR merge target, unchanged source SHA, and zero commits ahead of development before deletion.",
+    "5. Archive refs under archive/* are permanent and excluded from cleanup.",
+    "6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.",
+    "7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.", "",
+    "## Status meanings", "",
+    "- **Active** — not yet archived; branch remains untouched.",
+    "- **Archived** — exact commit is backed up; 24-hour grace period is in progress.",
+    "- **Deleted** — original branch ref was deleted; archive remains restorable.",
+    "- **Restored** — original branch name was recreated from the archive.", ""
+  ].join("\n");
+  await call("/contents/docs/BRANCH_CLEANUP.md", { method: "PUT", body: JSON.stringify({ message: "docs: update recoverable branch lifecycle register", content: Buffer.from(output).toString("base64"), sha: current.sha, branch: "development" }) });
+}
+async function getTag(name) { return call("/git/ref/tags/" + encPath(name)); }
+async function archive(pr) {
+  const branch = pr.head.ref;
+  if (!pr.merged_at || pr.base.ref !== "development" || pr.head.repo?.full_name !== repo || !eligible(branch)) return;
+  const name = tagName(branch);
+  let ref = await getTag(name);
+  if (!ref) {
+    const tag = await call("/git/tags", { method: "POST", body: JSON.stringify({ tag: name, message: "CrateMind recovery archive for " + branch + " from PR #" + pr.number, object: pr.head.sha, type: "commit", tagger: { name: "CrateMind Branch Lifecycle", email: "actions@users.noreply.github.com", date: new Date().toISOString() } }) });
+    await call("/git/refs", { method: "POST", body: JSON.stringify({ ref: "refs/tags/" + name, sha: tag.sha }) });
+    ref = await getTag(name);
+  }
+  if (!ref || ref.object.type !== "tag") throw new Error("Archive ref missing or not annotated: " + name);
+  const tagObject = await call("/git/tags/" + ref.object.sha);
+  if (!tagObject || tagObject.object.type !== "commit" || tagObject.object.sha !== pr.head.sha) throw new Error("Archive SHA mismatch; deletion blocked for " + branch);
+  await updateRegister({ branch, pr: pr.number, status: "Archived", sha: pr.head.sha, archiveRef: name, archivedAt: tagObject.tagger.date, deletedAt: "", recovery: "Restore workflow available" });
+  console.log("Verified " + name + " -> " + pr.head.sha);
+}
+async function mergedFeaturePRs() {
+  const prs = await call("/pulls?state=closed&base=development&per_page=100");
+  return (prs || []).filter(p => p.merged_at && p.head.repo?.full_name === repo && eligible(p.head.ref));
+}
+async function archiveBacklog() {
+  for (const p of await mergedFeaturePRs()) await archive(p);
+  console.log("Backlog archived. This operation does not delete branches.");
+}
+async function cleanup() {
+  for (const p of await mergedFeaturePRs()) {
+    const branch = p.head.ref, name = tagName(branch), ref = await getTag(name);
+    if (!ref || ref.object.type !== "tag") { console.log("No archive; skip " + branch); continue; }
+    const tag = await call("/git/tags/" + ref.object.sha);
+    if (!tag || tag.object.type !== "commit" || tag.object.sha !== p.head.sha) { console.log("Archive mismatch; skip " + branch); continue; }
+    const archived = Date.parse(tag.tagger?.date || "");
+    if (!Number.isFinite(archived) || Date.now() - archived < grace) { console.log("Grace period active; skip " + branch); continue; }
+    const branchRef = await call("/git/ref/heads/" + encPath(branch));
+    if (!branchRef) {
+      await updateRegister({ branch, pr: p.number, status: "Deleted", sha: p.head.sha, archiveRef: name, archivedAt: tag.tagger.date, deletedAt: new Date().toISOString(), recovery: "Available" });
+      continue;
+    }
+    if (branchRef.object.sha !== p.head.sha) { console.log("Branch moved; skip " + branch); continue; }
+    const cmp = await call("/compare/development..." + p.head.sha);
+    if (!cmp || cmp.ahead_by !== 0) { console.log("Unique commits remain; skip " + branch); continue; }
+    await call("/git/refs/heads/" + encPath(branch), { method: "DELETE" });
+    await updateRegister({ branch, pr: p.number, status: "Deleted", sha: p.head.sha, archiveRef: name, archivedAt: tag.tagger.date, deletedAt: new Date().toISOString(), recovery: "Available" });
+    console.log("Deleted " + branch + "; retained " + name);
+  }
+}
+async function restore(branch) {
+  if (!eligible(branch)) throw new Error("Only feature/* branches can be restored.");
+  const ref = await getTag(tagName(branch));
+  if (!ref || ref.object.type !== "tag") throw new Error("No archive found for " + branch);
+  const tag = await call("/git/tags/" + ref.object.sha);
+  if (!tag || tag.object.type !== "commit") throw new Error("Archive tag is invalid.");
+  if (await call("/git/ref/heads/" + encPath(branch))) throw new Error("Branch already exists; refusing to overwrite.");
+  await call("/git/refs", { method: "POST", body: JSON.stringify({ ref: "refs/heads/" + branch, sha: tag.object.sha }) });
+  await updateRegister({ branch, sha: tag.object.sha, archiveRef: tagName(branch), status: "Restored", deletedAt: "", recovery: "Restored " + new Date().toISOString() });
+  console.log("Restored " + branch + " at " + tag.object.sha);
+}
+const event = process.env.EVENT_NAME;
+if (event === "pull_request") {
+  if (process.env.PR_ACTION === "closed" && process.env.PR_MERGED === "true") {
+    const p = await call("/pulls/" + Number(process.env.PR_NUMBER));
+    if (p) await archive(p);
+  }
+} else if (event === "schedule") await cleanup();
+else if (event === "workflow_dispatch") {
+  if (process.env.INPUT_ACTION === "archive_backlog") await archiveBacklog();
+  else if (process.env.INPUT_ACTION === "restore") {
+    if (process.env.INPUT_CONFIRM_RESTORE !== "yes") throw new Error("Set confirm_restore to yes.");
+    await restore(process.env.INPUT_BRANCH || "");
+  } else throw new Error("Unsupported workflow action.");
+} else console.log("No action for event " + event);
