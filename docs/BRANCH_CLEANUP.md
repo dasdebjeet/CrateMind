@@ -27,6 +27,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 21 | `feature/dqn-v0-3-roadmap` | [#31](https://github.com/dasdebjeet/CrateMind/pull/31) | Archived | `98e1996b7ee193082865722f5295fd97e51b12c3` | `archive/feature/dqn-v0-3-roadmap` | 2026-11-28T06:32:13Z | — | Restore workflow available |
 | 22 | `feature/dqn-state-encoder-implementation` | [#32](https://github.com/dasdebjeet/CrateMind/pull/32) | Archived | `542a4c0385145305954a667689e3aa180c23e0fb` | `archive/feature/dqn-state-encoder-implementation` | 2026-11-28T06:34:36Z | — | Restore workflow available |
 | 23 | `feature/dqn-online-agent` | [#33](https://github.com/dasdebjeet/CrateMind/pull/33) | Archived | `3e55bb41c345033f60e049d7cffbde70fd6cee40` | `archive/feature/dqn-online-agent` | 2026-11-28T06:37:32Z | — | Restore workflow available |
+| 24 | `feature/dqn-evaluation` | [#34](https://github.com/dasdebjeet/CrateMind/pull/34) | Archived | `e2319445057f79c8d1686eaadaf4bab908e22942` | `archive/feature/dqn-evaluation` | 2026-11-28T06:40:20Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
