@@ -1,29 +1,37 @@
-# Feature branch cleanup register
+# Feature branch lifecycle register
 
-This file is the ordered queue for removing feature branches after their pull requests have been merged into `development`.
+This register is maintained by the recoverable branch lifecycle automation. Only merged feature/* branches targeting development are eligible.
 
-## Deletion order
+| Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
+|---:|---|---:|---|---|---|---|---|---|
+| 1 | \`feature/foundation-scaffold\` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Active | — | — | — | — | — |
+| 2 | \`feature/pages-enable\` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Active | — | — | — | — | — |
+| 3 | \`feature/performance-splitting\` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Active | — | — | — | — | — |
+| 4 | \`feature/rl-state-isolation\` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Active | — | — | — | — | — |
+| 5 | \`feature/product-ui-docs\` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Active | — | — | — | — | — |
+| 6 | \`feature/deadlock-detection\` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Active | — | — | — | — | — |
+| 7 | \`feature/colorful-game-ui\` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | — | — | — | — | — |
+| 8 | \`feature/undo-moves\` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | — | — | — | — | — |
+| 9 | \`feature/advanced-deadlock-detection\` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | — | — | — | — | — |
+| 10 | \`feature/reference-color-theme\` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | — | — | — | — | — |
+| 11 | \`feature/visible-training-and-agent-diagnostics\` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Active | — | — | — | — | — |
+| 12 | \`feature/level-progression\` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Active | — | — | — | — | — |
+| 13 | \`feature/fast-training-mode\` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | — | — | — | — | — |
+| 14 | \`feature/recoverable-branch-cleanup\` | — | Active | — | — | — | — | — |
 
-| Order | Branch | PR | Status | Action |
-|---:|---|---:|---|---|
-| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Merged | Ready to delete |
-| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Merged | Ready to delete |
-| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Merged | Ready to delete |
-| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Merged | Ready to delete |
-| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Merged | Ready to delete |
-| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Merged | Ready to delete |
-| 7 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Merged | Ready to delete |
-| 8 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Merged | Ready to delete |
-| 9 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Merged | Ready to delete |
-| 10 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Merged | Ready to delete |
+## Lifecycle and recovery policy
 
-## Cleanup rules
+1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.
+2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
+3. The original branch remains available for a 24-hour grace period.
+4. Scheduled cleanup verifies the PR merge target, unchanged source SHA, and zero commits ahead of development before deletion.
+5. Archive refs under archive/* are permanent and excluded from cleanup.
+6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
+7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
 
-1. Add a feature branch here as soon as its PR is merged into `development`.
-2. Keep branches in merge order (oldest first) so the cleanup queue is deterministic.
-3. Before deletion, confirm the PR is merged and the branch has no unique commits needed elsewhere.
-4. Delete only feature branches listed as ready. Never delete `main` or `development`.
-5. After deletion, change the row to **Deleted** and retain the PR link as an audit trail.
-6. Do not delete an open, unmerged, or still-active feature branch.
+## Status meanings
 
-The cleanup register itself is maintained on `development`; it is not a feature branch and is not part of this deletion queue.
+- **Active** — not yet archived; branch remains untouched.
+- **Archived** — exact commit is backed up; 24-hour grace period is in progress.
+- **Deleted** — original branch ref was deleted; archive remains restorable.
+- **Restored** — original branch name was recreated from the archive.
