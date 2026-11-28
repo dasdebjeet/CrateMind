@@ -51,18 +51,27 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
         <group>
-          <mesh position={[0, 0.015, 0]} scale={[1, 1.08, 0.82]} castShadow receiveShadow>
-            <sphereGeometry args={[0.3, 40, 32]} />
-            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.3} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.18} />
+          {/* A true sphere: keep all three axes identical so the avatar never reads as an oval. */}
+          <mesh castShadow receiveShadow>
+            <sphereGeometry args={[0.3, 48, 40]} />
+            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.28} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.16} />
           </mesh>
-          {[-0.19, 0, 0.19].map((x, index) => <mesh key={index} position={[x, -0.205, 0]} scale={[0.115, 0.12, 0.205]} castShadow receiveShadow>
+          {/* Small overlapping lobes create the familiar scalloped ghost hem without stretching the spherical head. */}
+          {[
+            [-0.19, -0.235, 0.0],
+            [-0.095, -0.255, 0.0],
+            [0, -0.26, 0.0],
+            [0.095, -0.255, 0.0],
+            [0.19, -0.235, 0.0],
+          ].map(([x, y, z], index) => <mesh key={index} position={[x, y, z]} scale={[0.105, 0.09, 0.105]} castShadow receiveShadow>
             <sphereGeometry args={[1, 24, 20]} />
-            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.3} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.18} />
+            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.28} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.16} />
           </mesh>)}
-          <mesh position={[-0.105,0.045,0.226]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[0.105,0.045,0.226]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[-0.088,0.035,0.292]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
-          <mesh position={[0.122,0.035,0.292]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
+          {/* Eyes sit forward on the spherical surface, with pupils facing the board camera. */}
+          <mesh position={[-0.105,0.045,0.267]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
+          <mesh position={[0.105,0.045,0.267]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
+          <mesh position={[-0.088,0.035,0.333]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
+          <mesh position={[0.122,0.035,0.333]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
         </group>
       </group>
     </Float>
