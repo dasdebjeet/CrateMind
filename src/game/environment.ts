@@ -43,14 +43,65 @@ export class SokobanEnvironment {
 
   get deadlocked() {
     const goals = new Set(this.level.goals.map(key));
+    const crates = new Set(this.crates.map(key));
     const wallOrEdge = (x: number, y: number) =>
       x < 0 || y < 0 || x >= this.level.width || y >= this.level.height ||
       this.level.walls.some(w => w.x === x && w.y === y);
+    const wallOrCrate = (x: number, y: number) => wallOrEdge(x, y) || crates.has(`${x},${y}`);
+
     return this.crates.some(crate => {
       if (goals.has(key(crate))) return false;
+
+      // A non-goal crate trapped against walls on two perpendicular axes is frozen.
       const verticalBlocked = wallOrEdge(crate.x, crate.y - 1) || wallOrEdge(crate.x, crate.y + 1);
       const horizontalBlocked = wallOrEdge(crate.x - 1, crate.y) || wallOrEdge(crate.x + 1, crate.y);
-      return verticalBlocked && horizontalBlocked;
+      if (verticalBlocked && horizontalBlocked) return true;
+
+      // A completely occupied 2x2 square cannot be rearranged. If it contains
+      // any crate not already on a goal, that crate can never leave the square.
+      for (const offsetX of [-1, 0]) {
+        for (const offsetY of [-1, 0]) {
+          const cells = [
+            [crate.x + offsetX, crate.y + offsetY],
+            [crate.x + offsetX + 1, crate.y + offsetY],
+            [crate.x + offsetX, crate.y + offsetY + 1],
+            [crate.x + offsetX + 1, crate.y + offsetY + 1]
+          ];
+          if (cells.every(([x, y]) => wallOrCrate(x, y))) {
+            const hasUnsolvedCrate = this.crates.some(box =>
+              cells.some(([x, y]) => box.x === x && box.y === y) && !goals.has(key(box))
+            );
+            if (hasUnsolvedCrate) return true;
+          }
+        }
+      }
+
+      // When a crate touches a horizontal wall, it can only travel along its
+      // row. If that uninterrupted wall-side corridor contains no goal, it
+      // cannot ever reach one. Apply the analogous check for vertical walls.
+      if (wallOrEdge(crate.x, crate.y - 1) || wallOrEdge(crate.x, crate.y + 1)) {
+        let left = crate.x;
+        let right = crate.x;
+        while (!wallOrEdge(left - 1, crate.y)) left--;
+        while (!wallOrEdge(right + 1, crate.y)) right++;
+        const hasGoalOnLane = this.level.goals.some(goal =>
+          goal.y === crate.y && goal.x >= left && goal.x <= right
+        );
+        if (!hasGoalOnLane) return true;
+      }
+
+      if (wallOrEdge(crate.x - 1, crate.y) || wallOrEdge(crate.x + 1, crate.y)) {
+        let top = crate.y;
+        let bottom = crate.y;
+        while (!wallOrEdge(crate.x, top - 1)) top--;
+        while (!wallOrEdge(crate.x, bottom + 1)) bottom++;
+        const hasGoalOnLane = this.level.goals.some(goal =>
+          goal.x === crate.x && goal.y >= top && goal.y <= bottom
+        );
+        if (!hasGoalOnLane) return true;
+      }
+
+      return false;
     });
   }
   getState() {
