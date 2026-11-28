@@ -9,6 +9,7 @@ All notable project changes are documented here.
 ### Added
 - Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
 ### Fixed
+- Make human-play deadlock detection conservative: remove wall-lane heuristics that could falsely freeze a run; retain non-goal corner and fully blocked 2×2 checks.
 - Prevent fast-training batches from monopolizing the browser main thread; yield between episodes and avoid restarting the training loop on every exploration-rate update.
 ### Added
 - Add a repeatable greedy-policy evaluation across all six levels, reporting success rate, deadlock rate, timeouts, average decisions per episode, solved-run moves, and average reward.
