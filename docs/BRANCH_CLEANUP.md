@@ -16,6 +16,7 @@ This file is the ordered queue for removing feature branches after their pull re
 | 8 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Merged | Ready to delete |
 | 9 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Merged | Ready to delete |
 | 10 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Merged | Ready to delete |
+| 11 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Merged | Ready to delete |
 
 ## Cleanup rules
 
