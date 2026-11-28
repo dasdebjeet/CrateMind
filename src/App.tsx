@@ -329,27 +329,27 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         </mesh>
         {/* Matching round anime eyes, embedded into the orb rather than floating
             in front of it. Each has a visible white pupil and a tiny glossy glint. */}
-        <mesh position={[-0.125,0.105,0.205]}>
+        <mesh position={[-0.125,0.105,0.2]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.073,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[0.125,0.105,0.205]}>
+        <mesh position={[0.125,0.105,0.2]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.073,40,32]} />
           <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[-0.139,0.123,0.265]}>
+        <mesh position={[-0.139,0.123,0.214]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.022,24,20]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.111,0.123,0.265]}>
+        <mesh position={[0.111,0.123,0.214]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.022,24,20]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.112,0.085,0.271]}>
+        <mesh position={[-0.112,0.085,0.216]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.009,16,12]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
-        <mesh position={[0.138,0.085,0.271]}>
+        <mesh position={[0.138,0.085,0.216]} scale={[1,1,0.18]}>
           <sphereGeometry args={[0.009,16,12]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
