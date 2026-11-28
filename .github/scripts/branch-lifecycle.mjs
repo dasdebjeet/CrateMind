@@ -158,7 +158,7 @@ if (event === "pull_request") {
   }
 } else if (event === "push" && isRegisterOnlyAutomationCommit) {
   console.log("Skipping register-only automation commit; this prevents a self-triggering push loop.");
-} else if (event === "push") await archiveBacklog();
+} else if (event === "push") { await archiveBacklog(); await cleanup(); }
 else if (event === "schedule") await cleanup();
 else if (event === "workflow_dispatch") {
   if (process.env.INPUT_ACTION === "archive_backlog") await archiveBacklog();
