@@ -4,20 +4,20 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 | Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
 |---:|---|---:|---|---|---|---|---|---|
-| 1 | \`feature/foundation-scaffold\` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Active | — | — | — | — | — |
-| 2 | \`feature/pages-enable\` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Active | — | — | — | — | — |
-| 3 | \`feature/performance-splitting\` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Active | — | — | — | — | — |
-| 4 | \`feature/rl-state-isolation\` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Active | — | — | — | — | — |
-| 5 | \`feature/product-ui-docs\` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Active | — | — | — | — | — |
-| 6 | \`feature/deadlock-detection\` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Active | — | — | — | — | — |
-| 7 | \`feature/colorful-game-ui\` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | — | — | — | — | — |
-| 8 | \`feature/undo-moves\` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | — | — | — | — | — |
-| 9 | \`feature/advanced-deadlock-detection\` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | — | — | — | — | — |
-| 10 | \`feature/reference-color-theme\` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | — | — | — | — | — |
-| 11 | \`feature/visible-training-and-agent-diagnostics\` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Active | — | — | — | — | — |
-| 12 | \`feature/level-progression\` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Active | — | — | — | — | — |
-| 13 | \`feature/fast-training-mode\` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | — | — | — | — | — |
-| 14 | \`feature/recoverable-branch-cleanup\` | — | Active | — | — | — | — | — |
+| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Active | — | — | — | — | — |
+| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Active | — | — | — | — | — |
+| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Active | — | — | — | — | — |
+| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Active | — | — | — | — | — |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Active | — | — | — | — | — |
+| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Active | — | — | — | — | — |
+| 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | — | — | — | — | — |
+| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | — | — | — | — | — |
+| 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | — | — | — | — | — |
+| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | — | — | — | — | — |
+| 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Active | — | — | — | — | — |
+| 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Active | — | — | — | — | — |
+| 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | — | — | — | — | — |
+| 14 | `feature/recoverable-branch-cleanup` | — | Active | — | — | — | — | — |
 
 ## Lifecycle and recovery policy
 
