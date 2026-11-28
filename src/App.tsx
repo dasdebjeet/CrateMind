@@ -58,6 +58,7 @@ export default function App() {
   const [mode, setMode] = useState<"human" | "ai">("human");
   const [agent] = useState(() => new QLearningAgent());
   const [training, setTraining] = useState(false);
+  const [aiPlaying, setAiPlaying] = useState(false);
   const [episodes, setEpisodes] = useState(0);
   const [history, setHistory] = useState<{ episode: number; reward: number }[]>([]);
   const [epsilon, setEpsilon] = useState(0.25);
@@ -70,6 +71,15 @@ export default function App() {
     if (mode !== "human" || snapshot.solved) return;
     const result = env.step(action); setLastReward(result.reward); sync();
   }, [env, mode, snapshot.solved, sync]);
+
+  const playAgent = () => {
+    setTraining(false);
+    setMode("ai");
+    const next = new SokobanEnvironment(LEVELS[levelIndex]);
+    setEnv(next);
+    setSnapshot({ player: { ...next.player }, crates: next.crates.map(p => ({ ...p })), steps: 0, solved: false });
+    setAiPlaying(true);
+  };
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -89,21 +99,28 @@ export default function App() {
       setEpisodes(v => v + 1); setLastReward(result.reward);
       setHistory(h => [...h.slice(-39), { episode: episodes + 1, reward: result.reward }]);
       setEpsilon(v => Math.max(0.03, v * 0.992));
-      if (result.solved) {
-        const playback = new SokobanEnvironment(LEVELS[levelIndex]);
-        let state = playback.getState();
-        for (let i = 0; i < 80 && !playback.solved; i++) {
-          const action = agent.chooseAction(state, false);
-          const step = playback.step(action); state = step.state;
-        }
-        if (playback.solved) { setSnapshot({ player: playback.player, crates: playback.crates, steps: playback.steps, solved: true }); }
-      }
     }, 90);
     return () => window.clearInterval(timer);
   }, [training, agent, alpha, gamma, epsilon, levelIndex, episodes]);
 
-  const reset = () => { setTraining(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setLastReward(0); };
-  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setTraining(false); };
+  useEffect(() => {
+    if (!aiPlaying || training) return;
+    const timer = window.setInterval(() => {
+      if (env.solved || env.steps >= 180) {
+        setAiPlaying(false);
+        return;
+      }
+      const action = agent.chooseAction(env.getState(), false);
+      const result = env.step(action);
+      setLastReward(result.reward);
+      sync();
+      if (result.solved || env.steps >= 180) setAiPlaying(false);
+    }, 420);
+    return () => window.clearInterval(timer);
+  }, [aiPlaying, training, env, agent, sync]);
+
+  const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setLastReward(0); };
+  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setTraining(false); setAiPlaying(false); };
   const qCount = agent.q.size;
   const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
   const actionButtons: { action: Action; Icon: typeof ChevronUp }[] = [{ action: "up", Icon: ChevronUp }, { action: "left", Icon: ChevronLeft }, { action: "down", Icon: ChevronDown }, { action: "right", Icon: ChevronRight }];
@@ -123,11 +140,11 @@ export default function App() {
         </div>
         <div className="controls-row">
           <div className="panel control-panel"><div className="panel-head compact"><div><span className="panel-kicker">PLAYER CONTROLS</span><h3>Make a move</h3></div><span className="key-hint">WASD / ARROWS</span></div><div className="dpad">{actionButtons.map(({action,Icon})=><button key={action} onClick={()=>move(action)} disabled={mode!=="human"||snapshot.solved} className={"dpad-key "+action}><Icon size={18}/></button>)}</div></div>
-          <div className="panel mode-panel"><span className="panel-kicker">CONTROL MODE</span><button className={mode==="human"?"mode-choice selected":"mode-choice"} onClick={()=>{setMode("human");setTraining(false)}}><UserRound size={17}/><span>Human</span><small>YOU PLAY</small></button><button className={mode==="ai"?"mode-choice selected":"mode-choice"} onClick={()=>setMode("ai")}><Bot size={17}/><span>AI Agent</span><small>AGENT PLAYS</small></button></div>
+          <div className="panel mode-panel"><span className="panel-kicker">CONTROL MODE</span><button className={mode==="human"?"mode-choice selected":"mode-choice"} onClick={()=>{setMode("human");setTraining(false)}}><UserRound size={17}/><span>Human</span><small>YOU PLAY</small></button><button className={mode==="ai"?"mode-choice selected":"mode-choice"} onClick={playAgent}><Bot size={17}/><span>AI Agent</span><small>AGENT PLAYS</small></button></div>
         </div>
       </div>
       <aside className="side-column">
-        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">AGENT CONTROL</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"TRAINING":"IDLE"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setMode("ai");setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"PAUSE TRAINING":"START TRAINING"}</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
+        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">AGENT CONTROL</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"TRAINING":"IDLE"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"PAUSE TRAINING":"START TRAINING"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying}><Play size={14}/> PLAY AGENT</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
           <div className="parameter"><div><label>EXPLORATION <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>setEpsilon(Number(e.target.value))}/><small>How often the agent tries a random action.</small></div>
           <div className="parameter"><div><label>LEARNING RATE <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>setAlpha(Number(e.target.value))}/><small>How strongly new information updates its knowledge.</small></div>
           <div className="parameter"><div><label>DISCOUNT FACTOR <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>setGamma(Number(e.target.value))}/><small>How much future rewards matter right now.</small></div>
