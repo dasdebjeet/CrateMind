@@ -133,6 +133,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const directionalLightRef = useRef<DirectionalLight>(null);
   const camera = useThree((state) => state.camera);
   const pointer = useThree((state) => state.pointer);
+  const viewport = useThree((state) => state.size);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -140,6 +141,20 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   useLayoutEffect(() => {
     ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
   }, [level.id, offsetX, offsetZ]);
+  useLayoutEffect(() => {
+    // Fit the complete board to the available canvas width, especially on
+    // portrait phones where a fixed desktop camera would crop the side walls.
+    const aspect = Math.max(0.75, viewport.width / Math.max(1, viewport.height));
+    const fov = 48;
+    const horizontalFov = 2 * Math.atan(Math.tan((fov * Math.PI) / 360) * aspect);
+    const projectedBoardWidth = level.width * 0.8 + level.height * 0.6;
+    const distance = Math.max(12, Math.min(30, (projectedBoardWidth * 0.5) / Math.tan(horizontalFov * 0.5) * 1.12));
+    const direction = new Vector3(7, 8, 9).normalize();
+    camera.position.copy(direction).multiplyScalar(distance);
+    camera.fov = fov;
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, viewport.width, viewport.height, level.width, level.height]);
   useFrame(({ clock }, delta) => {
     // Keep the key light just above and to the camera's screen-left. OrbitControls
     // rotates the camera, so updating this vector keeps board shadows responsive
@@ -335,7 +350,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         </group>
     </group>
     <ContactShadows position={[0,-0.12,0]} opacity={0.28} blur={2.8} scale={Math.max(level.width, level.height) + 4} resolution={512} frames={Infinity} />
-    <OrbitControls enablePan={false} minPolarAngle={0.55} maxPolarAngle={1.35} minDistance={7} maxDistance={15} />
+    <OrbitControls enablePan={false} minPolarAngle={0.55} maxPolarAngle={1.35} minDistance={7} maxDistance={32} />
   </>;
 }
 
