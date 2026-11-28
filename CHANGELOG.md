@@ -10,3 +10,6 @@ All notable project changes are documented here.
 - Tabular Q-learning baseline with tunable hyperparameters.
 - Training dashboard with reward history and Q-value inspection.
 - Initial environment unit tests.
+- GitHub Pages deployment workflow, publishing the production build from `main`.
+### Changed
+- Configure Vite asset paths for the `/CrateMind/` GitHub Pages project URL.
