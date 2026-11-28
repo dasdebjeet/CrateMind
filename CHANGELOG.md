@@ -4,6 +4,8 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 ### Added
+- Add a repeatable greedy-policy evaluation across all six levels, reporting success rate, deadlock rate, timeouts, average decisions per episode, solved-run moves, and average reward.
+### Added
 - Expand the game from three starter puzzles to six progressively unlocked levels; completed-level progress is saved in local browser storage.
 ### Added
 - Animate Q-learning training one transition at a time on the visible 3D board, with episode rewards recorded at episode completion.
