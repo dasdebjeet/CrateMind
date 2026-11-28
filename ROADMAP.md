@@ -24,6 +24,7 @@
 - [x] Explain the agent's selected action and strongest alternatives.
 - [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
+- [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
@@ -32,7 +33,8 @@
 4. **Learning agent** — random baseline, Q-learning, exploration decay.
 5. **Observability** — episode metrics, Q-values, action explanation.
 6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs, and theme preferences.
-7. **Gameplay depth** — advanced static deadlock detection and undo; next: richer puzzle progression and agent evaluation.
+7. **Gameplay depth** — advanced static deadlock detection, undo, and six-level progression.
+8. **Agent evaluation** — run repeatable greedy evaluations across all unlocked levels and track success rate, deadlock rate, timeouts, average moves, and reward.
 
 ## Out of scope for v0.1
 DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
