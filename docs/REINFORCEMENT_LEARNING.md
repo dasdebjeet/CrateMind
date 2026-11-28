@@ -1,6 +1,6 @@
 # Reinforcement learning lab
 
-CrateMind currently exposes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). A TensorFlow.js DQN baseline is being developed as v0.3; it is not yet available in the dashboard. Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
+CrateMind currently exposes two tabular temporal-difference agents: Q-learning (off-policy) and SARSA (on-policy). A TensorFlow.js DQN baseline and read-only campaign evaluator are implemented in the v0.3 engine; DQN is not yet available as a dashboard selection. Select the algorithm in the Training Lab before starting a session. Each algorithm maintains its own Q-table and training progress.
 
 ## The learning loop
 
