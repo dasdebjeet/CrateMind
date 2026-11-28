@@ -67,6 +67,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 61 | `fix/cute-visible-eyes` | [#71](https://github.com/dasdebjeet/CrateMind/pull/71) | Archived | `8fbc4b7761ade52d13492a7cbff97a73dbdf639b` | `archive/fix/cute-visible-eyes` | 2026-11-28T19:03:57Z | — | Restore workflow available |
 | 62 | `fix/cute-solid-body-color` | [#73](https://github.com/dasdebjeet/CrateMind/pull/73) | Archived | `1d638a787770d5d26b12883096da220c24cfc939` | `archive/fix/cute-solid-body-color` | 2026-11-28T19:19:02Z | — | Restore workflow available |
 | 63 | `feat/responsive-mobile-tablet` | [#74](https://github.com/dasdebjeet/CrateMind/pull/74) | Archived | `86c3fcf8301518e0682298cc11e76656dc52efd5` | `archive/feat/responsive-mobile-tablet` | 2026-11-28T19:28:59Z | — | Restore workflow available |
+| 64 | `feat/mesh-grid-floor` | [#76](https://github.com/dasdebjeet/CrateMind/pull/76) | Archived | `0dc05c1191367185d62a59dd6e6f286f76022ca5` | `archive/feat/mesh-grid-floor` | 2026-11-28T19:51:57Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
