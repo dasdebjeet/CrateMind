@@ -42,6 +42,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 36 | `fix/help-dialog-layout-scroll` | [#41](https://github.com/dasdebjeet/CrateMind/pull/41) | Archived | `0eee0e3b66fd76a51d962611723e8b7897e52b78` | `archive/fix/help-dialog-layout-scroll` | 2026-11-28T09:35:47Z | — | Restore workflow available |
 | 37 | `fix/branch-cleanup-reliability` | [#42](https://github.com/dasdebjeet/CrateMind/pull/42) | Archived | `185651a553bda4819fccc248eefb0614282c6203` | `archive/fix/branch-cleanup-reliability` | 2026-11-28T09:35:45Z | — | Restore workflow available |
 | 38 | `fix/cleanup-on-development-push` | [#45](https://github.com/dasdebjeet/CrateMind/pull/45) | Archived | `4b54e2b66ec02948b02ee5323039f8142ebda7c8` | `archive/fix/cleanup-on-development-push` | 2026-11-28T09:40:22Z | — | Restore workflow available |
+| 39 | `feat/pacman-ghost-agent` | [#46](https://github.com/dasdebjeet/CrateMind/pull/46) | Archived | `5ec45f260f8dcf5fe5162efa981ddcc7c7da7317` | `archive/feat/pacman-ghost-agent` | 2026-11-28T09:59:28Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
