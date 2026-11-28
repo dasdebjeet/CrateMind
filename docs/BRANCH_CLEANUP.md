@@ -40,6 +40,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 34 | `feat/beginner-help-panels` | [#39](https://github.com/dasdebjeet/CrateMind/pull/39) | Archived | `83da75cb1920862e6d9308b40e3979c997f86bcd` | `archive/feat/beginner-help-panels` | 2026-11-28T09:35:52Z | — | Restore workflow available |
 | 35 | `feat/about-cratemind-guides` | [#40](https://github.com/dasdebjeet/CrateMind/pull/40) | Archived | `41aba76ccbbf981afb8a96dc11cd0afed9f9939c` | `archive/feat/about-cratemind-guides` | 2026-11-28T09:35:50Z | — | Restore workflow available |
 | 36 | `fix/help-dialog-layout-scroll` | [#41](https://github.com/dasdebjeet/CrateMind/pull/41) | Archived | `0eee0e3b66fd76a51d962611723e8b7897e52b78` | `archive/fix/help-dialog-layout-scroll` | 2026-11-28T09:35:47Z | — | Restore workflow available |
+| 37 | `fix/branch-cleanup-reliability` | [#42](https://github.com/dasdebjeet/CrateMind/pull/42) | Archived | `185651a553bda4819fccc248eefb0614282c6203` | `archive/fix/branch-cleanup-reliability` | 2026-11-28T09:35:45Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
