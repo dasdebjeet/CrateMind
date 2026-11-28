@@ -1,4 +1,5 @@
 ## Unreleased
+- Redesign Cute as a polished, fully closed 3D ghost with a sealed crown and underside, smooth spherical shading, soft cyan emissive glow, and a pulsing floating-foot halo with drifting light motes; retain existing movement, error, and success reactions.
 - Fix the solved-level overlay intercepting clicks: explicitly re-enable pointer events on the Next level button so players can advance after completing a puzzle.
 - Fix wall-to-floor intersections by aligning wall-block bases with the top surface of their underlying floor tiles, removing the overlapping geometry that caused visible bottom-edge flicker while orbiting.
 - Close the remaining wall/floor seam by extending wall blocks 0.002 units into their floor tiles, avoiding a visible clearance gap.
