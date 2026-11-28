@@ -1,4 +1,4 @@
-- Make Cute's glossy pupils smoothly follow the cursor and give all four scalloped feet a more pronounced, continuously travelling paddling motion.
+- Give Cute six distinct scalloped feet with a coordinated travelling paddling motion, and smoothly tilt the entire ghost toward the cursor so its eyes and body turn together.
 ## Unreleased
 - Replace the rigid under-ghost ring with continuous levitation, a travelling lower-shell wave that softly deforms the scalloped hem, and a feathered underglow with independently drifting wisps; restore the prototype's rounder silhouette and luminous satin finish.
 - Redesign Cute as a polished, fully closed 3D ghost with a sealed crown and underside, smooth spherical shading, soft cyan emissive glow, and a pulsing floating-foot halo with drifting light motes; retain existing movement, error, and success reactions.
