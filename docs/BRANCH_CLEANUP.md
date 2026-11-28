@@ -61,6 +61,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 55 | `fix/ghost-fluid-floating-motion` | [#65](https://github.com/dasdebjeet/CrateMind/pull/65) | Deleted | `c2f46c3528f63455bc2b756a5679e0b7a5481907` | `archive/fix/ghost-fluid-floating-motion` | 2026-11-28T17:28:49Z | 2026-11-28T18:06:55.211Z | Available |
 | 56 | `feat/cute-cursor-eyes-floating-feet` | [#66](https://github.com/dasdebjeet/CrateMind/pull/66) | Archived | `6a5f1fab2bec6c4bc2e8821158b4b044e905d9c3` | `archive/feat/cute-cursor-eyes-floating-feet` | 2026-11-28T18:14:12Z | — | Restore workflow available |
 | 57 | `feat/cute-six-feet-cursor-tilt` | [#67](https://github.com/dasdebjeet/CrateMind/pull/67) | Archived | `8de00a18d278ee695b9b18a5ce8e38947c43f9a3` | `archive/feat/cute-six-feet-cursor-tilt` | 2026-11-28T18:34:11Z | — | Restore workflow available |
+| 58 | `feat/cute-prototype-six-gradient-eyes` | [#68](https://github.com/dasdebjeet/CrateMind/pull/68) | Archived | `ade00f9d95a64ce7d436a18f59106cfd2af48d0d` | `archive/feat/cute-prototype-six-gradient-eyes` | 2026-11-28T18:40:53Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
