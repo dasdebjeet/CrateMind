@@ -55,14 +55,16 @@ export class DqnAgent {
     });
   }
 
-  decideAction(state: Float32Array, explore = true): AgentDecision {
+  decideAction(state: Float32Array, explore = true, legalActions: readonly Action[] = ACTIONS): AgentDecision {
     const values = this.predictQValues(state);
-    let bestIndex = 0;
-    for (let index = 1; index < values.length; index++) {
+    const legalIndices = ACTIONS.map((action, index) => legalActions.includes(action) ? index : -1).filter(index => index >= 0);
+    const candidates = legalIndices.length ? legalIndices : ACTIONS.map((_, index) => index);
+    let bestIndex = candidates[0];
+    for (const index of candidates.slice(1)) {
       if (values[index] > values[bestIndex]) bestIndex = index;
     }
     const isExploring = explore && Math.random() < this.epsilon;
-    const selectedIndex = isExploring ? Math.floor(Math.random() * ACTIONS.length) : bestIndex;
+    const selectedIndex = isExploring ? candidates[Math.floor(Math.random() * candidates.length)] : bestIndex;
     return {
       action: ACTIONS[selectedIndex],
       qValue: values[selectedIndex],
@@ -85,12 +87,14 @@ export class DqnAgent {
     action: Action,
     reward: number,
     nextState: Float32Array,
-    done: boolean
+    done: boolean,
+    nextLegalActions: readonly Action[] = ACTIONS
   ): Promise<number> {
     const actionIndex = ACTIONS.indexOf(action);
     const targets = this.predictQValues(state);
-    const nextValues = done ? [] : this.predictQValues(nextState);
-    targets[actionIndex] = computeDqnTarget(reward, nextValues, done, this.gamma);
+    const nextValues = done ? [] : this.predictQValues(nextState)
+      .filter((_, index) => nextLegalActions.includes(ACTIONS[index]));
+    targets[actionIndex] = computeDqnTarget(reward, nextValues, done || nextValues.length === 0, this.gamma);
 
     const inputs = tf.tensor2d(state, [1, DQN_STATE_SIZE]);
     const labels = tf.tensor2d(targets, [1, ACTIONS.length]);
@@ -120,11 +124,11 @@ export class DqnAgent {
     let decisions = 0;
 
     while (decisions < maxSteps && !env.solved && !env.deadlocked) {
-      const action = this.chooseAction(state);
+      const action = this.chooseAction(state, true, env.getLegalActions());
       const result = env.step(action);
       const nextState = encodeDqnState(env.level, env.player, env.crates);
       const done = result.solved || result.deadlocked || decisions + 1 >= maxSteps;
-      totalLoss += await this.learn(state, action, result.reward, nextState, done);
+      totalLoss += await this.learn(state, action, result.reward, nextState, done, env.getLegalActions());
       reward += result.reward;
       decisions += 1;
       state = nextState;
