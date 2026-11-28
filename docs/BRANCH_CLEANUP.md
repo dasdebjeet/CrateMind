@@ -4,7 +4,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 | Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
 |---:|---|---:|---|---|---|---|---|---|
-| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Archived | `34c485502e4ab1645695bac79ab52c949bc6b981` | `archive/feature/foundation-scaffold` | 2026-11-28T05:07:42.139Z | — | Restore workflow available (archive branch) |
 | 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Archived | `ac0d58b07ed825d5325a6fb154e5aeb92be1e1f2` | `archive/feature/pages-enable` | 2026-11-28T05:04:07Z | — | Restore workflow available |
 | 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Archived | `332ce5ec65151f8e549afbe7c2c302706266cc1e` | `archive/feature/performance-splitting` | 2026-11-28T05:04:04Z | — | Restore workflow available |
 | 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Archived | `6e331705e3c9b4cf021100e60390d28aa51359c6` | `archive/feature/rl-state-isolation` | 2026-11-28T05:04:01Z | — | Restore workflow available |
