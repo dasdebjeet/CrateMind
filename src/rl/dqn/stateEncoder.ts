@@ -1,6 +1,6 @@
 import type { Level, Position } from "../../game/types";
 
-export const DQN_BOARD_WIDTH = 8;
+export const DQN_BOARD_WIDTH = 14;
 export const DQN_BOARD_HEIGHT = 8;
 export const DQN_CHANNELS = 4;
 export const DQN_STATE_SIZE = DQN_BOARD_WIDTH * DQN_BOARD_HEIGHT * DQN_CHANNELS;
@@ -8,7 +8,7 @@ export const DQN_STATE_SIZE = DQN_BOARD_WIDTH * DQN_BOARD_HEIGHT * DQN_CHANNELS;
 export type DqnBoardLayout = Pick<Level, "width" | "height" | "walls" | "goals">;
 
 /**
- * Encode a Sokoban position as four channel-first 8×8 binary planes:
+ * Encode a Sokoban position as four channel-first 14×8 binary planes:
  * walls, goals, crates, and player. Smaller boards are zero-padded.
  */
 export function encodeDqnState(
@@ -19,7 +19,7 @@ export function encodeDqnState(
   if (!Number.isInteger(layout.width) || !Number.isInteger(layout.height)
     || layout.width < 1 || layout.height < 1
     || layout.width > DQN_BOARD_WIDTH || layout.height > DQN_BOARD_HEIGHT) {
-    throw new RangeError(`DQN board dimensions must be between 1 and 8 (received ${layout.width}×${layout.height})`);
+    throw new RangeError(`DQN board dimensions must be between 1 and 14×8 (received ${layout.width}×${layout.height})`);
   }
 
   const encoded = new Float32Array(DQN_STATE_SIZE);
