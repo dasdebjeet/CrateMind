@@ -1,4 +1,6 @@
 ## Unreleased
+- Replace Cute's near-static body tint with a visibly travelling, multi-wave cyan/blue/violet/pink aurora gradient across the complete spherical shell; keep emissive lighting neutral so the moving colour field stays visible.
+- Redesign Cute's eyes as a symmetrical pair of round, embedded glossy black anime eyes with clear white pupils and matching highlights; eliminate the protruding oval alien-eye appearance.
 - Animate Cute's entire shell with a slowly drifting lavender, periwinkle, cyan, and pink emissive gradient; recess the glossy eyes into the face and bring their catchlights flush with the surface.
 - Refine Cute toward polished ghost prototype #6 with a pearly lavender-to-periwinkle vertex gradient, stronger soft emissive glow, satin clearcoat, and large glossy black eyes with white catchlights.
 - Give Cute six distinct scalloped feet with a coordinated travelling paddling motion, and smoothly tilt the entire ghost toward the cursor so its eyes and body turn together.
