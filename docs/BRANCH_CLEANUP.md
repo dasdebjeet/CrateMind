@@ -1,6 +1,6 @@
 # Feature branch lifecycle register
 
-This register is maintained by the recoverable branch lifecycle automation. Only merged feature/* branches targeting development are eligible.
+This register is maintained by the recoverable branch lifecycle automation. Merged feature/*, feat/*, fix/*, chore/*, and docs/* branches targeting development are eligible.
 
 | Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
 |---:|---|---:|---|---|---|---|---|---|
@@ -32,13 +32,13 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 ## Lifecycle and recovery policy
 
-1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
+1. Every eligible merged topic branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
 3. The original branch remains available for a minimum 30-minute grace period after its recovery archive is created.
-4. A scheduled cleanup runs every 30 minutes. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
+4. A scheduled cleanup runs every 30 minutes (at minutes 7 and 37 to avoid the top-of-hour queue). A manual cleanup operation is also available. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
 5. Archive refs under archive/* are permanent and excluded from cleanup.
-6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
-7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
+6. Use Actions → Recoverable branch lifecycle → Run workflow → cleanup for a guarded archive-and-delete pass, or restore to recreate a deleted branch. Type yes to confirm restoration.
+7. main, development, open PR branches, fork branches, and branches outside the supported topic prefixes are never deleted.
 
 ## Status meanings
 
