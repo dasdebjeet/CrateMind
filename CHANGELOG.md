@@ -3,6 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Added
+- Undo the last successful move, including crate pushes, with Ctrl+Z / Cmd+Z keyboard support.
 ### Improved
 - Refresh the interface with a vivid violet, cyan, coral, and mint palette while preserving readable light and dark themes.
 - Give the 3D board stronger visual separation: lavender goal tiles, amber goal markers, coral crates, and a cyan player.
