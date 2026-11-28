@@ -47,7 +47,7 @@ async function updateRegister(data) {
     "|---:|---|---:|---|---|---|---|---|---|",
     ...rows.map((x,i) => "| " + (i+1) + " | " + q + x.branch + q + " | " + (x.pr ? "[#" + x.pr + "](https://github.com/" + repo + "/pull/" + x.pr + ")" : "—") + " | " + cell(x.status) + " | " + (x.sha ? q+x.sha+q : "—") + " | " + (x.archiveRef ? q+x.archiveRef+q : "—") + " | " + cell(x.archivedAt) + " | " + cell(x.deletedAt) + " | " + cell(x.recovery) + " |"),
     "", "## Lifecycle and recovery policy", "",
-    "1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.",
+    "1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.",
     "2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.",
     "3. The original branch remains available for a 24-hour grace period.",
     "4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.",
