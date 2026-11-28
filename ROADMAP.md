@@ -23,7 +23,7 @@
 - [x] Detect additional common Sokoban deadlock patterns (static 2×2 and wall-lane patterns).
 - [x] Explain the agent's selected action and strongest alternatives.
 - [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
-- [ ] Add a progression path beyond the three starter levels.
+- [x] Add a six-level progression path with sequential unlocks persisted in the browser.
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
@@ -32,7 +32,7 @@
 4. **Learning agent** — random baseline, Q-learning, exploration decay.
 5. **Observability** — episode metrics, Q-values, action explanation.
 6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs, and theme preferences.
-7. **Gameplay depth** — advanced static deadlock detection and undo; next: improved agent diagnostics and richer progression.
+7. **Gameplay depth** — advanced static deadlock detection and undo; next: richer puzzle progression and agent evaluation.
 
 ## Out of scope for v0.1
 DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
