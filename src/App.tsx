@@ -314,7 +314,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     </mesh>
     {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
     <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
-      <lineBasicMaterial vertexColors transparent opacity={dark ? 0.92 : 0.82} />
+      <lineBasicMaterial vertexColors transparent opacity={dark ? 0.32 : 0.26} />
     </lineSegments>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
