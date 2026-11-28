@@ -53,8 +53,11 @@ describe("SokobanEnvironment deadlock detection", () => {
 
   it("ends a push with the deadlock penalty when a newly detected pattern is reached", () => {
     const level = makeLevel([{ x: 4, y: 4 }]);
-    level.player = { x: 2, y: 2 };
-    level.crates = [{ x: 3, y: 2 }, { x: 2, y: 3 }, { x: 3, y: 3 }];
+    level.player = { x: 1, y: 2 };
+    level.crates = [
+      { x: 2, y: 2 }, { x: 4, y: 2 },
+      { x: 3, y: 3 }, { x: 4, y: 3 }
+    ];
     const env = new SokobanEnvironment(level);
     const result = env.step("right");
     expect(result.moved).toBe(true);
