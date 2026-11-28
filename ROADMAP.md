@@ -42,8 +42,14 @@
 8. **Agent evaluation** — run repeatable greedy evaluations across all unlocked levels and track success rate, deadlock rate, timeouts, average moves, and reward.
 9. **Algorithm comparison** — select tabular Q-learning or SARSA, train either policy, and compare both using identical greedy evaluation episodes.
 
+## Planned releases after v0.2
+- **v0.3 — DQN baseline:** browser-based neural Q-function, fixed board-state encoder, tested renderer-independent agent, and comparative evaluation against tabular methods. See [DQN design](docs/DQN_DESIGN.md).
+- **v0.4 — DQN stabilization:** experience replay buffer, target network, synchronization schedule, and controlled ablation against the v0.3 baseline.
+- **v0.5 — Environment authoring:** custom Sokoban level editor, validation/solvability checks, and campaign integration.
+- **v1.0 — RL learning playground:** cohesive algorithm comparison, repeatable experiments, model/session management, and complete learning documentation.
+
 ## Out of scope for v0.1
-DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
+DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer. These remain deferred from the MVP and are tracked in the later release plan above.
 
 ## Engineering rules
 - Keep the RL engine independent from Three.js / React.
