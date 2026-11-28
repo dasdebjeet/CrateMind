@@ -21,6 +21,10 @@ describe("SokobanEnvironment", () => {
     expect(env.step("up").moved).toBe(false);
     expect(env.steps).toBe(0);
   });
+  it("includes the level identity in the state key", () => {
+    const otherLevel: Level = { ...level, id: 99 };
+    expect(new SokobanEnvironment(otherLevel).getState()).not.toBe(new SokobanEnvironment(level).getState());
+  });
   it("resets player, crates, and step counter", () => {
     const env = new SokobanEnvironment(level);
     env.step("right");
