@@ -57,7 +57,7 @@ export class SokobanEnvironment {
     if (crateIndex >= 0) {
       const beyond = { x: next.x + delta.x, y: next.y + delta.y };
       if (blocked(beyond) || this.crates.some((c, i) => i !== crateIndex && same(c, beyond))) {
-        return { moved: false, pushed: false, solved: this.solved, state: this.getState(), reward: -2 };
+        return { moved: false, pushed: false, solved: this.solved, deadlocked: this.deadlocked, state: this.getState(), reward: -2 };
       }
       this.crates[crateIndex] = beyond;
       pushed = true;
