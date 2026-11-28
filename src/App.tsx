@@ -197,9 +197,11 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       footGlow.position.y = -0.43 - idleFloat * 0.025;
       footGlow.rotation.y = Math.sin(time * 0.45) * 0.12;
       footGlow.children.forEach((child, index) => {
-        const phase = time * (0.75 + index * 0.09) + index * 2.1;
-        child.position.x = Math.cos(phase) * (0.16 + index * 0.025);
-        child.position.z = Math.sin(phase) * (0.16 + index * 0.025);
+        if (index < 2) return;
+        const moteIndex = index - 2;
+        const phase = time * (0.75 + moteIndex * 0.09) + moteIndex * 2.1;
+        child.position.x = Math.cos(phase) * (0.16 + moteIndex * 0.025);
+        child.position.z = Math.sin(phase) * (0.16 + moteIndex * 0.025);
         child.position.y = -0.015 + Math.sin(phase * 1.4) * 0.025;
         child.scale.setScalar(0.8 + (Math.sin(phase) + 1) * 0.16);
       });
