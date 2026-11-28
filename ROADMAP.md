@@ -12,7 +12,7 @@
 - [x] Training panel, reward history, and Q-value view
 - [x] AI playback is visible and deterministic enough to inspect
 - [x] At least three verified, solvable levels
-- [ ] Deadlock detection / reset behavior
+- [x] Static corner deadlock detection and reset guidance
 - [x] Automated CI, tests, and production build pass
 - [x] Learning guide and project documentation
 - [x] Light / dark / system appearance preferences
@@ -24,7 +24,7 @@
 4. **Learning agent** — random baseline, Q-learning, exploration decay.
 5. **Observability** — episode metrics, Q-values, action explanation.
 6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs, and theme preferences.
-7. **Gameplay depth** — deadlock detection, undo, improved agent diagnostics, and richer progression.
+7. **Gameplay depth** — more complete deadlock detection, undo, improved agent diagnostics, and richer progression.
 
 ## Out of scope for v0.1
 DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
