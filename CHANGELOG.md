@@ -3,6 +3,10 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Improved
+- Add animated, step-by-step greedy playback for the learned Q-learning policy.
+- Keep training episodes separate from visible gameplay playback.
+- Open the second starter level's route and add breadth-first solvability coverage for all starter levels.
 ### Added
 - Initial React, TypeScript, and Vite application scaffold.
 - 3D Sokoban board with manual controls and three starter layouts.
