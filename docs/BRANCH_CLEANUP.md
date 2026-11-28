@@ -24,6 +24,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 18 | `feature/integrate-fast-training` | [#24](https://github.com/dasdebjeet/CrateMind/pull/24) | Archived | `745ab7d9e348c8c8b59d9e7a58557c0c5d4a5458` | `archive/feature/integrate-fast-training` | 2026-11-28T06:04:22Z | — | Restore workflow available |
 | 19 | `feature/sarsa-learning-agent` | [#26](https://github.com/dasdebjeet/CrateMind/pull/26) | Archived | `35b425ce8085e07739df56262fc0fa7b568431c3` | `archive/feature/sarsa-learning-agent` | 2026-11-28T06:22:25Z | — | Restore workflow available |
 | 20 | `feature/sarsa-dashboard-comparison` | [#27](https://github.com/dasdebjeet/CrateMind/pull/27) | Archived | `cc915b6ade05e16ba617f052beaa25beb11c95fa` | `archive/feature/sarsa-dashboard-comparison` | 2026-11-28T06:25:33Z | — | Restore workflow available |
+| 21 | `feature/dqn-v0-3-roadmap` | [#31](https://github.com/dasdebjeet/CrateMind/pull/31) | Archived | `98e1996b7ee193082865722f5295fd97e51b12c3` | `archive/feature/dqn-v0-3-roadmap` | 2026-11-28T06:32:13Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
