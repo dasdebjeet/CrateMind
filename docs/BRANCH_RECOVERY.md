@@ -1,6 +1,6 @@
 # Recovering a cleaned-up feature branch
 
-CrateMind stores a permanent annotated Git tag for each eligible merged feature branch.
+CrateMind stores a permanent recovery ref for each eligible merged feature branch. It prefers an annotated Git tag and falls back to an archive branch when GitHub blocks creation of a tag ref.
 
 ## Restore using GitHub Actions
 
@@ -10,7 +10,7 @@ CrateMind stores a permanent annotated Git tag for each eligible merged feature 
 4. Enter the original branch name exactly, such as feature/undo-moves.
 5. Type yes in the confirmation field and run the workflow.
 
-The workflow verifies the archive/<original-branch> tag, refuses to overwrite an existing branch, recreates the original branch at the archived commit SHA, and updates docs/BRANCH_CLEANUP.md.
+The workflow verifies the archive/<original-branch> recovery ref (tag or archive branch), refuses to overwrite an existing branch, recreates the original branch at the archived commit SHA, and updates docs/BRANCH_CLEANUP.md.
 
 ## Restore from a local clone
 
@@ -25,7 +25,7 @@ Replace the example branch with the exact original name.
 - The archive tag points to the exact feature-branch commit recorded on the merged PR.
 - The original branch is retained for at least 24 hours after archiving.
 - Deletion is blocked if the archive SHA differs, the source branch moved, or the source branch has moved since the merged PR.
-- Archive tags are excluded from automatic deletion.
+- Archive tags and archive branches are excluded from automatic deletion.
 - Recovery restores the archived commit only; it cannot recover uncommitted local files or commits made after the archived SHA.
 
 
