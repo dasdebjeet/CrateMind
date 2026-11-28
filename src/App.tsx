@@ -162,7 +162,7 @@ export default function App() {
       let inFlight = false;
       trainingEnvRef.current = null;
       dqnDecisionCountRef.current = 0;
-      const schedule = (delay: number) => { timer = window.setTimeout(() => { void runStep(); }, delay); };
+      let schedule: (delay: number) => void;
       if (trainingMode === "fast") {
         const runEpisode = async () => {
           if (cancelled) return;
@@ -230,6 +230,7 @@ export default function App() {
             schedule(animationSpeed);
           }
         };
+        schedule = (delay: number) => { timer = window.setTimeout(() => { void runStep(); }, delay); };
         schedule(0);
       }
       return () => { cancelled = true; if (timer !== undefined) window.clearTimeout(timer); };
