@@ -10,6 +10,7 @@ This file is the ordered queue for removing feature branches after their pull re
 | 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Merged | Ready to delete |
 | 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Merged | Ready to delete |
 | 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Merged | Ready to delete |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Merged | Ready to delete |
 
 ## Cleanup rules
 
@@ -20,4 +21,4 @@ This file is the ordered queue for removing feature branches after their pull re
 5. After deletion, change the row to **Deleted** and retain the PR link as an audit trail.
 6. Do not delete an open, unmerged, or still-active feature branch.
 
-The current UI/docs branch (`feature/product-ui-docs`) is intentionally not listed as ready until its PR has merged.
+The cleanup register itself is maintained on `development`; it is not a feature branch and is not part of this deletion queue.
