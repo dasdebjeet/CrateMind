@@ -12,7 +12,7 @@ async function call(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 const encPath = (s) => s.split("/").map(encodeURIComponent).join("/");
-const eligible = (b) => typeof b === "string" && /^feature\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(b) && !b.split("/").some(part => !part || part === "." || part === ".." || part.endsWith(".lock")) && !b.includes("//") && !b.includes("@{");
+const eligible = (b) => typeof b === "string" && /^(?:feature|feat|fix|chore|docs)\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(b) && !b.split("/").some(part => !part || part === "." || part === ".." || part.endsWith(".lock")) && !b.includes("//") && !b.includes("@{");
 const tagName = (b) => "archive/" + b;
 async function getRegister() {
   const f = await call("/contents/docs/BRANCH_CLEANUP.md?ref=development");
@@ -22,7 +22,7 @@ async function getRegister() {
 function rowsFrom(text) {
   const rows = [];
   for (const line of text.split("\n")) {
-    if (!line.startsWith("|") || !line.includes("feature/")) continue;
+    if (!line.startsWith("|") || !line.includes("`")) continue;
     const c = line.split("|").slice(1, -1).map(x => x.trim());
     if (c.length < 4) continue;
     const branch = c[1].replaceAll(q, "");
@@ -42,18 +42,18 @@ async function updateRegister(data) {
   const cell = x => x ? String(x).replaceAll("|", "\\|") : "—";
   const output = [
     "# Feature branch lifecycle register", "",
-    "This register is maintained by the recoverable branch lifecycle automation. Only merged feature/* branches targeting development are eligible.", "",
+    "This register is maintained by the recoverable branch lifecycle automation. Merged feature/*, feat/*, fix/*, chore/*, and docs/* branches targeting development are eligible.", "",
     "| Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |",
     "|---:|---|---:|---|---|---|---|---|---|",
     ...rows.map((x,i) => "| " + (i+1) + " | " + q + x.branch + q + " | " + (x.pr ? "[#" + x.pr + "](https://github.com/" + repo + "/pull/" + x.pr + ")" : "—") + " | " + cell(x.status) + " | " + (x.sha ? q+x.sha+q : "—") + " | " + (x.archiveRef ? q+x.archiveRef+q : "—") + " | " + cell(x.archivedAt) + " | " + cell(x.deletedAt) + " | " + cell(x.recovery) + " |"),
     "", "## Lifecycle and recovery policy", "",
-    "1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.",
+    "1. Every eligible merged topic branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.",
     "2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.",
     "3. The original branch remains available for a minimum 30-minute grace period after its recovery archive is created.",
     "4. A scheduled cleanup runs every 30 minutes. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.",
     "5. Archive refs under archive/* are permanent and excluded from cleanup.",
-    "6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.",
-    "7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.", "",
+    "6. Use Actions → Recoverable branch lifecycle → Run workflow → cleanup for a guarded archive-and-delete pass, or restore to recreate a deleted branch. Type yes to confirm restoration.",
+    "7. main, development, open PR branches, fork branches, and branches outside the supported topic prefixes are never deleted.", "",
     "## Status meanings", "",
     "- **Active** — feature branch still exists and has not yet been archived.",
     "- **Pending archive** — original remote ref is absent; the merged PR commit still needs an archive tag.",
@@ -140,7 +140,7 @@ async function cleanup() {
   }
 }
 async function restore(branch) {
-  if (!eligible(branch)) throw new Error("Only feature/* branches can be restored.");
+  if (!eligible(branch)) throw new Error("Only supported topic branches can be restored.");
   const backup = await getArchive(branch);
   if (!backup) throw new Error("No archive found for " + branch);
   if (await call("/git/ref/heads/" + encPath(branch))) throw new Error("Branch already exists; refusing to overwrite.");
@@ -162,6 +162,7 @@ if (event === "pull_request") {
 else if (event === "schedule") await cleanup();
 else if (event === "workflow_dispatch") {
   if (process.env.INPUT_ACTION === "archive_backlog") await archiveBacklog();
+  else if (process.env.INPUT_ACTION === "cleanup") { await archiveBacklog(); await cleanup(); }
   else if (process.env.INPUT_ACTION === "restore") {
     if (process.env.INPUT_CONFIRM_RESTORE !== "yes") throw new Error("Set confirm_restore to yes.");
     await restore(process.env.INPUT_BRANCH || "");

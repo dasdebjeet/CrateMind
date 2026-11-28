@@ -9,7 +9,7 @@ on:
     types: [closed]
     branches: [development]
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -19,6 +19,7 @@ on:
         default: archive_backlog
         options:
           - archive_backlog
+          - cleanup
           - restore
       branch:
         description: "Original feature branch name (restore only)"
