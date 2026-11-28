@@ -64,6 +64,17 @@ describe("DqnAgent", () => {
     agent.dispose();
   });
 
+  it("trains a DQN step on each advanced rectangular level", async () => {
+    const agent = new DqnAgent();
+    agent.epsilon = 1;
+    for (const level of LEVELS.slice(6)) {
+      const result = await agent.trainEpisode(new SokobanEnvironment(level), 1);
+      expect(result.steps).toBe(1);
+      expect(Number.isFinite(result.averageLoss)).toBe(true);
+    }
+    agent.dispose();
+  });
+
   it("disposes temporary tensors after repeated updates", async () => {
     const agent = new DqnAgent();
     const current = state();
