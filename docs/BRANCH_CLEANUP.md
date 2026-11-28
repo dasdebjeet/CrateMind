@@ -29,13 +29,14 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 23 | `feature/dqn-online-agent` | [#33](https://github.com/dasdebjeet/CrateMind/pull/33) | Archived | `3e55bb41c345033f60e049d7cffbde70fd6cee40` | `archive/feature/dqn-online-agent` | 2026-11-28T06:37:32Z | — | Restore workflow available |
 | 24 | `feature/dqn-evaluation` | [#34](https://github.com/dasdebjeet/CrateMind/pull/34) | Archived | `e2319445057f79c8d1686eaadaf4bab908e22942` | `archive/feature/dqn-evaluation` | 2026-11-28T06:40:20Z | — | Restore workflow available |
 | 25 | `feature/dqn-dashboard-integration` | [#35](https://github.com/dasdebjeet/CrateMind/pull/35) | Archived | `410c8eaa296d1c934836b083b0121ae4ae7521b7` | `archive/feature/dqn-dashboard-integration` | 2026-11-28T06:45:45Z | — | Restore workflow available |
+| 26 | `fix/help-dialog-layout-scroll` | [#41](https://github.com/dasdebjeet/CrateMind/pull/41) | Archived | `0eee0e3b66fd76a51d962611723e8b7897e52b78` | `archive/fix/help-dialog-layout-scroll` | 2026-11-28T09:35:47Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
 1. Every eligible merged topic branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
 3. The original branch remains available for a minimum 30-minute grace period after its recovery archive is created.
-4. A scheduled cleanup runs every 30 minutes (at minutes 7 and 37 to avoid the top-of-hour queue). A manual cleanup operation is also available. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
+4. A scheduled cleanup runs every 30 minutes. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
 5. Archive refs under archive/* are permanent and excluded from cleanup.
 6. Use Actions → Recoverable branch lifecycle → Run workflow → cleanup for a guarded archive-and-delete pass, or restore to recreate a deleted branch. Type yes to confirm restoration.
 7. main, development, open PR branches, fork branches, and branches outside the supported topic prefixes are never deleted.
