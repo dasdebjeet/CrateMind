@@ -24,7 +24,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
 3. The original branch remains available for a 24-hour grace period.
-4. Scheduled cleanup verifies the PR merge target, unchanged source SHA, and zero commits ahead of development before deletion.
+4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is always skipped.
 5. Archive refs under archive/* are permanent and excluded from cleanup.
 6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
 7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
