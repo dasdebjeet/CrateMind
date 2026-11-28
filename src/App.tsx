@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, PerspectiveCamera, Vector3, type DirectionalLight, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -151,7 +151,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const distance = Math.max(12, Math.min(30, (projectedBoardWidth * 0.5) / Math.tan(horizontalFov * 0.5) * 1.12));
     const direction = new Vector3(7, 8, 9).normalize();
     camera.position.copy(direction).multiplyScalar(distance);
-    camera.fov = fov;
+    if (camera instanceof PerspectiveCamera) camera.fov = fov;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   }, [camera, viewport.width, viewport.height, level.width, level.height]);
