@@ -142,7 +142,7 @@ export default function App() {
   const agent = algorithm === "sarsa" ? sarsaAgent : qAgent;
   const [training, setTraining] = useState(false);
   const [trainingMode, setTrainingMode] = useState<"animated" | "fast">("animated");
-  const [animationSpeed, setAnimationSpeed] = useState(260);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
   const [aiPlaying, setAiPlaying] = useState(false);
   const [episodes, setEpisodes] = useState(0);
   const [history, setHistory] = useState<{ episode: number; reward: number }[]>([]);
@@ -311,7 +311,7 @@ export default function App() {
             schedule(16);
           } else {
             inFlight = false;
-            schedule(animationSpeed);
+            schedule(260 / animationSpeed);
           }
         };
         schedule = (delay: number) => { timer = window.setTimeout(() => { void runStep(); }, delay); };
@@ -395,7 +395,7 @@ export default function App() {
         trainingEnvRef.current = null;
         sarsaNextDecisionRef.current = null;
       }
-    }, animationSpeed);
+    }, 260 / animationSpeed);
     return () => window.clearInterval(timer);
   }, [training, trainingMode, animationSpeed, agent, algorithm, dqnAgent, levelIndex, completeLevel]);
 
@@ -414,9 +414,9 @@ export default function App() {
       sync();
       if (result.solved) completeLevel(levelIndex);
       if (result.solved || result.deadlocked || env.steps >= 180) setAiPlaying(false);
-    }, 420);
+    }, 420 / animationSpeed);
     return () => window.clearInterval(timer);
-  }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex]);
+  }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex, animationSpeed]);
 
   const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
   const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
@@ -455,7 +455,7 @@ export default function App() {
             </div>
             {trainingMode==="animated"&&<div className="speed-switch" role="group" aria-label="Animation speed">
               <span>Speed</span>
-              {[{value:500,label:"0.5×"},{value:260,label:"1×"},{value:100,label:"2.5×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
+              {[{value:1,label:"1×"},{value:3,label:"3×"},{value:5,label:"5×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
             </div>}
             {trainingMode==="fast"&&<small className="training-mode-note">Fast learning · yields between episodes · board playback paused</small>}
           </div>
