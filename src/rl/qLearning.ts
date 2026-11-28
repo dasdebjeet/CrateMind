@@ -66,3 +66,20 @@ export class QLearningAgent {
     return { reward: totalReward, steps, solved: env.solved, deadlocked: env.deadlocked };
   }
 }
+
+
+/** Train independent episodes in a small batch without coupling learning to rendering. */
+export function trainEpisodeBatch(
+  agent: QLearningAgent,
+  level: import("../game/types").Level,
+  episodeCount: number,
+  maxSteps = 180
+) {
+  const results: ReturnType<QLearningAgent["trainEpisode"]>[] = [];
+  const count = Math.max(0, Math.floor(episodeCount));
+  for (let episode = 0; episode < count; episode++) {
+    results.push(agent.trainEpisode(new SokobanEnvironment(level), maxSteps));
+    agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
+  }
+  return results;
+}
