@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group, type MeshPhysicalMaterial } from "three";
+import { BufferGeometry, Color, Float32BufferAttribute, Vector3, type DirectionalLight, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -131,10 +131,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const ghostRef = useRef<Group>(null);
   const footGlowRef = useRef<Group>(null);
   const directionalLightRef = useRef<DirectionalLight>(null);
-  const ghostMaterialRef = useRef<MeshPhysicalMaterial>(null);
   const camera = useThree((state) => state.camera);
   const pointer = useThree((state) => state.pointer);
-  const animatedVertexColor = useMemo(() => new Color(), []);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -162,45 +160,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.position.x += (player.x - offsetX + 0.5 - ghost.position.x) * blend;
     ghost.position.z += (player.y - offsetZ + 0.5 - ghost.position.z) * blend;
     const time = clock.elapsedTime;
-    // Drive a moving aurora through the entire spherical shell. Colour is
-    // evaluated per vertex from its longitude and height, with overlapping
-    // travelling waves so cyan, electric blue, violet and pink continuously
-    // migrate across the orb instead of the whole body changing tint together.
-    const colorAttribute = ghostGeometry.getAttribute("color");
-    const animatedColors = colorAttribute.array as Float32Array;
-    const colorRadialSegments = ghostGeometry.userData.radialSegments as number;
-    const colorHeightSegments = ghostGeometry.userData.heightSegments as number;
-    for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
-      const vertical = iy / colorHeightSegments;
-      for (let ix = 0; ix <= colorRadialSegments; ix += 1) {
-        const vertex = iy * (colorRadialSegments + 1) + ix;
-        const offset = vertex * 3;
-        const angle = (ix / colorRadialSegments) * Math.PI * 2;
-        // A broad, saturated aurora field: the hue travels through cyan,
-        // blue, violet and pink without wrapping into a near-uniform pastel.
-        // Lower lightness preserves colour separation under the scene lights.
-        const flowA = Math.sin(angle * 1.05 + vertical * 3.0 - time * 0.24);
-        const flowB = Math.sin(angle * 2.0 - vertical * 3.8 + time * 0.16);
-        const field = Math.max(-1, Math.min(1, flowA * 0.72 + flowB * 0.28));
-        const hue = 0.50 + (field + 1) * 0.195;
-        const lightness = 0.56 + flowA * 0.035;
-        animatedVertexColor.setHSL(hue, 0.92, lightness);
-        animatedColors[offset] = animatedVertexColor.r;
-        animatedColors[offset + 1] = animatedVertexColor.g;
-        animatedColors[offset + 2] = animatedVertexColor.b;
-      }
-    }
-    const bottomOffset = (animatedColors.length / 3 - 1) * 3;
-    animatedVertexColor.setHSL(0.68 + Math.sin(time * 0.22) * 0.16, 0.92, 0.56);
-    animatedColors[bottomOffset] = animatedVertexColor.r;
-    animatedColors[bottomOffset + 1] = animatedVertexColor.g;
-    animatedColors[bottomOffset + 2] = animatedVertexColor.b;
-    colorAttribute.needsUpdate = true;
-    if (ghostMaterialRef.current) {
-      // No emissive wash: the saturated vertex-colour field is the light source
-      // visually, while scene lighting supplies the spherical form.
-      ghostMaterialRef.current.emissive.set("#000000");
-    }
+    // Cute uses a calm, consistent lavender-periwinkle body colour.
+    // Keep the shell's shape and lighting animated, not its surface hue.
     // Continuous levitation: a slow primary rise/fall with a smaller lateral
     // drift. Mood reactions layer on top without replacing the idle float.
     const idleFloat = Math.sin(time * 1.65);
@@ -316,9 +277,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
         <mesh castShadow receiveShadow>
           <primitive object={ghostGeometry} attach="geometry" />
           <meshPhysicalMaterial
-            ref={ghostMaterialRef}
-            color="#ffffff"
-            vertexColors
+            color="#a9a6ff"
             emissive="#000000"
             emissiveIntensity={0}
             roughness={0.32}
