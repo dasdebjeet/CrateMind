@@ -4,35 +4,34 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 | Order | Branch | PR | Status | Archived commit SHA | Archive ref | Archived at (UTC) | Deleted at (UTC) | Recovery |
 |---:|---|---:|---|---|---|---|---|---|
-| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Pending archive | — | — | — | — | Archive pending |
-| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Pending archive | — | — | — | — | Archive pending |
-| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Pending archive | — | — | — | — | Archive pending |
-| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Pending archive | — | — | — | — | Archive pending |
-| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Pending archive | — | — | — | — | Archive pending |
-| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Pending archive | — | — | — | — | Archive pending |
-| 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | — | — | — | — | — |
-| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | — | — | — | — | — |
-| 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | — | — | — | — | — |
-| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | — | — | — | — | — |
-| 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Active | — | — | — | — | — |
-| 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Active | — | — | — | — | — |
-| 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | — | — | — | — | — |
-| 14 | `feature/recoverable-branch-cleanup` | — | Active | — | — | — | — | — |
+| 1 | `feature/foundation-scaffold` | [#1](https://github.com/dasdebjeet/CrateMind/pull/1) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 2 | `feature/pages-enable` | [#2](https://github.com/dasdebjeet/CrateMind/pull/2) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 3 | `feature/performance-splitting` | [#3](https://github.com/dasdebjeet/CrateMind/pull/3) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Pending archive | `—` | `—` | — | — | Archive pending |
+| 7 | `feature/colorful-game-ui` | [#9](https://github.com/dasdebjeet/CrateMind/pull/9) | Active | `—` | `—` | — | — | — |
+| 8 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Active | `—` | `—` | — | — | — |
+| 9 | `feature/advanced-deadlock-detection` | [#11](https://github.com/dasdebjeet/CrateMind/pull/11) | Active | `—` | `—` | — | — | — |
+| 10 | `feature/reference-color-theme` | [#12](https://github.com/dasdebjeet/CrateMind/pull/12) | Active | `—` | `—` | — | — | — |
+| 11 | `feature/visible-training-and-agent-diagnostics` | [#13](https://github.com/dasdebjeet/CrateMind/pull/13) | Active | `—` | `—` | — | — | — |
+| 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Active | `—` | `—` | — | — | — |
+| 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
+| 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
 1. Every eligible merged feature branch is archived as an annotated Git tag before deletion.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
 3. The original branch remains available for a 24-hour grace period.
-4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is always skipped.
+4. Scheduled cleanup verifies the PR merge target, unchanged source SHA, and zero commits ahead of development before deletion.
 5. Archive refs under archive/* are permanent and excluded from cleanup.
 6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
 7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
 
 ## Status meanings
 
-- **Active** — feature branch still exists and has not yet been archived.
-- **Pending archive** — the original remote ref is already absent; the exact merged PR commit still needs an archive tag before the register can mark it Deleted.
+- **Active** — not yet archived; branch remains untouched.
 - **Archived** — exact commit is backed up; 24-hour grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
-- **Restored** — original branch name was recreated from the archive; automated cleanup skips it until a new lifecycle is explicitly established.
+- **Restored** — original branch name was recreated from the archive.
