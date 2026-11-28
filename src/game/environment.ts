@@ -65,6 +65,7 @@ export class SokobanEnvironment {
       this.level.walls.some(w => same(w, p));
     if (blocked(next)) return { moved: false, pushed: false, solved: this.solved, deadlocked: this.deadlocked, state: this.getState(), reward: -2 };
 
+    const previous = { player: { ...this.player }, crates: this.crates.map(crate => ({ ...crate })), steps: this.steps };
     const crateIndex = this.crates.findIndex(c => same(c, next));
     let pushed = false;
     if (crateIndex >= 0) {
@@ -75,7 +76,7 @@ export class SokobanEnvironment {
       this.crates[crateIndex] = beyond;
       pushed = true;
     }
-    this.history.push({ player: { ...this.player }, crates: this.crates.map(crate => ({ ...crate })), steps: this.steps });
+    this.history.push(previous);
     this.player = next;
     this.steps += 1;
     const solved = this.solved;
