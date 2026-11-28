@@ -11,7 +11,7 @@ CrateMind is a 3D version of Sokoban: move the player around the board and push 
 - Select any unlocked level above the board. Complete a puzzle to unlock the next one; progress is saved in this browser. Use **Next level** on the completion banner to continue. Six puzzles are currently available.
 - Switch between Human and AI Agent in the Control Mode panel.
 
-Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind detects several common static deadlocks: non-goal corners, completely blocked 2×2 crate/wall clusters, and crates pinned against a wall when their reachable wall-side lane contains no goal. A detected deadlock stops movement and the board displays a recovery message. Use **Undo move** to reverse the mistake, or reset the board. This is still a heuristic, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions may go undetected.
+Crates can be pushed but not pulled. A crate cannot be pushed into a wall, outside the board, or into another crate. CrateMind uses conservative static deadlock checks for non-goal corners and completely blocked 2×2 crate/wall clusters. Broader wall-lane and tunnel heuristics are intentionally excluded because they can over-classify compact boards and incorrectly lock out human play. A detected deadlock stops movement and the board displays a recovery message. Use **Undo move** to reverse the last push, or reset the board. This is still a heuristic, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions may go undetected.
 
 ## Reading the board
 
