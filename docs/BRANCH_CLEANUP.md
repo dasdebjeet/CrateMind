@@ -29,10 +29,11 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 23 | `feature/dqn-online-agent` | [#33](https://github.com/dasdebjeet/CrateMind/pull/33) | Archived | `3e55bb41c345033f60e049d7cffbde70fd6cee40` | `archive/feature/dqn-online-agent` | 2026-11-28T06:37:32Z | — | Restore workflow available |
 | 24 | `feature/dqn-evaluation` | [#34](https://github.com/dasdebjeet/CrateMind/pull/34) | Archived | `e2319445057f79c8d1686eaadaf4bab908e22942` | `archive/feature/dqn-evaluation` | 2026-11-28T06:40:20Z | — | Restore workflow available |
 | 25 | `feature/dqn-dashboard-integration` | [#35](https://github.com/dasdebjeet/CrateMind/pull/35) | Archived | `410c8eaa296d1c934836b083b0121ae4ae7521b7` | `archive/feature/dqn-dashboard-integration` | 2026-11-28T06:45:45Z | — | Restore workflow available |
-| 26 | `feat/level-focused-agent-evaluation` | [#38](https://github.com/dasdebjeet/CrateMind/pull/38) | Archived | `23b523635194301efd608e39377bd292b3a34be5` | `archive/feat/level-focused-agent-evaluation` | 2026-11-28T09:35:55Z | — | Restore workflow available |
-| 27 | `feat/beginner-help-panels` | [#39](https://github.com/dasdebjeet/CrateMind/pull/39) | Archived | `83da75cb1920862e6d9308b40e3979c997f86bcd` | `archive/feat/beginner-help-panels` | 2026-11-28T09:35:52Z | — | Restore workflow available |
-| 28 | `feat/about-cratemind-guides` | [#40](https://github.com/dasdebjeet/CrateMind/pull/40) | Archived | `41aba76ccbbf981afb8a96dc11cd0afed9f9939c` | `archive/feat/about-cratemind-guides` | 2026-11-28T09:35:50Z | — | Restore workflow available |
-| 29 | `fix/help-dialog-layout-scroll` | [#41](https://github.com/dasdebjeet/CrateMind/pull/41) | Archived | `0eee0e3b66fd76a51d962611723e8b7897e52b78` | `archive/fix/help-dialog-layout-scroll` | 2026-11-28T09:35:47Z | — | Restore workflow available |
+| 26 | `fix/level-two-agent-learning` | [#37](https://github.com/dasdebjeet/CrateMind/pull/37) | Archived | `fab1ba52aad9ebfd739e843fa7c61185a7fb1771` | `archive/fix/level-two-agent-learning` | 2026-11-28T09:35:57Z | — | Restore workflow available |
+| 27 | `feat/level-focused-agent-evaluation` | [#38](https://github.com/dasdebjeet/CrateMind/pull/38) | Archived | `23b523635194301efd608e39377bd292b3a34be5` | `archive/feat/level-focused-agent-evaluation` | 2026-11-28T09:35:55Z | — | Restore workflow available |
+| 28 | `feat/beginner-help-panels` | [#39](https://github.com/dasdebjeet/CrateMind/pull/39) | Archived | `83da75cb1920862e6d9308b40e3979c997f86bcd` | `archive/feat/beginner-help-panels` | 2026-11-28T09:35:52Z | — | Restore workflow available |
+| 29 | `feat/about-cratemind-guides` | [#40](https://github.com/dasdebjeet/CrateMind/pull/40) | Archived | `41aba76ccbbf981afb8a96dc11cd0afed9f9939c` | `archive/feat/about-cratemind-guides` | 2026-11-28T09:35:50Z | — | Restore workflow available |
+| 30 | `fix/help-dialog-layout-scroll` | [#41](https://github.com/dasdebjeet/CrateMind/pull/41) | Archived | `0eee0e3b66fd76a51d962611723e8b7897e52b78` | `archive/fix/help-dialog-layout-scroll` | 2026-11-28T09:35:47Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
