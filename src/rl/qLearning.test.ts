@@ -27,6 +27,22 @@ describe("QLearningAgent decision diagnostics", () => {
     expect(decision.bestQValue).toBe(5);
   });
 
+  it("never selects an illegal action even when it has the highest Q-value", () => {
+    const agent = new QLearningAgent();
+    agent.q.set("state", [100, 5, 4, 3]);
+    expect(agent.decideAction("state", false, ["right"]).action).toBe("right");
+  });
+
+  it("bootstraps only from legal next actions", () => {
+    const agent = new QLearningAgent();
+    agent.alpha = 1;
+    agent.gamma = 1;
+    agent.q.set("state", [0, 0, 0, 0]);
+    agent.q.set("next", [100, 5, 4, 3]);
+    agent.learn("state", "up", 0, "next", false, ["right"]);
+    expect(agent.values("state")[0]).toBe(3);
+  });
+
   it("keeps deterministic playback greedy even when exploration is enabled on the agent", () => {
     const agent = new QLearningAgent();
     agent.epsilon = 1;
