@@ -35,4 +35,4 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 - **Pending archive** — the original remote ref is already absent; the exact merged PR commit still needs an archive tag before the register can mark it Deleted.
 - **Archived** — exact commit is backed up; 24-hour grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
-- **Restored** — original branch name was recreated from the archive.
+- **Restored** — original branch name was recreated from the archive; automated cleanup skips it until a new lifecycle is explicitly established.
