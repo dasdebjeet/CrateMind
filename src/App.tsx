@@ -141,7 +141,7 @@ export default function App() {
   }, [aiPlaying, training, env, agent, sync]);
 
   const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setTraining(false); setAiPlaying(false); };
+  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const qCount = agent.q.size;
   const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
   const actionButtons: { action: Action; Icon: typeof ChevronUp }[] = [{ action: "up", Icon: ChevronUp }, { action: "left", Icon: ChevronLeft }, { action: "down", Icon: ChevronDown }, { action: "right", Icon: ChevronRight }];
