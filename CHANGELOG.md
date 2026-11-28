@@ -3,6 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Improved
+- Expand static deadlock detection to blocked 2×2 crate/wall clusters and wall-pinned crates with no goal in their reachable lane.
 ### Added
 - Undo the last successful move, including crate pushes, with Ctrl+Z / Cmd+Z keyboard support.
 ### Improved

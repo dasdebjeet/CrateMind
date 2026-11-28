@@ -6,11 +6,13 @@ CrateMind currently uses tabular Q-learning. It learns an estimate of the long-t
 
 1. The environment encodes the player position, crate positions, and level identity as a state.
 2. The agent selects an action: up, down, left, or right.
-3. The environment applies the move and returns the next state, reward, and whether the puzzle is solved.
+3. The environment applies the move and returns the next state, reward, and whether the puzzle was solved.
 4. The agent updates the selected action value using the Q-learning update.
 5. Training repeats across episodes and the reward chart records recent episode returns.
 
-A training episode ends when the puzzle is solved, the step limit is reached, or a crate enters a detected non-goal corner deadlock. A detected deadlock receives a strong negative reward so the agent can learn to avoid that outcome. This is a simple corner check, not a complete Sokoban deadlock solver.\n\nThe update is:
+A training episode ends when the puzzle is solved, the step limit is reached, or the environment detects a static deadlock. Detection covers non-goal corners, fully blocked 2×2 crate/wall clusters, and wall-pinned crates whose reachable wall-side lane has no goal. A detected deadlock receives a strong negative reward so the agent can learn to avoid that outcome. These are useful static heuristics, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions remain future work.
+
+The update is:
 
 `Q(s,a) ← Q(s,a) + α [r + γ maxₐ′ Q(s′,a′) − Q(s,a)]`
 
