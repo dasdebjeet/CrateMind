@@ -5,12 +5,14 @@ CrateMind currently exposes two tabular temporal-difference agents: Q-learning (
 ## The learning loop
 
 1. The environment encodes the player position, crate positions, and level identity as a state.
-2. The agent selects an action: up, down, left, or right.
+2. The environment exposes the legal actions from the current player/crate configuration; agents choose and explore only among those actions.
 3. The environment applies the move and returns the next state, reward, and whether the puzzle was solved.
-4. The agent updates the selected action value using the Q-learning update.
-5. Training can run as animated single-step playback or as fast batches of eight independent episodes. Both modes update the same Q-table and add completed episode returns to the reward chart.
+4. The agent updates the selected action value using the algorithm-specific target. Q-learning and DQN bootstrap only from legal next actions; SARSA uses the next legal action selected by its behavior policy.
+5. Training can run as animated single-step playback or as fast independent episodes. Both modes update the selected agent and add completed episode returns to the reward chart.
 
-A training episode ends when the puzzle is solved, the step limit is reached, or the environment detects a static deadlock. Detection covers non-goal corners, fully blocked 2×2 crate/wall clusters, and wall-pinned crates whose reachable wall-side lane has no goal. A detected deadlock receives a strong negative reward so the agent can learn to avoid that outcome. These are useful static heuristics, not a complete Sokoban deadlock solver; complex freeze patterns and tunnel interactions remain future work.
+A training episode ends when the puzzle is solved, the step limit is reached, or the environment detects a static deadlock. Detection is deliberately conservative: it covers non-goal corners and fully blocked 2×2 crate/wall clusters, but does not claim to detect every Sokoban deadlock. Complex freeze patterns and tunnel interactions remain future work. Illegal wall bumps and blocked pushes are excluded from agent action selection rather than repeatedly sampled as negative-reward actions.
+
+For non-terminal pushes, reward reflects crate-goal progress: a push that reduces the moved crate's Manhattan distance to its nearest goal receives a positive shaping reward; a push that increases that distance receives a negative shaping reward. Ordinary movement has a small step cost, deadlocks receive a strong penalty, and solving the level receives the terminal reward. This discourages pointless back-and-forth pushing loops instead of rewarding every push equally.
 
 The update is:
 

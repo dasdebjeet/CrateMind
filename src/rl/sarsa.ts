@@ -29,12 +29,12 @@ export class SarsaAgent extends QLearningAgent {
     let totalReward = 0;
     let steps = 0;
     let state = env.getState();
-    let action = this.chooseAction(state);
+    let action = this.chooseAction(state, true, env.getLegalActions());
 
     while (steps < maxSteps && !env.solved && !env.deadlocked) {
       const result = env.step(action);
       const done = result.solved || result.deadlocked || steps + 1 >= maxSteps;
-      const nextAction = done ? null : this.chooseAction(result.state);
+      const nextAction = done ? null : this.chooseAction(result.state, true, env.getLegalActions());
       this.learnOnPolicy(state, action, result.reward, result.state, nextAction, done);
       totalReward += result.reward;
       steps += 1;

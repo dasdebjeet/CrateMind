@@ -35,6 +35,16 @@ describe("DqnAgent", () => {
     agent.dispose();
   });
 
+  it("masks illegal actions during greedy and exploratory selection", () => {
+    const agent = new DqnAgent();
+    vi.spyOn(agent, "predictQValues").mockReturnValue([100, 4, 3, 2]);
+    expect(agent.chooseAction(state(), false, ["right"])).toBe("right");
+    agent.epsilon = 1;
+    vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0);
+    expect(agent.chooseAction(state(), true, ["down"])).toBe("down");
+    agent.dispose();
+  });
+
   it("uses epsilon-greedy random actions when exploring", () => {
     const agent = new DqnAgent();
     agent.epsilon = 0.5;

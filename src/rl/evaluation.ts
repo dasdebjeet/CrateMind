@@ -46,11 +46,13 @@ export function evaluateAgent(
       while (!env.solved && !env.deadlocked && decisions < maxSteps) {
         const state = env.getState();
         const values = agent.q.get(state) ?? [0, 0, 0, 0];
-        let bestIndex = 0;
-        for (let index = 1; index < values.length; index++) {
-          if (values[index] > values[bestIndex]) bestIndex = index;
+        const legal = env.getLegalActions();
+        const candidates = legal.length ? legal : ACTIONS;
+        let bestAction = candidates[0];
+        for (const candidate of candidates.slice(1)) {
+          if (values[ACTIONS.indexOf(candidate)] > values[ACTIONS.indexOf(bestAction)]) bestAction = candidate;
         }
-        const action = ACTIONS[bestIndex];
+        const action = bestAction;
         const result = env.step(action);
         reward += result.reward;
         decisions++;
@@ -115,11 +117,13 @@ export async function evaluateDqnAgent(
       let decisions = 0;
       while (!env.solved && !env.deadlocked && decisions < maxSteps) {
         const values = agent.predictQValues(encodeDqnState(level, env.player, env.crates));
-        let bestIndex = 0;
-        for (let index = 1; index < values.length; index++) {
-          if (values[index] > values[bestIndex]) bestIndex = index;
+        const legal = env.getLegalActions();
+        const candidates = legal.length ? legal : ACTIONS;
+        let bestAction = candidates[0];
+        for (const candidate of candidates.slice(1)) {
+          if (values[ACTIONS.indexOf(candidate)] > values[ACTIONS.indexOf(bestAction)]) bestAction = candidate;
         }
-        const result = env.step(ACTIONS[bestIndex]);
+        const result = env.step(bestAction);
         reward += result.reward;
         decisions++;
       }
