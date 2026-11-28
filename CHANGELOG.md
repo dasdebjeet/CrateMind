@@ -1,4 +1,5 @@
 ## Unreleased
+- Add four advanced, elongated Sokoban levels (Levels 7–10) with staggered barriers, narrow crossings, and multi-crate routing challenges.
 - Add 1×, 3×, 5×, 10×, and 20× speed presets for animated agent training and learned-policy playback; speed changes affect playback cadence only, not the agent's learning or game rules.
 - Refine the 3D ghost to match the detailed reference: pastel ice-blue satin dome, four rounded hem lobes, recessed blue-violet underside shading, and inward-angled oval periwinkle eyes with off-white centers under soft studio lighting.
 - Match the supplied ghost reference with a continuous beveled 3D silhouette, pale glossy blue material, scalloped hem, and layered dark-blue/white eyes; preserve the existing float animation and game controls.
