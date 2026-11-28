@@ -93,24 +93,24 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
           />
         </mesh>
         {/* Recessed blue-violet underside: a shadowed inner surface, not a mouth. */}
-        <mesh position={[0, 0, 0.12]} castShadow>
+        <mesh position={[0, 0, 0.435]} castShadow>
           <shapeGeometry args={[ghostCavity, 32]} />
           <meshStandardMaterial color={dark ? "#6678a8" : "#879bc5"} roughness={0.62} side={2} />
         </mesh>
         {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
-        <mesh position={[-0.125,0.13,0.257]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
+        <mesh position={[-0.125,0.13,0.465]} rotation={[0,0,-0.10]} scale={[1,1.25,0.48]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[0.125,0.13,0.257]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
+        <mesh position={[0.125,0.13,0.465]} rotation={[0,0,0.10]} scale={[1,1.25,0.48]} castShadow>
           <sphereGeometry args={[0.09,40,32]} />
           <meshPhysicalMaterial color="#58658f" roughness={0.3} metalness={0} clearcoat={0.72} />
         </mesh>
-        <mesh position={[-0.108,0.142,0.294]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
+        <mesh position={[-0.108,0.142,0.505]} rotation={[0,0,-0.10]} scale={[0.70,0.83,0.52]}>
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
-        <mesh position={[0.142,0.142,0.294]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
+        <mesh position={[0.142,0.142,0.505]} rotation={[0,0,0.10]} scale={[0.70,0.83,0.52]}>
           <sphereGeometry args={[0.078,36,28]} />
           <meshPhysicalMaterial color="#fffdf5" roughness={0.24} clearcoat={0.35} />
         </mesh>
