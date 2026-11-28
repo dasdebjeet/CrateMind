@@ -51,18 +51,14 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
         <group>
-          <mesh position={[0, 0.015, 0]} scale={[1, 1.08, 0.82]} castShadow receiveShadow>
-            <sphereGeometry args={[0.3, 40, 32]} />
+          <mesh position={[0, 0.015, 0]} castShadow receiveShadow>
+            <sphereGeometry args={[0.3, 48, 40]} />
             <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.3} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.18} />
           </mesh>
-          {[-0.19, 0, 0.19].map((x, index) => <mesh key={index} position={[x, -0.205, 0]} scale={[0.115, 0.12, 0.205]} castShadow receiveShadow>
-            <sphereGeometry args={[1, 24, 20]} />
-            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.3} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.18} />
-          </mesh>)}
-          <mesh position={[-0.105,0.045,0.226]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[0.105,0.045,0.226]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[-0.088,0.035,0.292]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
-          <mesh position={[0.122,0.035,0.292]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
+          <mesh position={[-0.09,0.055,0.278]}><sphereGeometry args={[0.068,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
+          <mesh position={[0.09,0.055,0.278]}><sphereGeometry args={[0.068,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
+          <mesh position={[-0.078,0.048,0.337]}><sphereGeometry args={[0.029,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
+          <mesh position={[0.102,0.048,0.337]}><sphereGeometry args={[0.029,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
         </group>
       </group>
     </Float>
