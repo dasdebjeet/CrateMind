@@ -12,6 +12,21 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
+import { Shape } from "three";
+
+const GHOST_SHAPE = (() => {
+  const shape = new Shape();
+  shape.moveTo(-0.3, -0.22);
+  shape.lineTo(-0.3, 0.02);
+  shape.bezierCurveTo(-0.3, 0.2, -0.17, 0.32, 0, 0.32);
+  shape.bezierCurveTo(0.17, 0.32, 0.3, 0.2, 0.3, 0.02);
+  shape.lineTo(0.3, -0.22);
+  shape.bezierCurveTo(0.23, -0.13, 0.17, -0.13, 0.1, -0.22);
+  shape.bezierCurveTo(0.03, -0.13, -0.03, -0.13, -0.1, -0.22);
+  shape.bezierCurveTo(-0.17, -0.13, -0.23, -0.13, -0.3, -0.22);
+  shape.closePath();
+  return shape;
+})();
 
 type ThemePreference = "light" | "dark" | "system";
 
@@ -50,8 +65,14 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color={dark ? "#ff8eaa" : "#f06c91"} height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color={dark ? "#ffd0e1" : "#fff0f4"} /></mesh></group>)}
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
-        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color={dark ? "#935bfd" : "#7650e8"} roughness={0.35} metalness={0.18} emissive={dark ? "#39205f" : "#d9caff"} emissiveIntensity={0.22} /></mesh>
-        <mesh position={[0,0.16,0.235]}><sphereGeometry args={[0.055,12,12]} /><meshBasicMaterial color="#171018" /></mesh>
+        <mesh castShadow receiveShadow>
+          <extrudeGeometry args={[GHOST_SHAPE, { depth: 0.12, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.018, bevelThickness: 0.018 }]} />
+          <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.38} metalness={0.08} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.2} />
+        </mesh>
+        <mesh position={[-0.105,0.025,0.17]}><sphereGeometry args={[0.078,16,16]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh position={[0.105,0.025,0.17]}><sphereGeometry args={[0.078,16,16]} /><meshBasicMaterial color="#ffffff" /></mesh>
+        <mesh position={[-0.092,0.018,0.238]}><sphereGeometry args={[0.034,12,12]} /><meshBasicMaterial color="#17212b" /></mesh>
+        <mesh position={[0.118,0.018,0.238]}><sphereGeometry args={[0.034,12,12]} /><meshBasicMaterial color="#17212b" /></mesh>
       </group>
     </Float>
     <ContactShadows position={[0,-0.12,0]} opacity={0.35} blur={2.5} scale={18} />
