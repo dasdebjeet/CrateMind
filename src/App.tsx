@@ -162,37 +162,41 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     ghost.position.x += (player.x - offsetX + 0.5 - ghost.position.x) * blend;
     ghost.position.z += (player.y - offsetZ + 0.5 - ghost.position.z) * blend;
     const time = clock.elapsedTime;
-    // Slowly animate a full-shell spectral gradient. The hue drifts across
-    // the whole body while a restrained vertical/angular offset keeps the
-    // lavender, periwinkle, cyan and pink tones flowing rather than flat.
+    // Drive a moving aurora through the entire spherical shell. Colour is
+    // evaluated per vertex from its longitude and height, with overlapping
+    // travelling waves so cyan, electric blue, violet and pink continuously
+    // migrate across the orb instead of the whole body changing tint together.
     const colorAttribute = ghostGeometry.getAttribute("color");
     const animatedColors = colorAttribute.array as Float32Array;
     const colorRadialSegments = ghostGeometry.userData.radialSegments as number;
     const colorHeightSegments = ghostGeometry.userData.heightSegments as number;
-    const hueDrift = Math.sin(time * 0.11) * 0.11;
     for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
       const vertical = iy / colorHeightSegments;
       for (let ix = 0; ix <= colorRadialSegments; ix += 1) {
         const vertex = iy * (colorRadialSegments + 1) + ix;
         const offset = vertex * 3;
         const angle = (ix / colorRadialSegments) * Math.PI * 2;
-        const hue = (0.70 + hueDrift + (1 - vertical) * 0.075
-          + Math.sin(angle * 2 - time * 0.2) * 0.018 + 1) % 1;
-        const lightness = 0.84 - vertical * 0.055;
-        animatedVertexColor.setHSL(hue, 0.43, lightness);
+        const flowA = Math.sin(angle * 1.35 + vertical * 3.2 - time * 0.34);
+        const flowB = Math.sin(angle * 2.15 - vertical * 4.1 + time * 0.23);
+        const flowC = Math.sin(angle * 0.7 + vertical * 6.0 - time * 0.17);
+        const hue = (0.72 + flowA * 0.145 + flowB * 0.075 + flowC * 0.035 + 1) % 1;
+        const lightness = 0.72 + (flowA * 0.5 + 0.5) * 0.075;
+        animatedVertexColor.setHSL(hue, 0.68, lightness);
         animatedColors[offset] = animatedVertexColor.r;
         animatedColors[offset + 1] = animatedVertexColor.g;
         animatedColors[offset + 2] = animatedVertexColor.b;
       }
     }
     const bottomOffset = (animatedColors.length / 3 - 1) * 3;
-    animatedVertexColor.setHSL((0.70 + hueDrift + 0.075 + 1) % 1, 0.43, 0.785);
+    animatedVertexColor.setHSL((0.72 + Math.sin(time * 0.34) * 0.12 + 1) % 1, 0.68, 0.74);
     animatedColors[bottomOffset] = animatedVertexColor.r;
     animatedColors[bottomOffset + 1] = animatedVertexColor.g;
     animatedColors[bottomOffset + 2] = animatedVertexColor.b;
     colorAttribute.needsUpdate = true;
     if (ghostMaterialRef.current) {
-      ghostMaterialRef.current.emissive.setHSL((0.70 + hueDrift + 1) % 1, 0.48, 0.58);
+      // Keep the emissive contribution neutral so it brightens the aurora
+      // without washing the moving colour field into one solid hue.
+      ghostMaterialRef.current.emissive.set("#b9c9ff");
     }
     // Continuous levitation: a slow primary rise/fall with a smaller lateral
     // drift. Mood reactions layer on top without replacing the idle float.
@@ -312,8 +316,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             ref={ghostMaterialRef}
             color="#ffffff"
             vertexColors
-            emissive={dark ? "#7775ff" : "#8b82ff"}
-            emissiveIntensity={dark ? 0.42 : 0.3}
+            emissive="#b9c9ff"
+            emissiveIntensity={dark ? 0.34 : 0.24}
             roughness={0.2}
             metalness={0}
             clearcoat={0.95}
@@ -323,29 +327,30 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             sheenRoughness={0.28}
           />
         </mesh>
-        {/* Large glossy black oval eyes with crisp white catchlights, as in prototype #6. */}
-        <mesh position={[-0.125,0.105,0.389]} rotation={[0,0,-0.10]} scale={[1,1.3,0.35]}>
-          <sphereGeometry args={[0.09,40,32]} />
-          <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
+        {/* Matching round anime eyes, embedded into the orb rather than floating
+            in front of it. Each has a visible white pupil and a tiny glossy glint. */}
+        <mesh position={[-0.125,0.105,0.205]}>
+          <sphereGeometry args={[0.073,40,32]} />
+          <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[0.125,0.105,0.389]} rotation={[0,0,0.10]} scale={[1,1.3,0.35]}>
-          <sphereGeometry args={[0.09,40,32]} />
-          <meshPhysicalMaterial color="#080a18" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
+        <mesh position={[0.125,0.105,0.205]}>
+          <sphereGeometry args={[0.073,40,32]} />
+          <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
         </mesh>
-        <mesh position={[-0.148,0.145,0.419]} scale={[1,1,0.15]}>
-          <sphereGeometry args={[0.018,20,16]} />
+        <mesh position={[-0.139,0.123,0.265]}>
+          <sphereGeometry args={[0.022,24,20]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.102,0.145,0.419]} scale={[1,1,0.15]}>
-          <sphereGeometry args={[0.018,20,16]} />
+        <mesh position={[0.111,0.123,0.265]}>
+          <sphereGeometry args={[0.022,24,20]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.111,0.085,0.419]} scale={[1,1,0.2]}>
-          <sphereGeometry args={[0.006,12,10]} />
+        <mesh position={[-0.112,0.085,0.271]}>
+          <sphereGeometry args={[0.009,16,12]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
-        <mesh position={[0.139,0.085,0.419]} scale={[1,1,0.2]}>
-          <sphereGeometry args={[0.006,12,10]} />
+        <mesh position={[0.138,0.085,0.271]}>
+          <sphereGeometry args={[0.009,16,12]} />
           <meshBasicMaterial color="#dceaff" />
         </mesh>
         <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
