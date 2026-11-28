@@ -94,7 +94,7 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
         </mesh>
         {/* Recessed blue-violet underside: a shadowed inner surface, not a mouth. */}
         <mesh position={[0, 0, 0.435]} castShadow>
-          <shapeGeometry args={[ghostCavity, 32]} />
+          <shapeGeometry args={[cavityGeometry, 32]} />
           <meshStandardMaterial color={dark ? "#6678a8" : "#879bc5"} roughness={0.62} side={2} />
         </mesh>
         {/* Large oval periwinkle eye rims; pupils subtly turn inward toward one another. */}
