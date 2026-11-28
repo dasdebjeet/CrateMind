@@ -49,6 +49,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 43 | `fix/true-volumetric-ghost` | [#52](https://github.com/dasdebjeet/CrateMind/pull/52) | Deleted | `f040f5e9ee771faae46c3e68846202baba677a85` | `archive/fix/true-volumetric-ghost` | 2026-11-28T14:23:10Z | 2026-11-28T15:02:04.576Z | Available |
 | 44 | `feature/animated-playback-speed-presets` | [#53](https://github.com/dasdebjeet/CrateMind/pull/53) | Deleted | `50bce5244f1c279e74c54125d2cffac6e7ea8beb` | `archive/feature/animated-playback-speed-presets` | 2026-11-28T14:31:52Z | 2026-11-28T15:02:02.733Z | Available |
 | 45 | `feature/10x-20x-playback-speeds` | [#54](https://github.com/dasdebjeet/CrateMind/pull/54) | Archived | `7c40d8d9124e8ca82de1804f6a6f52e05282b730` | `archive/feature/10x-20x-playback-speeds` | 2026-11-28T15:01:39Z | — | Restore workflow available |
+| 46 | `feature/advanced-rectangular-levels` | [#55](https://github.com/dasdebjeet/CrateMind/pull/55) | Archived | `00809434e109b5fbaec4573ac9922cce95a03e92` | `archive/feature/advanced-rectangular-levels` | 2026-11-28T15:12:42Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
