@@ -61,3 +61,55 @@ button:disabled{cursor:not-allowed}
 .parameter label{font-size:11px;letter-spacing:0;font-weight:600}
 .footer{font-size:10px;letter-spacing:0}
 .primary-button,.subtle-button{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0;font-weight:600}
+
+
+/* CrateMind color refresh — vivid, readable arcade palette */
+:root{
+  --green:#42e6b0;
+  --accent-cyan:#56c8f5;
+  --accent-violet:#a78bfa;
+  --accent-coral:#ff8b75;
+  --accent-amber:#f7c66b;
+}
+body{background:radial-gradient(ellipse at 12% 0%,#27204a 0,transparent 34%),radial-gradient(ellipse at 88% 8%,#103b3b 0,transparent 32%),#080b13}
+.brand-mark{background:linear-gradient(145deg,#25204b,#123b3b);border-color:#6255a8;color:#79e6d1;box-shadow:0 0 22px #7663e522}
+.brand-accent{color:#62dfc0}
+.panel{background:linear-gradient(145deg,#171a2a 0%,#111a22 55%,#101b1b 100%);border-color:#30334c;box-shadow:0 12px 34px #00000020}
+.panel-kicker,.eyebrow{color:#8fd9e9}
+.hero-row h1 span{background:linear-gradient(90deg,#65e2c1,#72c8f5 52%,#b29aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.status-dot{background:#5ce8ba;box-shadow:0 0 11px #5ce8ba99}
+.level{background:#1a2031;border-color:#343951;color:#a5adc7}
+.level.active{background:#302958;color:#c0b1ff;border-color:#8170d4}
+.scene-wrap{border-color:#3b4260;background:#101626}
+.scene-tag{background:#11182be8;border-color:#3c4664;color:#c4d4e8}
+.dpad-key{background:linear-gradient(145deg,#242b45,#1a3440);border-color:#3c5970;color:#a9e5f2}
+.mode-choice{background:#191f30;border-color:#333b55;color:#c0c9dc}
+.mode-choice.selected{background:#25264a;border-color:#8271d8;color:#c4b7ff}
+.training-pill{border-color:#3d4b55;color:#b0c5cb}
+.training-pill.active{background:#123c37;border-color:#2c927b;color:#71e7c2}
+.primary-button{background:linear-gradient(100deg,#58e0b4,#67c9ed);box-shadow:0 5px 18px #4fd8b522}
+.primary-button:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.parameter input{accent-color:#67d8c4}
+.q-track{background:#283046}
+.q-track i{background:linear-gradient(90deg,#7b72e8,#55d9c2,#70d4ee)}
+.theme-switch{background:#171d2b;border-color:#353b53}
+.theme-option.selected{background:#29264a;color:#c1b2ff;box-shadow:inset 0 0 0 1px #6259a1}
+.chart-panel .recharts-cartesian-grid line{stroke:#30384c}
+.footer b{color:#8e84df}
+:root[data-theme="light"] body{background:radial-gradient(ellipse at 10% 0%,#eee8ff 0,transparent 36%),radial-gradient(ellipse at 90% 5%,#dff7f1 0,transparent 34%),#f5f6fb}
+:root[data-theme="light"] .panel{background:linear-gradient(145deg,#fff 0%,#fbfcff 60%,#f5fbfa 100%);border-color:#e0e2ef;box-shadow:0 10px 28px #3a42600c}
+:root[data-theme="light"] .brand-mark{background:linear-gradient(145deg,#eeeaff,#e2f8f2);border-color:#d5cffa;color:#6554bd}
+:root[data-theme="light"] .brand-accent{color:#168d78}
+:root[data-theme="light"] .eyebrow,:root[data-theme="light"] .panel-kicker{color:#5266a8}
+:root[data-theme="light"] .level.active{background:#eeeaff;color:#5d4bb0;border-color:#c9c0f2}
+:root[data-theme="light"] .scene-wrap{border-color:#d9dcef;background:#e9edf8}
+:root[data-theme="light"] .scene-tag{background:#ffffffed;border-color:#d7dcef;color:#45516e}
+:root[data-theme="light"] .dpad-key{background:linear-gradient(145deg,#f0efff,#e8f7f5);border-color:#d6d5ef;color:#5266a8}
+:root[data-theme="light"] .mode-choice{background:#f7f8fd;border-color:#e0e2ef;color:#4d5870}
+:root[data-theme="light"] .mode-choice.selected{background:#f0edff;border-color:#c8bff0;color:#5b4caf}
+:root[data-theme="light"] .training-pill.active{background:#e4f8f1;border-color:#a8dfce;color:#16765f}
+:root[data-theme="light"] .primary-button{background:linear-gradient(100deg,#36c99c,#55b9e8);color:#09251e}
+:root[data-theme="light"] .q-track{background:#e9eaf5}
+:root[data-theme="light"] .theme-switch{background:#f5f6fc;border-color:#e0e2ef}
+:root[data-theme="light"] .theme-option.selected{background:#ece9ff;color:#5e4eb5;box-shadow:inset 0 0 0 1px #d0c8f1}
+@media(hover:hover){.level:hover,.mode-choice:hover,.dpad-key:hover{filter:brightness(1.14)}}
