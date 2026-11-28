@@ -167,8 +167,8 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     // lavender, periwinkle, cyan and pink tones flowing rather than flat.
     const colorAttribute = ghostGeometry.getAttribute("color");
     const animatedColors = colorAttribute.array as Float32Array;
-    const colorRadialSegments = ghostGeometry.userData.colorRadialSegments as number;
-    const colorHeightSegments = ghostGeometry.userData.colorHeightSegments as number;
+    const colorRadialSegments = ghostGeometry.userData.radialSegments as number;
+    const colorHeightSegments = ghostGeometry.userData.heightSegments as number;
     const hueDrift = Math.sin(time * 0.11) * 0.11;
     for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
       const vertical = iy / colorHeightSegments;
