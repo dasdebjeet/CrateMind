@@ -27,3 +27,8 @@ Replace the example branch with the exact original name.
 - Deletion is blocked if the archive SHA differs, the source branch moved, or the source has commits not contained in development.
 - Archive tags are excluded from automatic deletion.
 - Recovery restores the archived commit only; it cannot recover uncommitted local files or commits made after the archived SHA.
+
+
+## Automation activation note
+
+The merge-event archive handler becomes active as soon as this workflow is merged into development. GitHub runs scheduled workflows only from the repository's default branch, so the hourly 24-hour expiry cleanup and manual workflow-dispatch controls become available after this workflow is promoted to the default branch (currently main) through the normal reviewed PR process. Until then, no scheduled deletion occurs.
