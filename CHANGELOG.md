@@ -1,5 +1,6 @@
-- Give Cute six distinct scalloped feet with a coordinated travelling paddling motion, and smoothly tilt the entire ghost toward the cursor so its eyes and body turn together.
 ## Unreleased
+- Refine Cute toward polished ghost prototype #6 with a pearly lavender-to-periwinkle vertex gradient, stronger soft emissive glow, satin clearcoat, and large glossy black eyes with white catchlights.
+- Give Cute six distinct scalloped feet with a coordinated travelling paddling motion, and smoothly tilt the entire ghost toward the cursor so its eyes and body turn together.
 - Replace the rigid under-ghost ring with continuous levitation, a travelling lower-shell wave that softly deforms the scalloped hem, and a feathered underglow with independently drifting wisps; restore the prototype's rounder silhouette and luminous satin finish.
 - Redesign Cute as a polished, fully closed 3D ghost with a sealed crown and underside, smooth spherical shading, soft cyan emissive glow, and a pulsing floating-foot halo with drifting light motes; retain existing movement, error, and success reactions.
 - Fix the solved-level overlay intercepting clicks: explicitly re-enable pointer events on the Next level button so players can advance after completing a puzzle.
