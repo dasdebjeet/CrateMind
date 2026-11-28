@@ -11,7 +11,7 @@ CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Le
 - Six progressively unlocked puzzle layouts, including multi-crate and turn-based challenges.
 - Renderer-independent Sokoban environment with state encoding and reward signals.
 - Tabular Q-learning agent with configurable epsilon, alpha, and gamma.
-- Live animated training, decision explanations, and greedy agent playback.
+- Animated training with adjustable playback speed, fast batched training, decision explanations, and greedy agent playback.
 - Level progression with locally persisted unlocks.
 - Training controls, episode reward chart, and current-state Q-value display.
 
