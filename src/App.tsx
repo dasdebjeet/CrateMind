@@ -114,6 +114,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     }
     const bottomCenter = vertices.length / 3;
     vertices.push(0, topY - bodyRadius * (1 - Math.cos(hemAngle)), 0);
+    colors.push(hemColor.r, hemColor.g, hemColor.b);
     const lastRing = heightSegments * (radialSegments + 1);
     for (let ix = 0; ix < radialSegments; ix += 1) {
       indices.push(lastRing + ix, lastRing + ix + 1, bottomCenter);
