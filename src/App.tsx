@@ -139,19 +139,35 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
   const foundationMeshGeometry = useMemo(() => {
     const vertices: number[] = [];
+    const colors: number[] = [];
     const halfWidth = (level.width + 2) / 2;
     const halfHeight = (level.height + 2) / 2;
     const spacing = 0.12;
+    const palette = (dark
+      ? ["#38f8e8", "#4d8dff", "#a46bff", "#ff69cb"]
+      : ["#16bfc4", "#4775ef", "#8751df", "#d94cae"]
+    ).map((hex) => new Color(hex));
+    const appendVertex = (x: number, z: number) => {
+      vertices.push(x, 0, z);
+      const t = Math.max(0, Math.min(0.999999, (x + halfWidth) / (2 * halfWidth)));
+      const scaled = t * (palette.length - 1);
+      const segment = Math.floor(scaled);
+      const color = palette[segment].clone().lerp(palette[segment + 1], scaled - segment);
+      colors.push(color.r, color.g, color.b);
+    };
     for (let x = -halfWidth; x <= halfWidth + 0.001; x += spacing) {
-      vertices.push(x, 0, -halfHeight, x, 0, halfHeight);
+      appendVertex(x, -halfHeight);
+      appendVertex(x, halfHeight);
     }
     for (let z = -halfHeight; z <= halfHeight + 0.001; z += spacing) {
-      vertices.push(-halfWidth, 0, z, halfWidth, 0, z);
+      appendVertex(-halfWidth, z);
+      appendVertex(halfWidth, z);
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+    geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
     return geometry;
-  }, [level.width, level.height]);
+  }, [level.width, level.height, dark]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   useLayoutEffect(() => {
     ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
@@ -298,7 +314,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     </mesh>
     {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
     <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
-      <lineBasicMaterial color={dark ? "#505462" : "#bfc0cb"} transparent opacity={dark ? 0.62 : 0.72} />
+      <lineBasicMaterial vertexColors transparent opacity={dark ? 0.92 : 0.82} />
     </lineSegments>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
