@@ -327,31 +327,32 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
             sheenRoughness={0.28}
           />
         </mesh>
-        {/* Matching round anime eyes, embedded into the orb rather than floating
-            in front of it. Each has a visible white pupil and a tiny glossy glint. */}
-        <mesh position={[-0.125,0.105,0.2]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.073,40,32]} />
-          <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
+        {/* Two large, front-facing anime eyes. Their centres sit on the front
+            surface of the orb (z ≈ 0.42), not buried inside its volume. */}
+        <mesh position={[-0.12,0.105,0.414]} scale={[1,1,0.42]}>
+          <sphereGeometry args={[0.078,40,32]} />
+          <meshPhysicalMaterial color="#050711" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.035} />
         </mesh>
-        <mesh position={[0.125,0.105,0.2]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.073,40,32]} />
-          <meshPhysicalMaterial color="#080a18" roughness={0.12} metalness={0} clearcoat={1} clearcoatRoughness={0.045} />
+        <mesh position={[0.12,0.105,0.414]} scale={[1,1,0.42]}>
+          <sphereGeometry args={[0.078,40,32]} />
+          <meshPhysicalMaterial color="#050711" roughness={0.1} metalness={0} clearcoat={1} clearcoatRoughness={0.035} />
         </mesh>
-        <mesh position={[-0.139,0.123,0.214]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.022,24,20]} />
+        {/* Large white anime pupils/catchlights, mirrored so neither eye looks missing. */}
+        <mesh position={[-0.14,0.13,0.447]} scale={[1,1,0.5]}>
+          <sphereGeometry args={[0.029,28,24]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[0.111,0.123,0.214]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.022,24,20]} />
+        <mesh position={[0.10,0.13,0.447]} scale={[1,1,0.5]}>
+          <sphereGeometry args={[0.029,28,24]} />
           <meshBasicMaterial color="#ffffff" />
         </mesh>
-        <mesh position={[-0.112,0.085,0.216]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.009,16,12]} />
-          <meshBasicMaterial color="#dceaff" />
+        <mesh position={[-0.108,0.088,0.45]} scale={[1,1,0.5]}>
+          <sphereGeometry args={[0.011,20,16]} />
+          <meshBasicMaterial color="#d9f5ff" />
         </mesh>
-        <mesh position={[0.138,0.085,0.216]} scale={[1,1,0.18]}>
-          <sphereGeometry args={[0.009,16,12]} />
-          <meshBasicMaterial color="#dceaff" />
+        <mesh position={[0.132,0.088,0.45]} scale={[1,1,0.5]}>
+          <sphereGeometry args={[0.011,20,16]} />
+          <meshBasicMaterial color="#d9f5ff" />
         </mesh>
         <pointLight position={[0,-0.24,0]} color="#69ddff" intensity={dark ? 0.8 : 0.48} distance={1.7} decay={2} />
         <group ref={footGlowRef} position={[0,-0.43,0]}>
