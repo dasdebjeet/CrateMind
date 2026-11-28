@@ -1,4 +1,5 @@
 ## Unreleased
+- Eliminate lower tile/wall shadow-edge flicker during OrbitControls rotation by keeping the directional shadow projection stable and tuning shadow bias; retain continuously refreshed contact shadows for moving pieces.
 - Make board shadows responsive to OrbitControls rotation by moving the directional key light with the camera azimuth, fitting its shadow frustum to each level, and continuously refreshing contact shadows as Cute and crates move.
 - Give Cute state-aware 3D reactions: smooth movement bob/tilt, a brief wobble for blocked moves or deadlocks, and a celebratory bounce for solved levels.
 - Add short synthesized movement, error, and level-complete sound cues with a header mute/unmute toggle; persist the mute preference across reloads and throttle rapid movement sounds.
