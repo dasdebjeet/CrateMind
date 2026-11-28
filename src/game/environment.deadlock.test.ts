@@ -26,6 +26,25 @@ describe("SokobanEnvironment deadlock detection", () => {
     }
   });
 
+  it("exposes only actions that can legally move the player or push a crate", () => {
+    const level = LEVELS[1];
+    const game = new SokobanEnvironment(level);
+    expect(game.getLegalActions()).toContain("up");
+    expect(game.getLegalActions()).toContain("right");
+    expect(game.getLegalActions()).not.toContain("left");
+  });
+
+  it("solves the simple second campaign level with a seven-move legal sequence", () => {
+    const game = new SokobanEnvironment(LEVELS[1]);
+    const actions = ["up", "right", "right", "right", "down", "right", "up"] as const;
+    for (const action of actions) {
+      expect(game.getLegalActions()).toContain(action);
+      const result = game.step(action);
+      expect(result.moved).toBe(true);
+    }
+    expect(game.solved).toBe(true);
+  });
+
   it("detects a crate trapped in a non-goal corner", () => {
     const env = new SokobanEnvironment(makeLevel([{ x: 4, y: 4 }]));
     env.crates = [{ x: 1, y: 1 }];
