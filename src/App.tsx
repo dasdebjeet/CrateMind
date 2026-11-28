@@ -8,19 +8,22 @@ import { SokobanEnvironment } from "./game/environment";
 import { QLearningAgent } from "./rl/qLearning";
 import type { Action, Position } from "./game/types";
 
-type ThemePreference = "light" | "dark" | "system";\n\nfunction Block({ position, color, height = 0.55, emissive = "#000000" }: { position: [number, number, number]; color: string; height?: number; emissive?: string }) {
+type ThemePreference = "light" | "dark" | "system";
+
+function Block({ position, color, height = 0.55, emissive = "#000000" }: { position: [number, number, number]; color: string; height?: number; emissive?: string }) {
   return <mesh position={position} castShadow receiveShadow>
     <boxGeometry args={[0.86, height, 0.86]} />
     <meshStandardMaterial color={color} roughness={0.72} emissive={emissive} />
   </mesh>;
 }
 
-function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {\n  const dark = theme === "dark";
+function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {
+  const dark = theme === "dark";
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
-    <color attach="background" args={["#090e0c"]} />
-    <fog attach="fog" args={["#090e0c", 12, 25]} />
+    <color attach="background" args={[dark ? "#0d1210" : "#e8eee9"]} />
+    <fog attach="fog" args={[dark ? "#0d1210" : "#e8eee9", 12, 25]} />
     <ambientLight intensity={dark ? 0.8 : 1.15} />
     <directionalLight position={[5, 10, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} />
     <pointLight position={[-5, 4, -4]} intensity={dark ? 24 : 12} color="#42b98a" />
@@ -64,7 +67,25 @@ export default function App() {
   const [epsilon, setEpsilon] = useState(0.25);
   const [alpha, setAlpha] = useState(0.2);
   const [gamma, setGamma] = useState(0.95);
-  const [lastReward, setLastReward] = useState(0);\n  const [theme, setTheme] = useState<ThemePreference>(() => {\n    const saved = window.localStorage.getItem("cratemind.theme");\n    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";\n  });\n  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");\n\n  useEffect(() => {\n    const media = window.matchMedia("(prefers-color-scheme: dark)");\n    const apply = () => {\n      const next = theme === "system" ? (media.matches ? "dark" : "light") : theme;\n      setResolvedTheme(next);\n      document.documentElement.dataset.theme = next;\n    };\n    apply();\n    window.localStorage.setItem("cratemind.theme", theme);\n    media.addEventListener("change", apply);\n    return () => media.removeEventListener("change", apply);\n  }, [theme]);
+  const [lastReward, setLastReward] = useState(0);
+  const [theme, setTheme] = useState<ThemePreference>(() => {
+    const saved = window.localStorage.getItem("cratemind.theme");
+    return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
+  });
+  const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("dark");
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      const next = theme === "system" ? (media.matches ? "dark" : "light") : theme;
+      setResolvedTheme(next);
+      document.documentElement.dataset.theme = next;
+    };
+    apply();
+    window.localStorage.setItem("cratemind.theme", theme);
+    media.addEventListener("change", apply);
+    return () => media.removeEventListener("change", apply);
+  }, [theme]);
 
   const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved }), [env]);
   const move = useCallback((action: Action) => {
