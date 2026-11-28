@@ -3,6 +3,12 @@ import { SokobanEnvironment } from "../game/environment";
 
 export const ACTIONS: Action[] = ["up", "down", "left", "right"];
 export type QTable = Map<string, number[]>;
+export type AgentDecision = {
+  action: Action; qValue: number; bestAction: Action; bestQValue: number;
+  mode: "explore" | "exploit";
+  values: Record<Action, number>;
+  alternatives: { action: Action; value: number }[];
+};
 
 export class QLearningAgent {
   readonly q: QTable = new Map();
@@ -15,12 +21,27 @@ export class QLearningAgent {
     return this.q.get(state)!;
   }
 
+  decideAction(state: string, explore = true): AgentDecision {
+    const rawValues = this.values(state);
+    let bestIndex = 0;
+    for (let i = 1; i < rawValues.length; i++) {
+      if (rawValues[i] > rawValues[bestIndex]) bestIndex = i;
+    }
+    const isExploring = explore && Math.random() < this.epsilon;
+    const selectedIndex = isExploring ? Math.floor(Math.random() * ACTIONS.length) : bestIndex;
+    const values = Object.fromEntries(ACTIONS.map((action, index) => [action, rawValues[index]])) as Record<Action, number>;
+    const alternatives = ACTIONS.map((action, index) => ({ action, value: rawValues[index] }))
+      .filter(item => item.action !== ACTIONS[selectedIndex])
+      .sort((a, b) => b.value - a.value);
+    return {
+      action: ACTIONS[selectedIndex], qValue: rawValues[selectedIndex],
+      bestAction: ACTIONS[bestIndex], bestQValue: rawValues[bestIndex],
+      mode: isExploring ? "explore" : "exploit", values, alternatives
+    };
+  }
+
   chooseAction(state: string, explore = true): Action {
-    if (explore && Math.random() < this.epsilon) return ACTIONS[Math.floor(Math.random() * 4)];
-    const values = this.values(state);
-    let best = 0;
-    for (let i = 1; i < values.length; i++) if (values[i] > values[best]) best = i;
-    return ACTIONS[best];
+    return this.decideAction(state, explore).action;
   }
 
   learn(state: string, action: Action, reward: number, nextState: string, done: boolean) {
