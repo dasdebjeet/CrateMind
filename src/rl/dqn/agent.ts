@@ -78,8 +78,8 @@ export class DqnAgent {
     };
   }
 
-  chooseAction(state: Float32Array, explore = true): Action {
-    return this.decideAction(state, explore).action;
+  chooseAction(state: Float32Array, explore = true, legalActions: readonly Action[] = ACTIONS): Action {
+    return this.decideAction(state, explore, legalActions).action;
   }
 
   async learn(
