@@ -1,5 +1,5 @@
 ## Unreleased
-- Replace the 3D player capsule with a floating, Pac-Man-inspired ghost avatar; keep movement and Sokoban rules unchanged.
+- Replace the flat extruded ghost silhouette with a rounded, volumetric Pac-Man-inspired ghost avatar with curved body, soft scalloped base, and dimensional eyes; keep movement and Sokoban rules unchanged.
 - Improve the RL learning-cycle guide with clearly separated, numbered steps; lock page scrolling and background keyboard moves while help dialogs are open; rename the About entry point to Help & Learn.
 - Move the gameplay and reinforcement-learning guides into the About CrateMind dialog, keeping the main header focused and the guides one click away.
 
