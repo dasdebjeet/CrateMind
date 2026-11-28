@@ -57,7 +57,7 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
 export default function App() {
   const [levelIndex, setLevelIndex] = useState(0);
   const [env, setEnv] = useState(() => new SokobanEnvironment(LEVELS[0]));
-  const [snapshot, setSnapshot] = useState({ player: env.player, crates: env.crates, steps: 0, solved: false });
+  const [snapshot, setSnapshot] = useState({ player: env.player, crates: env.crates, steps: 0, solved: false, deadlocked: env.deadlocked });
   const [mode, setMode] = useState<"human" | "ai">("human");
   const [agent] = useState(() => new QLearningAgent());
   const [training, setTraining] = useState(false);
@@ -87,9 +87,9 @@ export default function App() {
     return () => media.removeEventListener("change", apply);
   }, [theme]);
 
-  const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved }), [env]);
+  const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved, deadlocked: env.deadlocked }), [env]);
   const move = useCallback((action: Action) => {
-    if (mode !== "human" || snapshot.solved) return;
+    if (mode !== "human" || snapshot.solved || snapshot.deadlocked) return;
     const result = env.step(action); setLastReward(result.reward); sync();
   }, [env, mode, snapshot.solved, sync]);
 
@@ -98,7 +98,7 @@ export default function App() {
     setMode("ai");
     const next = new SokobanEnvironment(LEVELS[levelIndex]);
     setEnv(next);
-    setSnapshot({ player: { ...next.player }, crates: next.crates.map(p => ({ ...p })), steps: 0, solved: false });
+    setSnapshot({ player: { ...next.player }, crates: next.crates.map(p => ({ ...p })), steps: 0, solved: false, deadlocked: next.deadlocked });
     setAiPlaying(true);
   };
 
@@ -127,7 +127,7 @@ export default function App() {
   useEffect(() => {
     if (!aiPlaying || training) return;
     const timer = window.setInterval(() => {
-      if (env.solved || env.steps >= 180) {
+      if (env.solved || env.deadlocked || env.steps >= 180) {
         setAiPlaying(false);
         return;
       }
@@ -135,12 +135,12 @@ export default function App() {
       const result = env.step(action);
       setLastReward(result.reward);
       sync();
-      if (result.solved || env.steps >= 180) setAiPlaying(false);
+      if (result.solved || result.deadlocked || env.steps >= 180) setAiPlaying(false);
     }, 420);
     return () => window.clearInterval(timer);
   }, [aiPlaying, training, env, agent, sync]);
 
-  const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setLastReward(0); };
+  const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
   const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setTraining(false); setAiPlaying(false); };
   const qCount = agent.q.size;
   const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
@@ -156,11 +156,11 @@ export default function App() {
       <div className="game-column">
         <div className="panel game-panel">
           <div className="panel-head"><div><span className="panel-kicker">LIVE ENVIRONMENT</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select">{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)}>{String(i+1).padStart(2,"0")}</button>)}</div></div>
-          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"MANUAL CONTROL":"AI OBSERVATION"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> PUZZLE SOLVED</div>}</div>
-          <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> MOVES</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> CRATES PLACED</span></div><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> RESET BOARD</button></div>
+          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"MANUAL CONTROL":"AI OBSERVATION"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
+          <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> MOVES</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> CRATES PLACED</span></div><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> Reset board</button></div>
         </div>
         <div className="controls-row">
-          <div className="panel control-panel"><div className="panel-head compact"><div><span className="panel-kicker">PLAYER CONTROLS</span><h3>Make a move</h3></div><span className="key-hint">WASD / ARROWS</span></div><div className="dpad">{actionButtons.map(({action,Icon})=><button key={action} onClick={()=>move(action)} disabled={mode!=="human"||snapshot.solved} className={"dpad-key "+action}><Icon size={18}/></button>)}</div></div>
+          <div className="panel control-panel"><div className="panel-head compact"><div><span className="panel-kicker">PLAYER CONTROLS</span><h3>Make a move</h3></div><span className="key-hint">WASD / ARROWS</span></div><div className="dpad">{actionButtons.map(({action,Icon})=><button key={action} onClick={()=>move(action)} disabled={mode!=="human"||snapshot.solved||snapshot.deadlocked} className={"dpad-key "+action}><Icon size={18}/></button>)}</div></div>
           <div className="panel mode-panel"><span className="panel-kicker">CONTROL MODE</span><button className={mode==="human"?"mode-choice selected":"mode-choice"} onClick={()=>{setMode("human");setTraining(false);setAiPlaying(false)}}><UserRound size={17}/><span>Human</span><small>YOU PLAY</small></button><button className={mode==="ai"?"mode-choice selected":"mode-choice"} onClick={playAgent}><Bot size={17}/><span>AI Agent</span><small>AGENT PLAYS</small></button></div>
         </div>
       </div>
