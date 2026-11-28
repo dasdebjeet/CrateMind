@@ -35,3 +35,25 @@ describe("QLearningAgent decision diagnostics", () => {
     expect(agent.decideAction("state", false).mode).toBe("exploit");
   });
 });
+
+
+describe("batched training", () => {
+  it("runs the requested number of independent episodes and decays exploration", async () => {
+    const { LEVELS } = await import("../game/levels");
+    const { trainEpisodeBatch } = await import("./qLearning");
+    const agent = new QLearningAgent();
+    const results = trainEpisodeBatch(agent, LEVELS[0], 3, 12);
+    expect(results).toHaveLength(3);
+    expect(results.every(result => result.steps <= 12)).toBe(true);
+    expect(agent.epsilon).toBeCloseTo(0.25 * 0.992 ** 3);
+    expect(agent.q.size).toBeGreaterThan(0);
+  });
+
+  it("treats a non-positive batch size as an empty batch", async () => {
+    const { LEVELS } = await import("../game/levels");
+    const { trainEpisodeBatch } = await import("./qLearning");
+    const agent = new QLearningAgent();
+    expect(trainEpisodeBatch(agent, LEVELS[0], 0)).toEqual([]);
+    expect(agent.epsilon).toBe(0.25);
+  });
+});

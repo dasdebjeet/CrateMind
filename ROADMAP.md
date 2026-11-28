@@ -23,6 +23,7 @@
 - [x] Detect additional common Sokoban deadlock patterns (static 2×2 and wall-lane patterns).
 - [x] Explain the agent's selected action and strongest alternatives.
 - [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
+- [x] Add fast batched training alongside adjustable animated playback.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
 - [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.
 

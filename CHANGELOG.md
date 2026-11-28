@@ -5,6 +5,7 @@ All notable project changes are documented here.
 ## [Unreleased]
 ### Added
 - Add a repeatable greedy-policy evaluation across all six levels, reporting success rate, deadlock rate, timeouts, average decisions per episode, solved-run moves, and average reward.
+- Add fast batched Q-learning and 0.5×, 1×, and 2.5× animated playback speeds.
 ### Added
 - Expand the game from three starter puzzles to six progressively unlocked levels; completed-level progress is saved in local browser storage.
 ### Added
