@@ -8,6 +8,9 @@ All notable project changes are documented here.
 - Add an isolated TensorFlow.js online DQN baseline with epsilon-greedy actions, one-step TD targets, Huber loss, bounded episodes, and explicit tensor cleanup.
 ### Added
 - Add a dashboard selector for tabular Q-learning and SARSA, including on-policy animated training and side-by-side greedy evaluation across all six levels.
+### Improved
+- Make Training Lab evaluation level-specific: run 30 greedy episodes on the selected puzzle for each agent, compare all three on the same level, and clear stale metrics when switching levels.
+
 ### Fixed
 - Mask illegal player moves and blocked crate pushes from exploration, greedy playback, TD bootstrap targets, and policy evaluation for Q-learning, SARSA, and DQN.
 - Shape non-terminal crate-push rewards by distance-to-goal progress so reversible push loops are not rewarded as progress.
