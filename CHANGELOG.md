@@ -1,4 +1,5 @@
 ## Unreleased
+- Allow live animation-speed changes during training without restarting the training effect, resetting the current episode, or discarding its in-progress board state.
 - Fix DQN state encoding for the 12–14×7–8 rectangular campaign boards; the fixed input planes now cover all ten levels, with regression tests for Levels 7–10.
 - Stabilize the action-value diagnostics panel during animated training by reserving its layout space and clamping changing decision text, preventing page-height and scrollbar jitter.
 - Add four advanced, elongated Sokoban levels (Levels 7–10) with staggered barriers, narrow crossings, and multi-crate routing challenges.
