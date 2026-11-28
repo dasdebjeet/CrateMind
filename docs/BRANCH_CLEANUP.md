@@ -18,6 +18,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Archived | `bf56636ad73a261d53edb8fdc986a26fb0c4badf` | `archive/feature/level-progression` | 2026-11-28T05:03:40Z | — | Restore workflow available |
 | 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
 | 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
+| 15 | `feature/30-minute-branch-cleanup` | [#20](https://github.com/dasdebjeet/CrateMind/pull/20) | Archived | `2163bb4eb3e543313a277d3b587597530289a0a8` | `archive/feature/30-minute-branch-cleanup` | 2026-11-28T05:32:07Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
