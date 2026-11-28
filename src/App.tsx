@@ -115,9 +115,17 @@ export default function App() {
 
   useEffect(() => {
     if (!helpPanel) return;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setHelpPanel(null); };
     window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
   }, [helpPanel]);
 
   useEffect(() => { window.localStorage.setItem("cratemind.unlocked-level", String(unlockedLevel)); }, [unlockedLevel]);
@@ -152,13 +160,14 @@ export default function App() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z" && mode === "human" && env.canUndo) {
         event.preventDefault(); undo(); return;
       }
+      if (helpPanel) return;
       const map: Record<string, Action> = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
       const action = map[event.key];
       if (action) { event.preventDefault(); move(action); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [move, undo]);
+  }, [move, undo, helpPanel]);
 
   useEffect(() => {
     if (!training) return;
@@ -355,7 +364,7 @@ export default function App() {
     <header className="topbar">
       <a className="brand" href="#"><span className="brand-mark"><Box size={20}/></span><span>crate<span className="brand-accent">mind</span><small>REINFORCEMENT LEARNING LAB</small></span></a>
       <div className="top-status"><span className="status-dot"/><span>Ready to play</span><span className="version">Preview</span></div>
-      <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button" type="button" title="About CrateMind" aria-label="About CrateMind" onClick={() => setHelpPanel("about")}><CircleHelp size={18}/></button>
+      <div className="theme-switch" role="group" aria-label="Color theme">{([["light",Sun,"Light"],["dark",Moon,"Dark"],["system",Monitor,"System"]] as const).map(([value,Icon,label])=><button key={value} type="button" className={theme===value?"theme-option selected":"theme-option"} onClick={()=>setTheme(value)} aria-label={`${label} theme`} aria-pressed={theme===value} title={`${label} theme`}><Icon size={15}/><span>{label}</span></button>)}</div><button className="icon-button" type="button" title="Help & Learn" aria-label="Help & Learn" onClick={() => setHelpPanel("about")}><CircleHelp size={18}/></button>
     </header>
     <section className="hero-row"><div><div className="eyebrow"><Sparkles size={13}/> A hands-on reinforcement learning lab</div><h1>Push. Learn. <span>Adapt. Conquer.</span></h1><p>Every move is a decision. Every crate is a lesson. Train an agent to master the board.</p></div><div className="hero-stats"><div><span>Episodes</span><strong>{episodes.toLocaleString()}</strong></div><div><span>{algorithm === "dqn" ? "Network parameters" : "Learned states"}</span><strong>{qCount.toLocaleString()}</strong></div><div><span>Last reward</span><strong className={lastReward >= 0 ? "positive" : ""}>{lastReward.toFixed(1)}</strong></div></div></section>
     <section className="workspace">
@@ -394,7 +403,7 @@ export default function App() {
     {helpPanel && <div className="help-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setHelpPanel(null); }}>
       <section className="help-dialog" role="dialog" aria-modal="true" aria-labelledby="help-dialog-title">
         <div className="help-dialog-head">
-          <div><span className="panel-kicker">{helpPanel === "about" ? "PROJECT OVERVIEW" : helpPanel === "how-to-play" ? "PLAYER GUIDE" : "BEGINNER LEARNING GUIDE"}</span><h2 id="help-dialog-title">{helpPanel === "about" ? <><CircleHelp size={21}/> About CrateMind</> : helpPanel === "how-to-play" ? <><BookOpen size={21}/> How to play</> : <><GraduationCap size={21}/> How reinforcement learning works</>}</h2><p>{helpPanel === "about" ? "CrateMind is an interactive Sokoban environment for exploring reinforcement learning through play and experimentation." : helpPanel === "how-to-play" ? "Everything you need to move crates, solve puzzles, and use the learning lab." : "A plain-language tour of how the agents learn from the game, one experience at a time."}</p></div>
+          <div><span className="panel-kicker">{helpPanel === "about" ? "HELP CENTRE" : helpPanel === "how-to-play" ? "PLAYER GUIDE" : "BEGINNER LEARNING GUIDE"}</span><h2 id="help-dialog-title">{helpPanel === "about" ? <><CircleHelp size={21}/> Help & Learn</> : helpPanel === "how-to-play" ? <><BookOpen size={21}/> How to play</> : <><GraduationCap size={21}/> How reinforcement learning works</>}</h2><p>{helpPanel === "about" ? "CrateMind is an interactive Sokoban environment for exploring reinforcement learning through play and experimentation." : helpPanel === "how-to-play" ? "Everything you need to move crates, solve puzzles, and use the learning lab." : "A plain-language tour of how the agents learn from the game, one experience at a time."}</p></div>
           <button className="help-close-button" type="button" onClick={() => setHelpPanel(null)} aria-label="Close guide"><X size={18}/></button>
         </div>
         <div className="help-dialog-content">
@@ -406,7 +415,13 @@ export default function App() {
             <section className="guide-section"><h3>5. Read the board</h3><ul><li>Glowing rings show goal locations; crates must finish on these tiles.</li><li><strong>Moves</strong> counts successful player moves.</li><li><strong>Goals filled</strong> shows how many goals currently have a crate.</li><li>A crate-stuck message means the game detected a deadlock. Undo the last push if possible, or reset the board.</li></ul><p>Training progress lives in the current page session. Refreshing the page resets the agents' learned knowledge.</p></section>
           </> : <>
             <section className="guide-section"><h3>The big idea: learn by trying</h3><p>Reinforcement learning (RL) is a way to teach a computer through experience. We do not give the agent a list of moves that solves each puzzle. Instead, it tries moves, sees what happens, receives feedback, and gradually learns which choices tend to lead to better outcomes.</p><div className="guide-callout"><Sparkles size={17}/><span>Think of teaching someone a new board game: they try a move, notice whether it helped or caused trouble, remember the result, and use that experience next time.</span></div></section>
-            <section className="guide-section"><h3>One learning cycle</h3><div className="learning-steps"><div><b>1</b><span><strong>See the situation</strong>Where is the player? Where are the crates, walls, and goals? This is the <em>state</em>.</span></div><div><b>2</b><span><strong>Choose a move</strong>Move up, down, left, or right. The move is the <em>action</em>. The game filters out moves that are not legal.</span></div><div><b>3</b><span><strong>Get feedback</strong>The game changes the board and gives a <em>reward</em>: helpful progress is encouraged, bad outcomes are discouraged.</span></div><div><b>4</b><span><strong>Learn from it</strong>The agent updates its estimate of how useful that action was in that situation.</span></div><div><b>5</b><span><strong>Try again</strong>The next move starts another cycle. A sequence of moves until solved, stuck, or the step limit is an <em>episode</em>.</span></div></div></section>
+            <section className="guide-section"><h3>One learning cycle</h3><ol className="learning-steps">
+              <li><span className="learning-step-number">01</span><div className="learning-step-copy"><strong>See the situation</strong><p>Where is the player? Where are the crates, walls, and goals? This is the <em>state</em>.</p></div></li>
+              <li><span className="learning-step-number">02</span><div className="learning-step-copy"><strong>Choose a move</strong><p>Move up, down, left, or right. The move is the <em>action</em>. The game filters out moves that are not legal.</p></div></li>
+              <li><span className="learning-step-number">03</span><div className="learning-step-copy"><strong>Get feedback</strong><p>The game changes the board and gives a <em>reward</em>: helpful progress is encouraged, bad outcomes are discouraged.</p></div></li>
+              <li><span className="learning-step-number">04</span><div className="learning-step-copy"><strong>Learn from it</strong><p>The agent updates its estimate of how useful that action was in that situation.</p></div></li>
+              <li><span className="learning-step-number">05</span><div className="learning-step-copy"><strong>Try again</strong><p>The next move starts another cycle. A sequence of moves until solved, stuck, or the step limit is an <em>episode</em>.</p></div></li>
+            </ol></section>
             <section className="guide-section"><h3>What counts as a good or bad result?</h3><ul><li><strong>Solve the puzzle:</strong> a large positive reward.</li><li><strong>Push a crate closer to a goal:</strong> a positive progress reward.</li><li><strong>Push a crate farther from its nearest goal:</strong> a negative progress reward.</li><li><strong>Make an ordinary move:</strong> a small cost, so wandering forever is not attractive.</li><li><strong>Reach a detected deadlock:</strong> a strong penalty; that training episode ends.</li></ul><p>These rewards are guidance, not a complete plan. The distance-based crate reward is a simple hint and can be imperfect in puzzles where a crate must temporarily move away from a goal.</p></section>
             <section className="guide-section"><h3>Explore or use what you know?</h3><p>At first, the agent needs to <strong>explore</strong>: it sometimes tries a random legal move to gather experience. At other times it <strong>exploits</strong>: it chooses the move it currently believes is best. The Exploration (ε) setting controls how often it takes a random action. CrateMind gradually lowers this value during training, so the agent usually explores more early and uses what it has learned more later.</p><p>The action values shown in the dashboard are the agent's estimates of future reward for each move. They are <strong>not percentages or probabilities</strong>. A higher value means “this move currently looks more promising to me.”</p></section>
             <section className="guide-section"><h3>Three ways the agents learn</h3><div className="guide-grid algorithm-guide-grid"><div><strong>Q-learning · a score table</strong><span>Stores scores for situations it has seen. It learns toward the best estimated next move, even if it did not actually choose that move.</span></div><div><strong>SARSA · a score table</strong><span>Also stores scores, but learns from the next move it actually chose. That makes its learning follow its real behaviour more closely.</span></div><div><strong>DQN · a neural network</strong><span>Instead of remembering a separate table entry for every board arrangement, a small neural network looks at the board layout and estimates scores for the four moves.</span></div></div><p>Q-learning and SARSA are often easier to learn on small, discrete puzzles like these. DQN can generalize through a neural network, but it is more complicated to train and is not automatically better.</p></section>
