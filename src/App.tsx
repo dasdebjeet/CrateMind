@@ -5,7 +5,7 @@ import { Activity, Bot, Box, BrainCircuit, Undo2, ChevronDown, ChevronLeft, Chev
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
-import { QLearningAgent, trainEpisodeBatch } from "./rl/qLearning";
+import { QLearningAgent } from "./rl/qLearning";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
@@ -80,6 +80,8 @@ export default function App() {
   const [evaluation, setEvaluation] = useState<AgentEvaluation | null>(null);
   const trainingEnvRef = useRef<SokobanEnvironment | null>(null);
   const episodeRewardRef = useRef(0);
+  const trainingParamsRef = useRef({ alpha, gamma, epsilon });
+  trainingParamsRef.current = { alpha, gamma, epsilon };
   const [theme, setTheme] = useState<ThemePreference>(() => {
     const saved = window.localStorage.getItem("cratemind.theme");
     return saved === "light" || saved === "dark" || saved === "system" ? saved : "system";
@@ -147,31 +149,30 @@ export default function App() {
     agent.epsilon = epsilon;
 
     if (trainingMode === "fast") {
-      // Learn in independent environments while leaving the visible board untouched.
+      // Run one independent episode per task so rendering and controls can
+      // respond between episodes instead of blocking for eight full episodes.
       trainingEnvRef.current = null;
       episodeRewardRef.current = 0;
       let cancelled = false;
       let timer: number | undefined;
-      const runBatch = () => {
+      const runEpisode = () => {
         if (cancelled) return;
-        agent.alpha = alpha;
-        agent.gamma = gamma;
-        agent.epsilon = epsilon;
-        const batch = trainEpisodeBatch(agent, LEVELS[levelIndex], 8, 180);
-        batch.forEach(result => { if (result.solved) completeLevel(levelIndex); });
-        setEpisodes(value => value + batch.length);
-        setHistory(current => {
-          const firstEpisode = current[current.length - 1]?.episode ?? 0;
-          return [...current, ...batch.map((result, index) => ({
-            episode: firstEpisode + index + 1,
-            reward: result.reward
-          }))].slice(-40);
-        });
-        if (batch.length) setLastReward(batch[batch.length - 1].reward);
+        agent.alpha = trainingParamsRef.current.alpha;
+        agent.gamma = trainingParamsRef.current.gamma;
+        const result = agent.trainEpisode(new SokobanEnvironment(LEVELS[levelIndex]), 180);
+        agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
+        if (result.solved) completeLevel(levelIndex);
+        setEpisodes(value => value + 1);
+        setHistory(current => [
+          ...current.slice(-39),
+          { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: result.reward }
+        ]);
+        setLastReward(result.reward);
         setEpsilon(agent.epsilon);
-        timer = window.setTimeout(runBatch, 16);
+        // Yield after every episode so the browser can render and process input.
+        timer = window.setTimeout(runEpisode, 16);
       };
-      timer = window.setTimeout(runBatch, 0);
+      timer = window.setTimeout(runEpisode, 0);
       return () => {
         cancelled = true;
         if (timer !== undefined) window.clearTimeout(timer);
@@ -203,12 +204,13 @@ export default function App() {
         const completedReward = episodeRewardRef.current;
         setEpisodes(v => v + 1);
         setHistory(h => [...h.slice(-39), { episode: (h[h.length - 1]?.episode ?? 0) + 1, reward: completedReward }]);
-        setEpsilon(v => Math.max(0.03, v * 0.992));
+        agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
+        setEpsilon(agent.epsilon);
         trainingEnvRef.current = null;
       }
     }, animationSpeed);
     return () => window.clearInterval(timer);
-  }, [training, trainingMode, animationSpeed, agent, alpha, gamma, epsilon, levelIndex, completeLevel]);
+  }, [training, trainingMode, animationSpeed, agent, levelIndex, completeLevel]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
@@ -263,11 +265,11 @@ export default function App() {
               <span>Speed</span>
               {[{value:500,label:"0.5×"},{value:260,label:"1×"},{value:100,label:"2.5×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
             </div>}
-            {trainingMode==="fast"&&<small className="training-mode-note">8 episodes per batch · board playback paused</small>}
+            {trainingMode==="fast"&&<small className="training-mode-note">Fast learning · yields between episodes · board playback paused</small>}
           </div>
-          <div className="parameter"><div><label>Exploration <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>setEpsilon(Number(e.target.value))}/><small>How often the agent tries a random action.</small></div>
-          <div className="parameter"><div><label>Learning rate <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>setAlpha(Number(e.target.value))}/><small>How strongly new information updates its knowledge.</small></div>
-          <div className="parameter"><div><label>Discount factor <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>setGamma(Number(e.target.value))}/><small>How much future rewards matter right now.</small></div>
+          <div className="parameter"><div><label>Exploration <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>{const value=Number(e.target.value);agent.epsilon=value;setEpsilon(value)}}/><small>How often the agent tries a random action.</small></div>
+          <div className="parameter"><div><label>Learning rate <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>{const value=Number(e.target.value);agent.alpha=value;setAlpha(value)}}/><small>How strongly new information updates its knowledge.</small></div>
+          <div className="parameter"><div><label>Discount factor <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>{const value=Number(e.target.value);agent.gamma=value;setGamma(value)}}/><small>How much future rewards matter right now.</small></div>
         </div>
         <div className="panel chart-panel"><div className="panel-head"><div><span className="panel-kicker">Learning progress</span><h3><Activity size={16}/> Episode rewards</h3></div><span className="chart-unit">Reward</span></div><div className="chart-area">{history.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={history}><defs><linearGradient id="rewardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55d9a5" stopOpacity={0.3}/><stop offset="100%" stopColor="#55d9a5" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#23322b" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="episode" tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false} width={30}/><Tooltip contentStyle={{background:"#111a16",border:"1px solid #2c4036",borderRadius:8,color:"#e6f1eb"}}/><Area type="monotone" dataKey="reward" stroke="#55d9a5" fill="url(#rewardFill)" strokeWidth={2} /></AreaChart></ResponsiveContainer>:<div className="empty-chart"><Activity size={22}/><span>Start training to see the agent learn</span></div>}</div><div className="evaluation-controls"><button className="subtle-button" onClick={runEvaluation} disabled={training || aiPlaying}><Activity size={14}/> Evaluate agent · 5 runs per level</button>{evaluation&&<div className="evaluation-results"><div><strong>{Math.round(evaluation.successRate*100)}%</strong><span>Success rate</span></div><div><strong>{evaluation.averageMovesWhenSolved.toFixed(1)}</strong><span>Avg. moves solved</span></div><div><strong>{Math.round(evaluation.deadlockRate*100)}%</strong><span>Deadlock rate</span></div><div><strong>{evaluation.timedOut}</strong><span>Timed out</span></div><small>{evaluation.episodes} greedy episodes · avg reward {evaluation.averageReward.toFixed(1)}</small></div>}</div></div>
         <div className="panel q-panel"><div className="panel-head"><div><span className="panel-kicker">Current position</span><h3><Cpu size={16}/> Action values · Q(s,a)</h3></div><span className="chart-unit">Q-table</span></div><div className="q-bars">{(["UP","RIGHT","DOWN","LEFT"] as const).map((name,i)=><div className="q-row" key={name}><span>{name}</span><div className="q-track"><i style={{width:`${Math.max(3,Math.min(100,(qValues[[0,3,1,2][i]]+2)/5*100))}%`}}/></div><b>{qValues[[0,3,1,2][i]].toFixed(2)}</b></div>)}</div><p className="q-note">Higher Q-values mean the agent expects more long-term reward from that action.</p>{selectedDecision&&<div className="decision-summary"><div className="decision-head"><span>Latest decision</span><b className={selectedDecision.mode}>{selectedDecision.mode==="explore"?"Exploration":"Exploitation"}</b></div><div className="decision-action"><strong>{selectedDecision.action.toUpperCase()}</strong><span>Q-value {selectedDecision.qValue.toFixed(2)}</span></div><p>{selectedDecision.mode==="explore"?"The agent tried a random action to gather experience.":"The agent selected its highest-valued action based on current knowledge."}{selectedDecision.mode==="explore"?" Its current best-known action is "+selectedDecision.bestAction.toUpperCase()+" ("+selectedDecision.bestQValue.toFixed(2)+").":""}</p><div className="decision-alternatives"><span>Other options</span>{selectedDecision.alternatives.slice(0,2).map(item=><small key={item.action}>{item.action.toUpperCase()} · {item.value.toFixed(2)}</small>)}</div></div>}</div>
