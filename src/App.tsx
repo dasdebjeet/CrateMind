@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
 import { Activity, Bot, BookOpen, Box, BrainCircuit, GraduationCap, Undo2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Monitor, Moon, Pause, Play, RotateCcw, Sparkles, Sun, Trophy, UserRound, Volume2, VolumeX, X } from "lucide-react";
@@ -12,7 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
-import { BufferGeometry, Float32BufferAttribute, Group } from "three";
+import { BufferGeometry, Float32BufferAttribute, type Group } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 type GhostMood = "idle" | "move" | "error" | "success";
@@ -99,6 +99,9 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   }, []);
   const ghostRef = useRef<Group>(null);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
+  useLayoutEffect(() => {
+    ghostRef.current?.position.set(player.x - offsetX + 0.5, 0.42, player.y - offsetZ + 0.5);
+  }, [level.id, offsetX, offsetZ]);
   useFrame(({ clock }, delta) => {
     const ghost = ghostRef.current;
     if (!ghost) return;
@@ -135,7 +138,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       </group>;
     }))}
     {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color={dark ? "#ff8eaa" : "#f06c91"} height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color={dark ? "#ffd0e1" : "#fff0f4"} /></mesh></group>)}
-    <group ref={ghostRef} position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
+    <group ref={ghostRef}>
         {/* One continuous, beveled silhouette: rounded dome above a four-wave ghost hem. */}
         <mesh castShadow receiveShadow>
           <primitive object={ghostGeometry} attach="geometry" />
