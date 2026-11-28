@@ -4,6 +4,11 @@ All notable project changes are documented here.
 
 ## [Unreleased]
 ### Added
+- Detect simple non-goal corner deadlocks, apply a strong negative reward, and stop the affected training episode.
+- Show a clear crate-stuck message and reset action in the game view.
+### Improved
+- Replace several all-caps dashboard labels with clearer, more approachable interface copy and calmer typography.
+### Added
 - Light, dark, and system appearance modes with browser-persisted preference and OS preference tracking.
 - User documentation covering setup, gameplay, Q-learning concepts, troubleshooting, and branch cleanup.
 - Ordered feature-branch cleanup register for merged PR branches.
