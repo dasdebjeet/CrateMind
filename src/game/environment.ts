@@ -28,7 +28,7 @@ export class SokobanEnvironment {
 
   get solved() { return this.level.goals.every(g => this.crates.some(c => same(c, g))); }
   getState() {
-    return [key(this.player), ...this.crates.map(key).sort()].join("|");
+    return [`level:${this.level.id}`, key(this.player), ...this.crates.map(key).sort()].join("|");
   }
 
   step(action: Action): StepResult {
