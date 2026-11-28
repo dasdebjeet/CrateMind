@@ -225,3 +225,19 @@ body{
 :root[data-theme="dark"] .hero-stats strong,:root[data-theme="dark"] .move-stats b,:root[data-theme="dark"] .parameter strong{color:#f7f7f8}
 button:focus-visible{outline-color:var(--accent)}
 @media(hover:hover){.level:hover,.mode-choice:hover,.dpad-key:hover{filter:brightness(1.08)}}
+
+/* Training playback and decision diagnostics */
+.decision-summary{margin-top:15px;padding:12px;border:1px solid var(--line);border-radius:9px;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+.decision-head,.decision-action,.decision-alternatives{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.decision-head span,.decision-alternatives span{font-size:10px;color:var(--muted);font-weight:600}
+.decision-head b{font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:4px 7px;border-radius:5px}
+.decision-head b.explore{background:#fff0d8;color:#9b6416}
+.decision-head b.exploit{background:#eee8ff;color:#6840c9}
+:root[data-theme="dark"] .decision-head b.explore{background:#3d2c16;color:#ffd28b}
+:root[data-theme="dark"] .decision-head b.exploit{background:#30234a;color:#cbb5ff}
+.decision-action{justify-content:flex-start;margin:10px 0 6px}
+.decision-action strong{font-size:17px;color:var(--accent)}
+.decision-action span{font:10px var(--mono);color:var(--muted)}
+.decision-summary p{font-size:10px;line-height:1.55;color:var(--muted);margin:0 0 10px}
+.decision-alternatives{justify-content:flex-start;flex-wrap:wrap}
+.decision-alternatives small{font:9px var(--mono);color:var(--text);background:var(--surface-raised);border:1px solid var(--line);border-radius:5px;padding:4px 6px}
