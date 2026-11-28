@@ -1,4 +1,5 @@
 ## Unreleased
+- Fix the solved-level overlay intercepting clicks: explicitly re-enable pointer events on the Next level button so players can advance after completing a puzzle.
 - Fix wall-to-floor intersections by aligning wall-block bases with the top surface of their underlying floor tiles, removing the overlapping geometry that caused visible bottom-edge flicker while orbiting.
 - Close the remaining wall/floor seam by extending wall blocks 0.002 units into their floor tiles, avoiding a visible clearance gap.
 - Make board shadows responsive to OrbitControls rotation by moving the directional key light with the camera azimuth, fitting its shadow frustum to each level, and continuously refreshing contact shadows as Cute and crates move.
