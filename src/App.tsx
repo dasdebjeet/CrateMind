@@ -455,7 +455,7 @@ export default function App() {
             </div>
             {trainingMode==="animated"&&<div className="speed-switch" role="group" aria-label="Animation speed">
               <span>Speed</span>
-              {[{value:1,label:"1×"},{value:3,label:"3×"},{value:5,label:"5×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
+              {[{value:1,label:"1×"},{value:3,label:"3×"},{value:5,label:"5×"},{value:10,label:"10×"},{value:20,label:"20×"}].map(option=><button key={option.value} type="button" className={animationSpeed===option.value?"speed-button selected":"speed-button"} aria-pressed={animationSpeed===option.value} onClick={()=>setAnimationSpeed(option.value)}>{option.label}</button>)}
             </div>}
             {trainingMode==="fast"&&<small className="training-mode-note">Fast learning · yields between episodes · board playback paused</small>}
           </div>
