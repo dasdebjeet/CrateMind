@@ -12,6 +12,7 @@ This file is the ordered queue for removing feature branches after their pull re
 | 4 | `feature/rl-state-isolation` | [#4](https://github.com/dasdebjeet/CrateMind/pull/4) | Merged | Ready to delete |
 | 5 | `feature/product-ui-docs` | [#5](https://github.com/dasdebjeet/CrateMind/pull/5) | Merged | Ready to delete |
 | 6 | `feature/deadlock-detection` | [#7](https://github.com/dasdebjeet/CrateMind/pull/7) | Merged | Ready to delete |
+| 7 | `feature/undo-moves` | [#10](https://github.com/dasdebjeet/CrateMind/pull/10) | Merged | Ready to delete |
 
 ## Cleanup rules
 
