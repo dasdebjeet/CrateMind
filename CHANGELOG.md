@@ -1,5 +1,5 @@
 ## Unreleased
-- Replace the individual raised floor tiles with a continuous board foundation and a precisely aligned wireframe grid that follows each level's dimensions in both light and dark themes.
+- Add a subtle fine mesh lattice to the outer base foundation beneath the raised floor tiles, while preserving the individual floor tiles and their original appearance.
 - Make the complete interface responsive across phones and tablets: fluid board sizing, swipeable level selection, touch-sized controls, stacked dashboard panels, and compact help dialogs.
 - Replace Cute's pale, over-emissive body tint with a saturated cyan-to-blue-to-violet-to-pink aurora field that moves across the shell; remove body emissive wash, reduce the face-area point light, and tone down clearcoat so the colour gradient remains distinct while the body keeps its 3D shading.
 - Move Cute's two matching round black anime eyes onto the visible front surface of the orb, enlarge them, and add clearly visible mirrored white pupils and glints; fix the previous eye meshes being buried inside the body.
