@@ -3,6 +3,8 @@
 All notable project changes are documented here.
 
 ## [Unreleased]
+### Fixed
+- Prevent fast-training batches from monopolizing the browser main thread; yield between episodes and avoid restarting the training loop on every exploration-rate update.
 ### Added
 - Add a repeatable greedy-policy evaluation across all six levels, reporting success rate, deadlock rate, timeouts, average decisions per episode, solved-run moves, and average reward.
 - Add fast batched Q-learning and 0.5×, 1×, and 2.5× animated playback speeds.
