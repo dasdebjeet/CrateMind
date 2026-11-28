@@ -21,7 +21,8 @@
 ## Gameplay depth — v0.2
 - [x] Undo the last successful move, including crate pushes.
 - [x] Detect additional common Sokoban deadlock patterns (static 2×2 and wall-lane patterns).
-- [ ] Explain the agent's selected action and strongest alternatives.
+- [x] Explain the agent's selected action and strongest alternatives.
+- [x] Animate training transitions on the visible board and distinguish exploration from greedy playback.
 - [ ] Add a progression path beyond the three starter levels.
 
 ## Milestones
