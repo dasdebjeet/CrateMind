@@ -12,7 +12,7 @@ async function call(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 const encPath = (s) => s.split("/").map(encodeURIComponent).join("/");
-const eligible = (b) => typeof b === "string" && b.startsWith("feature/") && b !== "main" && b !== "development";
+const eligible = (b) => typeof b === "string" && /^feature\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(b) && !b.split("/").some(part => !part || part === "." || part === ".." || part.endsWith(".lock")) && !b.includes("//") && !b.includes("@{");
 const tagName = (b) => "archive/" + b;
 async function getRegister() {
   const f = await call("/contents/docs/BRANCH_CLEANUP.md?ref=development");
@@ -101,8 +101,6 @@ async function cleanup() {
       continue;
     }
     if (branchRef.object.sha !== p.head.sha) { console.log("Branch moved; skip " + branch); continue; }
-    const cmp = await call("/compare/development..." + p.head.sha);
-    if (!cmp || cmp.ahead_by !== 0) { console.log("Unique commits remain; skip " + branch); continue; }
     await call("/git/refs/heads/" + encPath(branch), { method: "DELETE" });
     await updateRegister({ branch, pr: p.number, status: "Deleted", sha: p.head.sha, archiveRef: name, archivedAt: tag.tagger.date, deletedAt: new Date().toISOString(), recovery: "Available" });
     console.log("Deleted " + branch + "; retained " + name);
