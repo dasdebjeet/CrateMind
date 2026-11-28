@@ -19,6 +19,7 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
 | 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
 | 15 | `feature/30-minute-branch-cleanup` | [#20](https://github.com/dasdebjeet/CrateMind/pull/20) | Archived | `2163bb4eb3e543313a277d3b587597530289a0a8` | `archive/feature/30-minute-branch-cleanup` | 2026-11-28T05:32:07Z | — | Restore workflow available |
+| 16 | `feature/prevent-lifecycle-workflow-loop` | [#22](https://github.com/dasdebjeet/CrateMind/pull/22) | Archived | `a96c2d1367e15e3f2cf2b1f7976c4ddcdd94d1c5` | `archive/feature/prevent-lifecycle-workflow-loop` | 2026-11-28T05:44:21Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
@@ -37,8 +38,3 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 - **Archived** — exact commit is backed up; 30-minute grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
 - **Restored** — original branch name was recreated from the archive; automatic cleanup skips it until a new lifecycle is explicitly established.
-
-
-## Workflow loop prevention
-
-Register-only automation commits are excluded from the lifecycle workflow's development push trigger, and the script also skips the known register-update commit message. This keeps documentation bookkeeping from recursively invoking backlog archival while preserving the 30-minute scheduled cleanup and merged-PR archive handler.
