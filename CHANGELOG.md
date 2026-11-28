@@ -1,0 +1,20 @@
+# Changelog
+
+All notable project changes are documented here.
+
+## [Unreleased]
+### Improved
+- Add animated, step-by-step greedy playback for the learned Q-learning policy.
+- Keep training episodes separate from visible gameplay playback.
+- Open the second starter level's route and add breadth-first solvability coverage for all starter levels.
+### Added
+- GitHub Pages preview deployment from `development`; production deploys from `main`.
+- Initial React, TypeScript, and Vite application scaffold.
+- 3D Sokoban board with manual controls and three starter layouts.
+- Renderer-independent environment transitions and reward signals.
+- Tabular Q-learning baseline with tunable hyperparameters.
+- Training dashboard with reward history and Q-value inspection.
+- Initial environment unit tests.
+- GitHub Pages deployment workflow, publishing the production build from `main`.
+### Changed
+- Configure Vite asset paths for the `/CrateMind/` GitHub Pages project URL.

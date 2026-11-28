@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls, ContactShadows, Float } from "@react-three/drei";
+import { Activity, Bot, Box, BrainCircuit, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, CircleHelp, Cpu, Gauge, Pause, Play, RotateCcw, Sparkles, Trophy, UserRound } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { LEVELS } from "./game/levels";
+import { SokobanEnvironment } from "./game/environment";
+import { QLearningAgent } from "./rl/qLearning";
+import type { Action, Position } from "./game/types";
+
+function Block({ position, color, height = 0.55, emissive = "#000000" }: { position: [number, number, number]; color: string; height?: number; emissive?: string }) {
+  return <mesh position={position} castShadow receiveShadow>
+    <boxGeometry args={[0.86, height, 0.86]} />
+    <meshStandardMaterial color={color} roughness={0.72} emissive={emissive} />
+  </mesh>;
+}
+
+function Scene({ level, player, crates }: { level: typeof LEVELS[number]; player: Position; crates: Position[] }) {
+  const offsetX = level.width / 2, offsetZ = level.height / 2;
+  const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
+  return <>
+    <color attach="background" args={["#090e0c"]} />
+    <fog attach="fog" args={["#090e0c", 12, 25]} />
+    <ambientLight intensity={0.8} />
+    <directionalLight position={[5, 10, 6]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} />
+    <pointLight position={[-5, 4, -4]} intensity={35} color="#42d6a0" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.16, 0]} receiveShadow>
+      <planeGeometry args={[level.width + 2, level.height + 2]} />
+      <meshStandardMaterial color="#111a16" roughness={0.95} />
+    </mesh>
+    {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
+      const wall = level.walls.some(w => w.x === x && w.y === y);
+      const goal = level.goals.some(g => g.x === x && g.y === y);
+      return <group key={`${x}-${y}`}>
+        <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? "#183e32" : "#1b2822"} height={0.12} emissive={goal ? "#0c4d36" : "#000000"} />
+        {wall && <Block position={[x - offsetX + 0.5, 0.48, y - offsetZ + 0.5]} color="#34433c" height={1.1} />}
+        {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color="#55e6aa" />
+        </mesh>}
+      </group>;
+    }))}
+    {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color="#c18a4b" height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color="#f0c58a" /></mesh></group>)}
+    <Float speed={2} floatIntensity={0.08}>
+      <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
+        <mesh castShadow><capsuleGeometry args={[0.27,0.35,5,12]} /><meshStandardMaterial color="#5ce0ac" roughness={0.35} metalness={0.18} /></mesh>
+        <mesh position={[0,0.16,0.235]}><sphereGeometry args={[0.055,12,12]} /><meshBasicMaterial color="#07130e" /></mesh>
+      </group>
+    </Float>
+    <ContactShadows position={[0,-0.12,0]} opacity={0.35} blur={2.5} scale={18} />
+    <OrbitControls enablePan={false} minPolarAngle={0.55} maxPolarAngle={1.35} minDistance={7} maxDistance={15} />
+  </>;
+}
+
+export default function App() {
+  const [levelIndex, setLevelIndex] = useState(0);
+  const [env, setEnv] = useState(() => new SokobanEnvironment(LEVELS[0]));
+  const [snapshot, setSnapshot] = useState({ player: env.player, crates: env.crates, steps: 0, solved: false });
+  const [mode, setMode] = useState<"human" | "ai">("human");
+  const [agent] = useState(() => new QLearningAgent());
+  const [training, setTraining] = useState(false);
+  const [aiPlaying, setAiPlaying] = useState(false);
+  const [episodes, setEpisodes] = useState(0);
+  const [history, setHistory] = useState<{ episode: number; reward: number }[]>([]);
+  const [epsilon, setEpsilon] = useState(0.25);
+  const [alpha, setAlpha] = useState(0.2);
+  const [gamma, setGamma] = useState(0.95);
+  const [lastReward, setLastReward] = useState(0);
+
+  const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved }), [env]);
+  const move = useCallback((action: Action) => {
+    if (mode !== "human" || snapshot.solved) return;
+    const result = env.step(action); setLastReward(result.reward); sync();
+  }, [env, mode, snapshot.solved, sync]);
+
+  const playAgent = () => {
+    setTraining(false);
+    setMode("ai");
+    const next = new SokobanEnvironment(LEVELS[levelIndex]);
+    setEnv(next);
+    setSnapshot({ player: { ...next.player }, crates: next.crates.map(p => ({ ...p })), steps: 0, solved: false });
+    setAiPlaying(true);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const map: Record<string, Action> = { ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right" };
+      const action = map[event.key];
+      if (action) { event.preventDefault(); move(action); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [move]);
+
+  useEffect(() => {
+    if (!training) return;
+    const timer = window.setInterval(() => {
+      agent.alpha = alpha; agent.gamma = gamma; agent.epsilon = epsilon;
+      const result = agent.trainEpisode(new SokobanEnvironment(LEVELS[levelIndex]));
+      setEpisodes(v => v + 1); setLastReward(result.reward);
+      setHistory(h => [...h.slice(-39), { episode: episodes + 1, reward: result.reward }]);
+      setEpsilon(v => Math.max(0.03, v * 0.992));
+    }, 90);
+    return () => window.clearInterval(timer);
+  }, [training, agent, alpha, gamma, epsilon, levelIndex, episodes]);
+
+  useEffect(() => {
+    if (!aiPlaying || training) return;
+    const timer = window.setInterval(() => {
+      if (env.solved || env.steps >= 180) {
+        setAiPlaying(false);
+        return;
+      }
+      const action = agent.chooseAction(env.getState(), false);
+      const result = env.step(action);
+      setLastReward(result.reward);
+      sync();
+      if (result.solved || env.steps >= 180) setAiPlaying(false);
+    }, 420);
+    return () => window.clearInterval(timer);
+  }, [aiPlaying, training, env, agent, sync]);
+
+  const reset = () => { setTraining(false); setAiPlaying(false); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setLastReward(0); };
+  const changeLevel = (index: number) => { setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false }); setTraining(false); setAiPlaying(false); };
+  const qCount = agent.q.size;
+  const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
+  const actionButtons: { action: Action; Icon: typeof ChevronUp }[] = [{ action: "up", Icon: ChevronUp }, { action: "left", Icon: ChevronLeft }, { action: "down", Icon: ChevronDown }, { action: "right", Icon: ChevronRight }];
+  return <main className="app-shell">
+    <header className="topbar">
+      <a className="brand" href="#"><span className="brand-mark"><Box size={20}/></span><span>crate<span className="brand-accent">mind</span><small>REINFORCEMENT LEARNING LAB</small></span></a>
+      <div className="top-status"><span className="status-dot"/><span>ENVIRONMENT ONLINE</span><span className="version">ALPHA 0.1</span></div>
+      <button className="icon-button" title="About CrateMind"><CircleHelp size={18}/></button>
+    </header>
+    <section className="hero-row"><div><div className="eyebrow"><Sparkles size={13}/> THE REINFORCEMENT LEARNING PLAYGROUND</div><h1>Push. Learn. <span>Adapt. Conquer.</span></h1><p>Every move is a decision. Every crate is a lesson. Train an agent to master the board.</p></div><div className="hero-stats"><div><span>EPISODES</span><strong>{episodes.toLocaleString()}</strong></div><div><span>Q-STATES</span><strong>{qCount.toLocaleString()}</strong></div><div><span>LAST REWARD</span><strong className={lastReward >= 0 ? "positive" : ""}>{lastReward.toFixed(1)}</strong></div></div></section>
+    <section className="workspace">
+      <div className="game-column">
+        <div className="panel game-panel">
+          <div className="panel-head"><div><span className="panel-kicker">LIVE ENVIRONMENT</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select">{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)}>{String(i+1).padStart(2,"0")}</button>)}</div></div>
+          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"MANUAL CONTROL":"AI OBSERVATION"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> PUZZLE SOLVED</div>}</div>
+          <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> MOVES</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> CRATES PLACED</span></div><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> RESET BOARD</button></div>
+        </div>
+        <div className="controls-row">
+          <div className="panel control-panel"><div className="panel-head compact"><div><span className="panel-kicker">PLAYER CONTROLS</span><h3>Make a move</h3></div><span className="key-hint">WASD / ARROWS</span></div><div className="dpad">{actionButtons.map(({action,Icon})=><button key={action} onClick={()=>move(action)} disabled={mode!=="human"||snapshot.solved} className={"dpad-key "+action}><Icon size={18}/></button>)}</div></div>
+          <div className="panel mode-panel"><span className="panel-kicker">CONTROL MODE</span><button className={mode==="human"?"mode-choice selected":"mode-choice"} onClick={()=>{setMode("human");setTraining(false);setAiPlaying(false)}}><UserRound size={17}/><span>Human</span><small>YOU PLAY</small></button><button className={mode==="ai"?"mode-choice selected":"mode-choice"} onClick={playAgent}><Bot size={17}/><span>AI Agent</span><small>AGENT PLAYS</small></button></div>
+        </div>
+      </div>
+      <aside className="side-column">
+        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">AGENT CONTROL</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"TRAINING":"IDLE"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"PAUSE TRAINING":"START TRAINING"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> PLAY AGENT</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
+          <div className="parameter"><div><label>EXPLORATION <em>ε</em></label><strong>{epsilon.toFixed(2)}</strong></div><input type="range" min="0.03" max="1" step="0.01" value={epsilon} onChange={e=>setEpsilon(Number(e.target.value))}/><small>How often the agent tries a random action.</small></div>
+          <div className="parameter"><div><label>LEARNING RATE <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>setAlpha(Number(e.target.value))}/><small>How strongly new information updates its knowledge.</small></div>
+          <div className="parameter"><div><label>DISCOUNT FACTOR <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>setGamma(Number(e.target.value))}/><small>How much future rewards matter right now.</small></div>
+        </div>
+        <div className="panel chart-panel"><div className="panel-head"><div><span className="panel-kicker">LEARNING CURVE</span><h3><Activity size={16}/> Episode rewards</h3></div><span className="chart-unit">REWARD</span></div><div className="chart-area">{history.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={history}><defs><linearGradient id="rewardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55d9a5" stopOpacity={0.3}/><stop offset="100%" stopColor="#55d9a5" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#23322b" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="episode" tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false} width={30}/><Tooltip contentStyle={{background:"#111a16",border:"1px solid #2c4036",borderRadius:8,color:"#e6f1eb"}}/><Area type="monotone" dataKey="reward" stroke="#55d9a5" fill="url(#rewardFill)" strokeWidth={2} /></AreaChart></ResponsiveContainer>:<div className="empty-chart"><Activity size={22}/><span>Start training to see the agent learn</span></div>}</div></div>
+        <div className="panel q-panel"><div className="panel-head"><div><span className="panel-kicker">CURRENT STATE</span><h3><Cpu size={16}/> Action values · Q(s,a)</h3></div><span className="chart-unit">Q-TABLE</span></div><div className="q-bars">{(["UP","RIGHT","DOWN","LEFT"] as const).map((name,i)=><div className="q-row" key={name}><span>{name}</span><div className="q-track"><i style={{width:`${Math.max(3,Math.min(100,(qValues[[0,3,1,2][i]]+2)/5*100))}%`}}/></div><b>{qValues[[0,3,1,2][i]].toFixed(2)}</b></div>)}</div><p className="q-note">Higher Q-values mean the agent expects more long-term reward from that action.</p></div>
+      </aside>
+    </section>
+    <footer className="footer"><span>CRATEMIND <b>·</b> LEARN REINFORCEMENT LEARNING BY PLAYING</span><span><Gauge size={13}/> TABULAR Q-LEARNING <b>·</b> SOKOBAN ENVIRONMENT</span></footer>
+  </main>;
+}

@@ -1,0 +1,35 @@
+# CrateMind — Product & Engineering Roadmap
+
+**Tagline:** Push. Learn. Adapt. Conquer.  
+**MVP target:** a playable 3D Sokoban game that demonstrates tabular Q-learning end-to-end.
+
+## Definition of done — v0.1
+- [x] React + TypeScript + Vite foundation
+- [x] 3D grid scene with walls, floor, goals, crates, and player
+- [x] Manual keyboard and on-screen controls
+- [x] Renderer-independent environment and reward model
+- [x] Q-learning baseline and tunable ε / α / γ
+- [x] Training panel, reward history, and Q-value view
+- [x] AI playback is visible and deterministic enough to inspect
+- [x] At least three verified, solvable levels
+- [ ] Deadlock detection / reset behavior
+- [ ] Automated CI, tests, and production build pass
+- [ ] Learning guide and project documentation
+
+## Milestones
+1. **Foundation** — app shell, design system, types, build pipeline.
+2. **Game loop** — correct movement, collision, pushing, goals, levels.
+3. **RL environment** — state/action/reward/termination API and tests.
+4. **Learning agent** — random baseline, Q-learning, exploration decay.
+5. **Observability** — episode metrics, Q-values, action explanation.
+6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs.
+
+## Out of scope for v0.1
+DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
+
+## Engineering rules
+- Keep the RL engine independent from Three.js / React.
+- Prefer pure, testable transition and update functions.
+- Never merge directly to main. Feature → development → main.
+- Require passing checks and a reviewed preview before promotion.
+- Update CHANGELOG.md for user-visible changes.

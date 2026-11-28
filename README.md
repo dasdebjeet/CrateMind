@@ -1,3 +1,52 @@
 # CrateMind
 
-An interactive 3D puzzle game where you learn Reinforcement Learning by training intelligent agents.
+**Push. Learn. Adapt. Conquer.**
+
+CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Learning by watching an agent learn to solve box-pushing puzzles.
+
+## What is implemented
+
+- 3D grid environment rendered with React Three Fiber and Three.js.
+- Manual keyboard / on-screen movement and crate pushing.
+- Three starter puzzle layouts.
+- Renderer-independent Sokoban environment with state encoding and reward signals.
+- Tabular Q-learning agent with configurable epsilon, alpha, and gamma.
+- Training controls, episode reward chart, and current-state Q-value display.
+
+## MVP roadmap
+
+- [x] Repository foundation and feature-branch workflow.
+- [x] React + TypeScript + Vite scaffold.
+- [x] 3D environment and human controls.
+- [x] Sokoban transition and reward model.
+- [x] Tabular Q-learning baseline.
+- [x] Visible greedy AI playback after training.
+- [x] Breadth-first solvability validation for all three starter levels.
+- [x] CI tests and production build verification.
+- [ ] Deadlock handling and richer puzzle progression.
+- [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
+- [ ] Learning guide explaining states, actions, rewards, and Bellman updates.
+
+Deep Q-Networks, neural-network visualization, and advanced physics are intentionally deferred until after the MVP.
+
+## Tech stack
+
+React, TypeScript, Vite, Three.js / React Three Fiber, Drei, Zustand (planned for shared state), Recharts, and Vitest.
+
+## Local development
+
+```bash
+npm install
+npm run dev
+```
+
+Run checks:
+
+```bash
+npm test
+npm run build
+```
+
+## Branching and release policy
+
+Use feature branches → `development` → `main`. Open pull requests for each milestone. The GitHub Pages URL deploys `development` as the live preview and `main` as the production release. Do not promote to `main` until the development preview has been inspected and checks pass. Keep `CHANGELOG.md` current.
