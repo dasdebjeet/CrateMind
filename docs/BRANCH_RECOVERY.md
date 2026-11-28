@@ -23,7 +23,7 @@ Replace the example branch with the exact original name.
 ## Recovery guarantees and limits
 
 - The archive tag points to the exact feature-branch commit recorded on the merged PR.
-- The original branch is retained for at least 24 hours after archiving.
+- The original branch is retained for at least 30 minutes after archiving. Cleanup checks run every 30 minutes, so deletion occurs on the first successful scheduled run after the grace period expires.
 - Deletion is blocked if the archive SHA differs, the source branch moved, or the source branch has moved since the merged PR.
 - Archive tags and archive branches are excluded from automatic deletion.
 - Recovery restores the archived commit only; it cannot recover uncommitted local files or commits made after the archived SHA.
@@ -31,6 +31,6 @@ Replace the example branch with the exact original name.
 
 ## Automation activation note
 
-The merge-event archive handler becomes active as soon as this workflow is merged into development. GitHub runs scheduled workflows only from the repository's default branch, so the hourly 24-hour expiry cleanup and manual workflow-dispatch controls become available after this workflow is promoted to the default branch (currently main) through the normal reviewed PR process. Until then, no scheduled deletion occurs.
+The merge-event archive handler becomes active as soon as this workflow is merged into development. GitHub runs scheduled workflows only from the repository's default branch, so the 30-minute cleanup and manual workflow-dispatch controls become available after this workflow is promoted to the default branch (currently main) through the normal reviewed PR process. Until then, no scheduled deletion occurs.
 
 A restored branch is marked Restored and is excluded from subsequent automatic cleanup runs. The deletion timestamp remains in the lifecycle register as an audit record.

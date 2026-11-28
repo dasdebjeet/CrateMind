@@ -18,13 +18,17 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 | 12 | `feature/level-progression` | [#14](https://github.com/dasdebjeet/CrateMind/pull/14) | Archived | `bf56636ad73a261d53edb8fdc986a26fb0c4badf` | `archive/feature/level-progression` | 2026-11-28T05:03:40Z | — | Restore workflow available |
 | 13 | `feature/fast-training-mode` | [#15](https://github.com/dasdebjeet/CrateMind/pull/15) | Active | `—` | `—` | — | — | — |
 | 14 | `feature/recoverable-branch-cleanup` | [#16](https://github.com/dasdebjeet/CrateMind/pull/16) | Archived | `ab84958d49f277cfddd55097b69f79c50e41c15e` | `archive/feature/recoverable-branch-cleanup` | 2026-11-28T05:02:51Z | — | Restore workflow available |
+| 15 | `feature/30-minute-branch-cleanup` | [#20](https://github.com/dasdebjeet/CrateMind/pull/20) | Archived | `2163bb4eb3e543313a277d3b587597530289a0a8` | `archive/feature/30-minute-branch-cleanup` | 2026-11-28T05:32:07Z | — | Restore workflow available |
+| 16 | `feature/prevent-lifecycle-workflow-loop` | [#22](https://github.com/dasdebjeet/CrateMind/pull/22) | Archived | `a96c2d1367e15e3f2cf2b1f7976c4ddcdd94d1c5` | `archive/feature/prevent-lifecycle-workflow-loop` | 2026-11-28T05:44:21Z | — | Restore workflow available |
+| 17 | `feature/agent-evaluation` | [#23](https://github.com/dasdebjeet/CrateMind/pull/23) | Archived | `0f4012a2d4e6bcae5c81671bb027bd8d122cbc4d` | `archive/feature/agent-evaluation` | 2026-11-28T05:57:56Z | — | Restore workflow available |
+| 18 | `feature/integrate-fast-training` | [#24](https://github.com/dasdebjeet/CrateMind/pull/24) | Archived | `745ab7d9e348c8c8b59d9e7a58557c0c5d4a5458` | `archive/feature/integrate-fast-training` | 2026-11-28T06:04:22Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
 1. Every eligible merged feature branch is archived under archive/*; an annotated tag is preferred, with an archive branch used when tag-ref creation is blocked.
 2. The archive is verified against the exact PR head SHA; a mismatch blocks deletion.
-3. The original branch remains available for a 24-hour grace period.
-4. Scheduled cleanup verifies the PR was merged into development and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
+3. The original branch remains available for a minimum 30-minute grace period after its recovery archive is created.
+4. A scheduled cleanup runs every 30 minutes. It verifies the PR was merged into development, the archive is at least 30 minutes old, and the original branch still points to the exact archived PR head SHA before deletion. A moved branch is skipped.
 5. Archive refs under archive/* are permanent and excluded from cleanup.
 6. Use Actions → Recoverable branch lifecycle → Run workflow → restore to recreate a deleted branch. Type yes to confirm.
 7. main, development, open PR branches, fork branches, and non-feature/* branches are never deleted.
@@ -33,6 +37,6 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 
 - **Active** — feature branch still exists and has not yet been archived.
 - **Pending archive** — original remote ref is absent; the merged PR commit still needs an archive tag.
-- **Archived** — exact commit is backed up; 24-hour grace period is in progress.
+- **Archived** — exact commit is backed up; 30-minute grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
 - **Restored** — original branch name was recreated from the archive; automatic cleanup skips it until a new lifecycle is explicitly established.
