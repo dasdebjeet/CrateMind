@@ -144,7 +144,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     const halfHeight = (level.height + 2) / 2;
     const spacing = 0.12;
     const palette = (dark
-      ? ["#38f8e8", "#4d8dff", "#a46bff", "#ff69cb"]
+      ? ["#286d6b", "#36558b", "#604586", "#87466f"]
       : ["#16bfc4", "#4775ef", "#8751df", "#d94cae"]
     ).map((hex) => new Color(hex));
     const appendVertex = (x: number, z: number) => {
@@ -314,7 +314,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     </mesh>
     {/* Fine technical mesh belongs to the foundation beneath the raised floor tiles. */}
     <lineSegments position={[0, -0.145, 0]} geometry={foundationMeshGeometry}>
-      <lineBasicMaterial vertexColors transparent opacity={dark ? 0.32 : 0.26} />
+      <lineBasicMaterial vertexColors transparent opacity={dark ? 0.12 : 0.26} />
     </lineSegments>
     {Array.from({ length: level.height }, (_, y) => Array.from({ length: level.width }, (_, x) => {
       const wall = level.walls.some(w => w.x === x && w.y === y);
