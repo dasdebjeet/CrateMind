@@ -8,6 +8,7 @@ All notable project changes are documented here.
 - Keep training episodes separate from visible gameplay playback.
 - Open the second starter level's route and add breadth-first solvability coverage for all starter levels.
 ### Added
+- GitHub Pages preview deployment from `development`; production deploys from `main`.
 - Initial React, TypeScript, and Vite application scaffold.
 - 3D Sokoban board with manual controls and three starter layouts.
 - Renderer-independent environment transitions and reward signals.
