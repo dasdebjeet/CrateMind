@@ -354,3 +354,8 @@ button:focus-visible{outline-color:var(--accent)}
   -webkit-line-clamp:2;
 }
 .decision-alternatives{min-height:24px;flex:0 0 24px}
+
+
+/* Cute reacts to the board; keep the sound control visually quiet and accessible. */
+.sound-toggle[aria-pressed="true"]{color:var(--accent-coral);border-color:color-mix(in srgb,var(--accent-coral) 42%,var(--line));background:color-mix(in srgb,var(--accent-coral) 8%,var(--panel))}
+.sound-toggle:hover{border-color:var(--accent-cyan);color:var(--text)}
