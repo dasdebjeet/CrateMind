@@ -164,7 +164,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
       const goal = level.goals.some(g => g.x === x && g.y === y);
       return <group key={`${x}-${y}`}>
         <Block position={[x - offsetX + 0.5, -0.04, y - offsetZ + 0.5]} color={goal ? (dark ? "#35234f" : "#eee5ff") : (dark ? "#25262b" : "#e1e1e7")} height={0.12} emissive={goal ? (dark ? "#935bfd" : "#7650e8") : "#000000"} />
-        {wall && <Block position={[x - offsetX + 0.5, 0.575, y - offsetZ + 0.5]} color={dark ? "#3b344b" : "#b8add2"} height={1.1} />}
+        {wall && <Block position={[x - offsetX + 0.5, 0.568, y - offsetZ + 0.5]} color={dark ? "#3b344b" : "#b8add2"} height={1.1} />}
         {goal && <mesh position={[x - offsetX + 0.5, 0.035, y - offsetZ + 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.22, 0.34, 32]} /><meshBasicMaterial color={dark ? "#b78bff" : "#935bfd"} />
         </mesh>}
