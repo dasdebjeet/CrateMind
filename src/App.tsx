@@ -83,7 +83,7 @@ export default function App() {
   const [selectedDecision, setSelectedDecision] = useState<AgentDecision | null>(null);
   const [evaluation, setEvaluation] = useState<AgentEvaluation | null>(null);
   const [comparison, setComparison] = useState<{ qLearning: AgentEvaluation; sarsa: AgentEvaluation } | null>(null);
-  const sarsaNextActionRef = useRef<Action | null>(null);
+  const sarsaNextDecisionRef = useRef<AgentDecision | null>(null);
   const trainingEnvRef = useRef<SokobanEnvironment | null>(null);
   const episodeRewardRef = useRef(0);
   const trainingParamsRef = useRef({ alpha, gamma, epsilon });
@@ -198,15 +198,17 @@ export default function App() {
       const trainingEnv = trainingEnvRef.current;
       if (!trainingEnv) return;
       const state = trainingEnv.getState();
-      let decision = agent.decideAction(state, true);
-      const action = algorithm === "sarsa" ? (sarsaNextActionRef.current ?? decision.action) : decision.action;
-      if (action !== decision.action) decision = { ...decision, action, qValue: agent.values(state)[ACTIONS.indexOf(action)] };
+      const decision = algorithm === "sarsa"
+        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true))
+        : agent.decideAction(state, true);
+      sarsaNextDecisionRef.current = null;
+      const action = decision.action;
       const result = trainingEnv.step(action);
       if (algorithm === "sarsa") {
         const done = result.solved || result.deadlocked || trainingEnv.steps >= 180;
-        const nextAction = done ? null : agent.chooseAction(result.state, true);
-        sarsaAgent.learnOnPolicy(state, action, result.reward, result.state, nextAction, done);
-        sarsaNextActionRef.current = nextAction;
+        const nextDecision = done ? null : agent.decideAction(result.state, true);
+        sarsaAgent.learnOnPolicy(state, action, result.reward, result.state, nextDecision?.action ?? null, done);
+        sarsaNextDecisionRef.current = nextDecision;
       } else {
         agent.learn(state, action, result.reward, result.state, result.solved || result.deadlocked);
       }
@@ -222,7 +224,7 @@ export default function App() {
         agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
         setEpsilon(agent.epsilon);
         trainingEnvRef.current = null;
-        sarsaNextActionRef.current = null;
+        sarsaNextDecisionRef.current = null;
       }
     }, animationSpeed);
     return () => window.clearInterval(timer);
@@ -245,8 +247,8 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [aiPlaying, training, env, agent, sync, completeLevel, levelIndex]);
 
-  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; episodeRewardRef.current = 0; sarsaNextActionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; episodeRewardRef.current = 0; sarsaNextActionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
+  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
+  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const runEvaluation = () => setEvaluation(evaluateAgent(agent, LEVELS, 5, 180));
   const runComparison = () => setComparison({ qLearning: evaluateAgent(qAgent, LEVELS, 5, 180), sarsa: evaluateAgent(sarsaAgent, LEVELS, 5, 180) });
   const qCount = agent.q.size;
@@ -272,7 +274,7 @@ export default function App() {
         </div>
       </div>
       <aside className="side-column">
-        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">Learning lab</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"Training":"Ready"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="algorithm-switch" role="group" aria-label="Learning algorithm"><button type="button" className={algorithm==="q-learning"?"algorithm-button selected":"algorithm-button"} aria-pressed={algorithm==="q-learning"} onClick={()=>{setTraining(false);setAiPlaying(false);trainingEnvRef.current=null;sarsaNextActionRef.current=null;setAlgorithm("q-learning");setEvaluation(null);setComparison(null)}}><strong>Q-learning</strong><small>Off-policy · max next value</small></button><button type="button" className={algorithm==="sarsa"?"algorithm-button selected":"algorithm-button"} aria-pressed={algorithm==="sarsa"} onClick={()=>{setTraining(false);setAiPlaying(false);trainingEnvRef.current=null;sarsaNextActionRef.current=null;setAlgorithm("sarsa");setEvaluation(null);setComparison(null)}}><strong>SARSA</strong><small>On-policy · selected next action</small></button></div><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");if(!training){trainingEnvRef.current=null;episodeRewardRef.current=0;setSelectedDecision(null)}setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"Pause learning":"Start learning"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> Watch agent</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);setEvaluation(null);setComparison(null);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
+        <div className="panel training-panel"><div className="panel-head"><div><span className="panel-kicker">Learning lab</span><h2><BrainCircuit size={19}/> Training lab</h2></div><span className={training?"training-pill active":"training-pill"}>{training?"Training":"Ready"}</span></div><p className="panel-description">Teach your agent through trial and error. It learns which actions lead to better outcomes.</p><div className="algorithm-switch" role="group" aria-label="Learning algorithm"><button type="button" className={algorithm==="q-learning"?"algorithm-button selected":"algorithm-button"} aria-pressed={algorithm==="q-learning"} onClick={()=>{setTraining(false);setAiPlaying(false);trainingEnvRef.current=null;sarsaNextDecisionRef.current=null;setAlgorithm("q-learning");setEvaluation(null);setComparison(null)}}><strong>Q-learning</strong><small>Off-policy · max next value</small></button><button type="button" className={algorithm==="sarsa"?"algorithm-button selected":"algorithm-button"} aria-pressed={algorithm==="sarsa"} onClick={()=>{setTraining(false);setAiPlaying(false);trainingEnvRef.current=null;sarsaNextDecisionRef.current=null;setAlgorithm("sarsa");setEvaluation(null);setComparison(null)}}><strong>SARSA</strong><small>On-policy · selected next action</small></button></div><div className="train-actions"><button className="primary-button" onClick={()=>{setAiPlaying(false);setMode("ai");if(!training){trainingEnvRef.current=null;episodeRewardRef.current=0;setSelectedDecision(null)}setTraining(v=>!v)}}>{training?<Pause size={16}/>:<Play size={16}/>} {training?"Pause learning":"Start learning"}</button><button className="subtle-button" onClick={playAgent} disabled={training || aiPlaying || qCount === 0}><Play size={14}/> Watch agent</button><button className="square-button" onClick={()=>{agent.q.clear();setEpisodes(0);setHistory([]);setEpsilon(0.25);setEvaluation(null);setComparison(null);reset()}} title="Reset agent"><RotateCcw size={16}/></button></div>
           <div className="training-options" aria-label="Training playback options">
             <div className="training-mode-switch" role="group" aria-label="Training mode">
               <button type="button" className={trainingMode==="animated"?"training-mode-button selected":"training-mode-button"} aria-pressed={trainingMode==="animated"} onClick={()=>{trainingEnvRef.current=null;episodeRewardRef.current=0;setTrainingMode("animated")}}>Animated</button>
