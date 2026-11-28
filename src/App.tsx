@@ -12,6 +12,7 @@ import { encodeDqnState } from "./rl/dqn/stateEncoder";
 import type { AgentDecision } from "./rl/qLearning";
 import { evaluateAgent, evaluateDqnAgent, type AgentEvaluation } from "./rl/evaluation";
 import type { Action, Position } from "./game/types";
+import { Shape } from "three";
 
 type ThemePreference = "light" | "dark" | "system";
 
@@ -24,6 +25,18 @@ function Block({ position, color, height = 0.55, emissive = "#000000" }: { posit
 
 function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number]; player: Position; crates: Position[]; theme: "light" | "dark" }) {
   const dark = theme === "dark";
+  const ghostShape = useMemo(() => {
+    const shape = new Shape();
+    shape.moveTo(-0.34, -0.25);
+    shape.bezierCurveTo(-0.28, -0.10, -0.23, -0.10, -0.17, -0.25);
+    shape.bezierCurveTo(-0.11, -0.40, -0.06, -0.40, 0, -0.25);
+    shape.bezierCurveTo(0.06, -0.10, 0.11, -0.10, 0.17, -0.25);
+    shape.bezierCurveTo(0.23, -0.40, 0.28, -0.40, 0.34, -0.25);
+    shape.bezierCurveTo(0.37, 0.02, 0.34, 0.48, 0, 0.48);
+    shape.bezierCurveTo(-0.34, 0.48, -0.37, 0.02, -0.34, -0.25);
+    return shape;
+  }, []);
+  const ghostGeometry = useMemo(() => ghostShape, [ghostShape]);
   const offsetX = level.width / 2, offsetZ = level.height / 2;
   const pos = (p: Position): [number, number, number] => [p.x - offsetX + 0.5, 0, p.y - offsetZ + 0.5];
   return <>
@@ -50,29 +63,44 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
     {crates.map((p, i) => <group key={i}><Block position={[...pos(p).slice(0,1), 0.45, pos(p)[2]] as [number,number,number]} color={dark ? "#ff8eaa" : "#f06c91"} height={0.76} /><mesh position={[p.x-offsetX+0.5,0.85,p.y-offsetZ+0.5]}><boxGeometry args={[0.34,0.025,0.34]} /><meshStandardMaterial color={dark ? "#ffd0e1" : "#fff0f4"} /></mesh></group>)}
     <Float speed={2} floatIntensity={0.08}>
       <group position={[player.x-offsetX+0.5,0.42,player.y-offsetZ+0.5]}>
-        <group>
-          {/* A true sphere: keep all three axes identical so the avatar never reads as an oval. */}
-          <mesh castShadow receiveShadow>
-            <sphereGeometry args={[0.3, 48, 40]} />
-            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.28} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.16} />
-          </mesh>
-          {/* Small overlapping lobes create the familiar scalloped ghost hem without stretching the spherical head. */}
-          {[
-            [-0.19, -0.235, 0.0],
-            [-0.095, -0.255, 0.0],
-            [0, -0.26, 0.0],
-            [0.095, -0.255, 0.0],
-            [0.19, -0.235, 0.0],
-          ].map(([x, y, z], index) => <mesh key={index} position={[x, y, z]} scale={[0.105, 0.09, 0.105]} castShadow receiveShadow>
-            <sphereGeometry args={[1, 24, 20]} />
-            <meshStandardMaterial color={dark ? "#62d9ed" : "#28b9d2"} roughness={0.28} metalness={0.06} emissive={dark ? "#123f4a" : "#b7f5fb"} emissiveIntensity={0.16} />
-          </mesh>)}
-          {/* Eyes sit forward on the spherical surface, with pupils facing the board camera. */}
-          <mesh position={[-0.105,0.045,0.267]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[0.105,0.045,0.267]}><sphereGeometry args={[0.078,24,20]} /><meshBasicMaterial color="#ffffff" /></mesh>
-          <mesh position={[-0.088,0.035,0.333]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
-          <mesh position={[0.122,0.035,0.333]}><sphereGeometry args={[0.034,16,12]} /><meshBasicMaterial color="#17212b" /></mesh>
-        </group>
+        {/* One continuous, beveled silhouette: rounded dome above a four-wave ghost hem. */}
+        <mesh castShadow receiveShadow>
+          <extrudeGeometry args={[ghostGeometry, { depth: 0.42, bevelEnabled: true, bevelSegments: 8, steps: 1, bevelSize: 0.045, bevelThickness: 0.045, curveSegments: 32 }]} />
+          <meshPhysicalMaterial
+            color={dark ? "#b9d5f4" : "#dcecff"}
+            roughness={0.2}
+            metalness={0.02}
+            clearcoat={0.9}
+            clearcoatRoughness={0.16}
+            emissive={dark ? "#182b49" : "#9ebde8"}
+            emissiveIntensity={0.12}
+          />
+        </mesh>
+        {/* Deep blue glossy eye sockets with bright, rounded eyeballs and small pupils. */}
+        <mesh position={[-0.125,0.13,0.225]} scale={[1,1.18,0.52]} castShadow>
+          <sphereGeometry args={[0.092,32,24]} />
+          <meshPhysicalMaterial color="#343d70" roughness={0.2} metalness={0.08} clearcoat={1} />
+        </mesh>
+        <mesh position={[0.125,0.13,0.225]} scale={[1,1.18,0.52]} castShadow>
+          <sphereGeometry args={[0.092,32,24]} />
+          <meshPhysicalMaterial color="#343d70" roughness={0.2} metalness={0.08} clearcoat={1} />
+        </mesh>
+        <mesh position={[-0.105,0.145,0.267]} scale={[0.72,0.82,0.58]}>
+          <sphereGeometry args={[0.078,32,24]} />
+          <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1} />
+        </mesh>
+        <mesh position={[0.145,0.145,0.267]} scale={[0.72,0.82,0.58]}>
+          <sphereGeometry args={[0.078,32,24]} />
+          <meshPhysicalMaterial color="#ffffff" roughness={0.12} clearcoat={1} />
+        </mesh>
+        <mesh position={[-0.115,0.135,0.307]} scale={[0.8,1,0.5]}>
+          <sphereGeometry args={[0.027,20,16]} />
+          <meshBasicMaterial color="#18213b" />
+        </mesh>
+        <mesh position={[0.135,0.135,0.307]} scale={[0.8,1,0.5]}>
+          <sphereGeometry args={[0.027,20,16]} />
+          <meshBasicMaterial color="#18213b" />
+        </mesh>
       </group>
     </Float>
     <ContactShadows position={[0,-0.12,0]} opacity={0.35} blur={2.5} scale={18} />
