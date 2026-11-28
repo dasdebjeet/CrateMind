@@ -1,10 +1,10 @@
 # Agent evaluation
 
-CrateMind can evaluate the current tabular Q-learning policy without changing the live game board or running additional training.
+CrateMind can evaluate either the tabular Q-learning or SARSA policy without changing the live game board or running additional training. Use **Evaluate agent** for the selected algorithm, or **Compare both algorithms** to run the same evaluation suite against both.
 
 ## What it measures
 
-The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes total). Evaluation disables exploration and uses the agent's current Q-table.
+The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected agent's current Q-table. Comparative evaluation runs the same level/episode matrix for Q-learning and SARSA.
 
 - **Success rate:** solved episodes divided by all evaluation episodes.
 - **Deadlock rate:** episodes terminated by the environment's deadlock detector divided by all episodes.
@@ -25,4 +25,4 @@ Evaluation does not update Q-values, training episode counts, the visible board,
 
 ## Implementation
 
-The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. It is independent of React and Three.js and operates on fresh `SokobanEnvironment` instances.
+The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. It accepts either `QLearningAgent` or `SarsaAgent` (SARSA extends the common tabular agent contract), is independent of React and Three.js, and operates on fresh `SokobanEnvironment` instances.

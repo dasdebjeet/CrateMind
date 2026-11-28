@@ -27,6 +27,9 @@
 - [x] Keep fast training responsive by yielding between individual episodes and preserving live hyperparameter updates during mode switches.
 - [x] Add a six-level progression path with sequential unlocks persisted in the browser.
 - [x] Evaluate the learned policy across repeated greedy episodes and report success, deadlock, timeout, reward, and move metrics.
+- [x] Add a renderer-independent on-policy SARSA agent and unit coverage.
+- [x] Add dashboard algorithm selection for Q-learning and SARSA, with on-policy animated training.
+- [x] Compare both learned policies over the same six-level greedy evaluation suite.
 
 ## Milestones
 1. **Foundation** — app shell, design system, types, build pipeline.
@@ -37,6 +40,7 @@
 6. **Polish & release** — responsive UI, keyboard accessibility, CI, docs, and theme preferences.
 7. **Gameplay depth** — advanced static deadlock detection, undo, and six-level progression.
 8. **Agent evaluation** — run repeatable greedy evaluations across all unlocked levels and track success rate, deadlock rate, timeouts, average moves, and reward.
+9. **Algorithm comparison** — select tabular Q-learning or SARSA, train either policy, and compare both using identical greedy evaluation episodes.
 
 ## Out of scope for v0.1
 DQN, neural-network visualization, physics simulation, user-generated level editor, multiplayer.
