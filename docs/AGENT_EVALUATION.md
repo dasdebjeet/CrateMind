@@ -4,7 +4,7 @@ CrateMind can evaluate tabular Q-learning, SARSA, or the neural DQN policy witho
 
 ## What it measures
 
-The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected policy's current learned values. Comparative evaluation runs the same level/episode matrix for Q-learning and SARSA; the DQN evaluation engine uses the same metrics and campaign matrix.
+The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected policy's current learned values. Comparative evaluation runs the same level/episode matrix for Q-learning, SARSA, and DQN. DQN evaluation yields between episodes to keep the browser responsive.
 
 - **Success rate:** solved episodes divided by all evaluation episodes.
 - **Deadlock rate:** episodes terminated by the environment's deadlock detector divided by all episodes.
