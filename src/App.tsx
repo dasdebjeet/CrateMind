@@ -57,6 +57,10 @@ function Scene({ level, player, crates, theme }: { level: typeof LEVELS[number];
 
 export default function App() {
   const [levelIndex, setLevelIndex] = useState(0);
+  const [unlockedLevel, setUnlockedLevel] = useState(() => {
+    const saved = Number(window.localStorage.getItem("cratemind.unlocked-level") ?? 0);
+    return Number.isInteger(saved) ? Math.max(0, Math.min(saved, LEVELS.length - 1)) : 0;
+  });
   const [env, setEnv] = useState(() => new SokobanEnvironment(LEVELS[0]));
   const [snapshot, setSnapshot] = useState({ player: env.player, crates: env.crates, steps: 0, solved: false, deadlocked: env.deadlocked });
   const [mode, setMode] = useState<"human" | "ai">("human");
@@ -92,11 +96,17 @@ export default function App() {
     return () => media.removeEventListener("change", apply);
   }, [theme]);
 
+  useEffect(() => { window.localStorage.setItem("cratemind.unlocked-level", String(unlockedLevel)); }, [unlockedLevel]);
+
+  const completeLevel = useCallback((index: number) => {
+    setUnlockedLevel(current => Math.max(current, Math.min(index + 1, LEVELS.length - 1)));
+  }, []);
+
   const sync = useCallback(() => setSnapshot({ player: { ...env.player }, crates: env.crates.map(p => ({ ...p })), steps: env.steps, solved: env.solved, deadlocked: env.deadlocked }), [env]);
   const move = useCallback((action: Action) => {
     if (mode !== "human" || snapshot.solved || snapshot.deadlocked) return;
-    const result = env.step(action); setLastReward(result.reward); sync();
-  }, [env, mode, snapshot.solved, snapshot.deadlocked, sync]);
+    const result = env.step(action); setLastReward(result.reward); if (result.solved) completeLevel(levelIndex); sync();
+  }, [env, mode, snapshot.solved, snapshot.deadlocked, sync, completeLevel, levelIndex]);
 
   const undo = useCallback(() => {
     if (mode !== "human" || !env.undo()) return;
@@ -151,6 +161,7 @@ export default function App() {
       setSelectedDecision(decision);
       setLastReward(result.reward);
       setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+      if (result.solved) completeLevel(levelIndex);
       if (result.solved || result.deadlocked || trainingEnv.steps >= 180) {
         const completedReward = episodeRewardRef.current;
         setEpisodes(v => v + 1);
@@ -160,7 +171,7 @@ export default function App() {
       }
     }, 260);
     return () => window.clearInterval(timer);
-  }, [training, agent, alpha, gamma, epsilon, levelIndex]);
+  }, [training, agent, alpha, gamma, epsilon, levelIndex, completeLevel]);
 
   useEffect(() => {
     if (!aiPlaying || training) return;
@@ -173,13 +184,14 @@ export default function App() {
       const result = env.step(action);
       setLastReward(result.reward);
       sync();
+      if (result.solved) completeLevel(levelIndex);
       if (result.solved || result.deadlocked || env.steps >= 180) setAiPlaying(false);
     }, 420);
     return () => window.clearInterval(timer);
-  }, [aiPlaying, training, env, agent, sync]);
+  }, [aiPlaying, training, env, agent, sync, completeLevel, levelIndex]);
 
   const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; episodeRewardRef.current = 0; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { trainingEnvRef.current = null; episodeRewardRef.current = 0; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
+  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; episodeRewardRef.current = 0; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const qCount = agent.q.size;
   const qValues = useMemo(() => agent.values(env.getState()), [agent, env, snapshot.steps]);
   const actionButtons: { action: Action; Icon: typeof ChevronUp }[] = [{ action: "up", Icon: ChevronUp }, { action: "left", Icon: ChevronLeft }, { action: "down", Icon: ChevronDown }, { action: "right", Icon: ChevronRight }];
@@ -193,8 +205,8 @@ export default function App() {
     <section className="workspace">
       <div className="game-column">
         <div className="panel game-panel">
-          <div className="panel-head"><div><span className="panel-kicker">Game board</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select">{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)}>{String(i+1).padStart(2,"0")}</button>)}</div></div>
-          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"Your turn":"Agent playing"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
+          <div className="panel-head"><div><span className="panel-kicker">Game board</span><h2>{LEVELS[levelIndex].name}</h2></div><div className="level-select" aria-label={`Unlocked ${unlockedLevel + 1} of ${LEVELS.length} levels`}>{LEVELS.map((l,i)=><button key={l.id} className={i===levelIndex?"level active":"level"} onClick={()=>changeLevel(i)} disabled={i>unlockedLevel} aria-label={i>unlockedLevel?`Level ${i+1} locked`:`Play level ${i+1}: ${l.name}`} title={i>unlockedLevel?"Complete the previous level to unlock":l.name}>{i>unlockedLevel?"🔒":String(i+1).padStart(2,"0")}</button>)}</div></div>
+          <div className="scene-wrap"><Canvas shadows camera={{position:[7,8,9],fov:42}}><Scene level={LEVELS[levelIndex]} player={snapshot.player} crates={snapshot.crates} theme={resolvedTheme}/></Canvas><div className="scene-tag"><span className="status-dot"/> {mode==="human"?"Your turn":"Agent playing"}</div>{snapshot.solved&&<div className="win-banner"><Trophy size={19}/> Puzzle solved{levelIndex<LEVELS.length-1&&<button className="next-level-button" onClick={()=>changeLevel(levelIndex+1)}>Next level <ChevronRight size={14}/></button>}</div>}{snapshot.deadlocked&&<div className="deadlock-banner"><Box size={19}/> Crate stuck · reset the board</div>}</div>
           <div className="game-footer"><div className="move-stats"><span><b>{snapshot.steps}</b> Moves</span><span><b>{LEVELS[levelIndex].goals.filter(g=>snapshot.crates.some(c=>c.x===g.x&&c.y===g.y)).length}/{LEVELS[levelIndex].goals.length}</b> Goals filled</span></div><button className="subtle-button" onClick={undo} disabled={mode !== "human" || !env.canUndo}><Undo2 size={14}/> Undo move</button><button className="subtle-button" onClick={reset}><RotateCcw size={14}/> Reset board</button></div>
         </div>
         <div className="controls-row">
