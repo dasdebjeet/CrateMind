@@ -6,7 +6,8 @@ CrateMind is a 3D version of Sokoban: move the player around the board and push 
 
 - Arrow keys or W / A / S / D move the player.
 - The on-screen directional pad provides the same controls.
-- Use **Undo move** or press **Ctrl+Z / Cmd+Z** to reverse the last successful move, including a crate push. Undo can be used repeatedly until the start of the current run.\n- Use **Reset Board** to restore the current level and clear the undo history.
+- Use **Undo move** or press **Ctrl+Z / Cmd+Z** to reverse the last successful move, including a crate push. Undo can be used repeatedly until the start of the current run.
+- Use **Reset Board** to restore the current level and clear the undo history.
 - Select level 01, 02, or 03 above the board to change puzzles.
 - Switch between Human and AI Agent in the Control Mode panel.
 
