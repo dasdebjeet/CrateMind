@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { SokobanEnvironment } from "../game/environment";
 import type { Level } from "../game/types";
 import { QLearningAgent } from "./qLearning";
-import { evaluateAgent } from "./evaluation";
+import { evaluateAgent, evaluateDqnAgent } from "./evaluation";
+import { DqnAgent } from "./dqn/agent";
 
 const solvedInOne: Level = {
   id: 99, name: "One push", width: 4, height: 3,
@@ -48,5 +49,41 @@ describe("evaluateAgent", () => {
     const agent = new QLearningAgent();
     expect(() => evaluateAgent(agent, [], 1)).toThrow("At least one level");
     expect(() => evaluateAgent(agent, [solvedInOne], 0)).toThrow("positive integer");
+  });
+});
+
+
+describe("evaluateDqnAgent", () => {
+  it("evaluates greedy neural actions and reports aggregate metrics", async () => {
+    const agent = new DqnAgent();
+    vi.spyOn(agent, "predictQValues").mockReturnValue([0, 0, 0, 10]);
+    const learn = vi.spyOn(agent, "learn");
+    const result = await evaluateDqnAgent(agent, [solvedInOne], 3, 10);
+
+    expect(result.episodes).toBe(3);
+    expect(result.solved).toBe(3);
+    expect(result.successRate).toBe(1);
+    expect(result.deadlockRate).toBe(0);
+    expect(result.averageMovesWhenSolved).toBe(1);
+    expect(learn).not.toHaveBeenCalled();
+    agent.dispose();
+  });
+
+  it("counts neural policies that reach the decision limit as timeouts", async () => {
+    const agent = new DqnAgent();
+    vi.spyOn(agent, "predictQValues").mockReturnValue([10, 0, 0, 0]);
+    const result = await evaluateDqnAgent(agent, [solvedInOne], 2, 4);
+
+    expect(result.solved).toBe(0);
+    expect(result.timedOut).toBe(2);
+    expect(result.successRate).toBe(0);
+    agent.dispose();
+  });
+
+  it("rejects invalid DQN evaluation settings", async () => {
+    const agent = new DqnAgent();
+    await expect(evaluateDqnAgent(agent, [], 1)).rejects.toThrow("At least one level");
+    await expect(evaluateDqnAgent(agent, [solvedInOne], 0)).rejects.toThrow("positive integer");
+    agent.dispose();
   });
 });
