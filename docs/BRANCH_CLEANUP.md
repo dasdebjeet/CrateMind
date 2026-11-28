@@ -62,6 +62,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 56 | `feat/cute-cursor-eyes-floating-feet` | [#66](https://github.com/dasdebjeet/CrateMind/pull/66) | Archived | `6a5f1fab2bec6c4bc2e8821158b4b044e905d9c3` | `archive/feat/cute-cursor-eyes-floating-feet` | 2026-11-28T18:14:12Z | — | Restore workflow available |
 | 57 | `feat/cute-six-feet-cursor-tilt` | [#67](https://github.com/dasdebjeet/CrateMind/pull/67) | Archived | `8de00a18d278ee695b9b18a5ce8e38947c43f9a3` | `archive/feat/cute-six-feet-cursor-tilt` | 2026-11-28T18:34:11Z | — | Restore workflow available |
 | 58 | `feat/cute-prototype-six-gradient-eyes` | [#68](https://github.com/dasdebjeet/CrateMind/pull/68) | Archived | `ade00f9d95a64ce7d436a18f59106cfd2af48d0d` | `archive/feat/cute-prototype-six-gradient-eyes` | 2026-11-28T18:40:53Z | — | Restore workflow available |
+| 59 | `feat/cute-flowing-gradient-recessed-eyes` | [#69](https://github.com/dasdebjeet/CrateMind/pull/69) | Archived | `0615261a335e217bcf7a93035a1031363de4f3d6` | `archive/feat/cute-flowing-gradient-recessed-eyes` | 2026-11-28T18:48:34Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
