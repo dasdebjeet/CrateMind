@@ -37,3 +37,8 @@ This register is maintained by the recoverable branch lifecycle automation. Only
 - **Archived** — exact commit is backed up; 30-minute grace period is in progress.
 - **Deleted** — original branch ref was deleted; archive remains restorable.
 - **Restored** — original branch name was recreated from the archive; automatic cleanup skips it until a new lifecycle is explicitly established.
+
+
+## Workflow loop prevention
+
+Register-only automation commits are excluded from the lifecycle workflow's development push trigger, and the script also skips the known register-update commit message. This keeps documentation bookkeeping from recursively invoking backlog archival while preserving the 30-minute scheduled cleanup and merged-PR archive handler.
