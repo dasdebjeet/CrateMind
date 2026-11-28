@@ -48,7 +48,7 @@
 - [x] Add read-only DQN policy evaluation with episode-level yielding and the shared campaign metrics.
 - [ ] Test greedy/exploratory action selection, terminal targets, finite training metrics, and tensor disposal.
 - [ ] Compare DQN against Q-learning and SARSA on the same six-level evaluation matrix.
-- [ ] Add DQN as an isolated dashboard option after the engine is validated.
+- [x] Add DQN as an isolated dashboard option with animated/fast training and three-way policy comparison.
 
 ## Planned releases after v0.2
 - **v0.3 — DQN baseline:** browser-based neural Q-function, fixed board-state encoder, tested renderer-independent agent, and comparative evaluation against tabular methods. See [DQN design](docs/DQN_DESIGN.md).
