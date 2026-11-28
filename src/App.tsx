@@ -134,6 +134,7 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
   const ghostMaterialRef = useRef<MeshPhysicalMaterial>(null);
   const camera = useThree((state) => state.camera);
   const pointer = useThree((state) => state.pointer);
+  const animatedVertexColor = useMemo(() => new Color(), []);
   const shadowRight = useMemo(() => new Vector3(), []);
   const shadowAzimuth = useMemo(() => new Vector3(), []);
   const shadowExtent = Math.max(level.width, level.height) * 0.75 + 2;
@@ -166,29 +167,29 @@ function Scene({ level, player, crates, theme, mood }: { level: typeof LEVELS[nu
     // lavender, periwinkle, cyan and pink tones flowing rather than flat.
     const colorAttribute = ghostGeometry.getAttribute("color");
     const animatedColors = colorAttribute.array as Float32Array;
-    const radialSegments = ghostGeometry.userData.radialSegments as number;
-    const heightSegments = ghostGeometry.userData.heightSegments as number;
+    const colorRadialSegments = ghostGeometry.userData.colorRadialSegments as number;
+    const colorHeightSegments = ghostGeometry.userData.colorHeightSegments as number;
     const hueDrift = time * 0.012;
-    for (let iy = 0; iy <= heightSegments; iy += 1) {
-      const vertical = iy / heightSegments;
-      for (let ix = 0; ix <= radialSegments; ix += 1) {
-        const vertex = iy * (radialSegments + 1) + ix;
+    for (let iy = 0; iy <= colorHeightSegments; iy += 1) {
+      const vertical = iy / colorHeightSegments;
+      for (let ix = 0; ix <= colorRadialSegments; ix += 1) {
+        const vertex = iy * (colorRadialSegments + 1) + ix;
         const offset = vertex * 3;
-        const angle = (ix / radialSegments) * Math.PI * 2;
+        const angle = (ix / colorRadialSegments) * Math.PI * 2;
         const hue = (0.70 + hueDrift + (1 - vertical) * 0.075
           + Math.sin(angle * 2 - time * 0.2) * 0.018 + 1) % 1;
         const lightness = 0.84 - vertical * 0.055;
-        vertexColor.setHSL(hue, 0.43, lightness);
-        animatedColors[offset] = vertexColor.r;
-        animatedColors[offset + 1] = vertexColor.g;
-        animatedColors[offset + 2] = vertexColor.b;
+        animatedVertexColor.setHSL(hue, 0.43, lightness);
+        animatedColors[offset] = animatedVertexColor.r;
+        animatedColors[offset + 1] = animatedVertexColor.g;
+        animatedColors[offset + 2] = animatedVertexColor.b;
       }
     }
     const bottomOffset = (animatedColors.length / 3 - 1) * 3;
-    vertexColor.setHSL((0.70 + hueDrift + 0.075 + 1) % 1, 0.43, 0.785);
-    animatedColors[bottomOffset] = vertexColor.r;
-    animatedColors[bottomOffset + 1] = vertexColor.g;
-    animatedColors[bottomOffset + 2] = vertexColor.b;
+    animatedVertexColor.setHSL((0.70 + hueDrift + 0.075 + 1) % 1, 0.43, 0.785);
+    animatedColors[bottomOffset] = animatedVertexColor.r;
+    animatedColors[bottomOffset + 1] = animatedVertexColor.g;
+    animatedColors[bottomOffset + 2] = animatedVertexColor.b;
     colorAttribute.needsUpdate = true;
     if (ghostMaterialRef.current) {
       ghostMaterialRef.current.emissive.setHSL((0.70 + hueDrift + 1) % 1, 0.48, 0.58);
