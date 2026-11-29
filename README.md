@@ -51,7 +51,6 @@ npm run build
 ```text
 CrateMind/
 ├── .github/
-│   ├── scripts/          # Release/version automation
 │   └── workflows/        # CI and deployment workflows
 ├── docs/
 │   ├── images/           # README and project images
