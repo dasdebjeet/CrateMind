@@ -1,4 +1,5 @@
 ## Unreleased
+- Detect repeated state-action transitions during Q-learning, SARSA, and DQN training; apply a loop penalty, end the episode, prevent invalid action selection when no legal moves remain, and report loop counts during greedy evaluation.
 - Display the package's semantic version in the header and footer, with Vite injecting the value directly from `package.json` so the UI stays in sync with releases.
 - Further soften the foundation mesh in dark mode with a muted teal-to-indigo-to-plum palette and 0.12 line opacity; keep the light-mode gradient unchanged.
 - Reduce the neon foundation mesh opacity to 0.32 in dark mode and 0.26 in light mode so the gradient stays atmospheric and the game board remains the visual focus.
