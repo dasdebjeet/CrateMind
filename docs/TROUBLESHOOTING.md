@@ -1,10 +1,11 @@
 # Troubleshooting
 
-## The hosted page is blank or old
+## The hosted page is blank or outdated
 
-- Wait for the GitHub Pages deployment to finish after a change is merged into `development`.
-- Refresh the page. If an older bundle remains cached, try a private/incognito tab.
-- Check the [GitHub Actions runs](https://github.com/dasdebjeet/CrateMind/actions) for a failed build or deployment.
+- Production GitHub Pages deploys from **`main` only**. A change must be merged into `main` before it appears on the hosted site.
+- Check the [GitHub Actions runs](https://github.com/dasdebjeet/CrateMind/actions) for the production Pages build and deployment.
+- Wait for the deployment to finish, then refresh the page. If an older bundle remains cached, try a private/incognito tab.
+- The production site is [CrateMind on GitHub Pages](https://dasdebjeet.github.io/CrateMind/).
 
 ## Keyboard controls do not move the player
 
@@ -12,13 +13,23 @@
 - Keyboard input is ignored while AI Agent mode is active or after the puzzle is solved.
 - Use the on-screen directional pad if keyboard input is unavailable.
 
-## Play Agent is unavailable
+## Watch agent is unavailable
 
-The button is disabled until the Q-table contains learned state values. Start Training, let some episodes run, pause training, and then choose Play Agent. Training is stochastic, so a policy may need many episodes and may still fail to solve a puzzle.
+The button is disabled until the selected agent has learned something. Start training, let some episodes run, pause training, and then choose **Watch agent**. Training is stochastic, so a policy may need many episodes and may still fail to solve a puzzle.
 
 ## A crate is stuck
 
-Crates cannot be pulled. Reset the board or change levels to start again. Deadlock detection and undo are not implemented yet.
+Crates cannot be pulled. Use **Undo move** (or Ctrl+Z / Cmd+Z) to reverse the last successful move, including a crate push, or reset the board. CrateMind detects some deadlocks, but the detector is intentionally conservative and does not recognize every impossible Sokoban position.
+
+## Training or evaluation seems slow
+
+- Choose **Fast** training to avoid animating every transition.
+- DQN is a neural baseline and can be slower than the tabular agents.
+- Evaluation runs 30 greedy episodes on the selected level. Pause training and agent playback before starting it.
+
+## Learned progress disappeared
+
+Agent learning is held in memory for the current page session. Refreshing or closing the page resets the learned Q-tables and DQN model. Completed-level unlock progress is stored separately in browser storage.
 
 ## Local build fails
 
