@@ -15,6 +15,10 @@ describe("DQN target", () => {
   it("bootstraps from the maximum next-state value for live transitions", () => {
     expect(computeDqnTarget(2, [1, 4, 3, 0], false, 0.5)).toBe(4);
   });
+
+  it("does not bootstrap when there are no legal next actions", () => {
+    expect(computeDqnTarget(-8, [], false, 0.95)).toBe(-8);
+  });
 });
 
 describe("DqnAgent", () => {
@@ -42,6 +46,12 @@ describe("DqnAgent", () => {
     agent.epsilon = 1;
     vi.spyOn(Math, "random").mockReturnValueOnce(0.1).mockReturnValueOnce(0);
     expect(agent.chooseAction(state(), true, ["down"])).toBe("down");
+    agent.dispose();
+  });
+
+  it("rejects action selection when there are no legal actions", () => {
+    const agent = new DqnAgent();
+    expect(() => agent.decideAction(state(), true, [])).toThrow("no legal actions");
     agent.dispose();
   });
 
@@ -85,4 +95,23 @@ describe("DqnAgent", () => {
     expect(tf.memory().numTensors).toBe(warmTensorCount);
     agent.dispose();
   });
+});
+
+it("penalizes and stops a repeated DQN transition", async () => {
+  const level = {
+    id: 79, name: "DQN loop fixture", width: 5, height: 4, walls: [],
+    goals: [{ x: 3, y: 1 }], player: { x: 1, y: 1 }, crates: [{ x: 3, y: 2 }]
+  };
+  const agent = new DqnAgent();
+  vi.spyOn(agent, "chooseAction")
+    .mockReturnValueOnce("right")
+    .mockReturnValueOnce("left")
+    .mockReturnValueOnce("right");
+  vi.spyOn(agent, "learn").mockResolvedValue(0);
+
+  const result = await agent.trainEpisode(new SokobanEnvironment(level), 30);
+  expect(result.loopDetected).toBe(true);
+  expect(result.steps).toBe(3);
+  expect(result.reward).toBeLessThan(0);
+  agent.dispose();
 });
