@@ -1,33 +1,40 @@
 # Agent evaluation
 
-CrateMind can evaluate tabular Q-learning, SARSA, or the neural DQN policy without changing the live game board or running additional training. DQN evaluation is asynchronous and yields between episodes to keep the browser responsive. Use **Evaluate agent** for the selected algorithm, or **Compare both algorithms** for the tabular policies.
+CrateMind evaluates Q-learning, SARSA, and DQN policies without training them or changing the live game board. Evaluation uses fresh environment instances and the currently selected level.
 
-## What it measures
+## How it works
 
-The dashboard runs five greedy episodes for each of the six campaign levels (30 episodes per algorithm). Evaluation disables exploration and uses the selected policy's current learned values. Comparative evaluation runs the same level/episode matrix for Q-learning, SARSA, and DQN. DQN evaluation yields between episodes to keep the browser responsive.
+- **Single-agent evaluation:** runs 30 greedy episodes for the selected algorithm on the selected level.
+- **Agent comparison:** runs 30 greedy episodes for each of Q-learning, SARSA, and DQN on that same level.
+- **Greedy policy:** selects the highest-valued legal action; exploration is disabled.
+- **Episode limit:** each attempt is capped at 180 decisions.
+- **DQN responsiveness:** neural evaluation yields between episodes so the browser can continue rendering and responding.
+
+Evaluation results are deterministic for a fixed policy and level when the policy's predictions and action tie-breaking are unchanged.
+
+## Metrics
 
 - **Success rate:** solved episodes divided by all evaluation episodes.
-- **Deadlock rate:** episodes terminated by the environment's deadlock detector divided by all episodes.
+- **Deadlock rate:** episodes ended by the environment's deadlock detection divided by all episodes.
+- **Loops:** episodes stopped after a repeated state-action transition is detected.
 - **Timeouts:** episodes that reach the 180-decision limit without solving or deadlocking.
-- **Average moves solved:** average agent decisions for successful episodes only.
+- **Average moves:** average decisions across all episodes.
+- **Average moves solved:** average decisions among successful episodes only.
 - **Average reward:** total episode reward averaged across all evaluation episodes.
 
-The average decision count includes blocked actions. This makes the 180-decision cap reliable even when a policy repeatedly selects an invalid move.
+The decision count includes every selected action. Illegal actions are filtered before selection, so the policy is evaluated only on legal moves.
 
 ## How to use it
 
-1. Train the agent on one or more levels.
-2. Pause training and wait for agent playback to stop.
-3. Select **Evaluate agent · 5 runs per level** in the Learning Progress panel.
-4. Review the aggregate metrics. Evaluation is deterministic for a fixed Q-table and level set because it uses greedy actions.
+1. Select a level in the level selector.
+2. Train the algorithm or algorithms you want to compare.
+3. Pause training and wait for agent playback to stop.
+4. Choose **Evaluate Q-learning · 30 runs on this level**, **Evaluate SARSA · 30 runs on this level**, or **Evaluate DQN · 30 runs on this level**.
+5. Choose **Compare agents on this level** to see all three policies evaluated on the same puzzle.
+6. Review success rate, solved moves, deadlocks, loops, timeouts, and average reward.
 
-Evaluation does not update Q-values, training episode counts, the visible board, or the training reward history. Run it again after further training to compare the policy's progress.
+Changing levels clears previous evaluation results so metrics from one puzzle are not mistaken for another. Evaluation does not update Q-values, DQN weights, training episode counts, the visible board, or training reward history.
 
 ## Implementation
 
-The evaluation engine is in `src/rl/evaluation.ts`; its tests are in `src/rl/evaluation.test.ts`. Tabular evaluation accepts `QLearningAgent` or `SarsaAgent`; `evaluateDqnAgent` evaluates the neural policy asynchronously. Both are independent of React and Three.js and operate on fresh `SokobanEnvironment` instances.
-
-
-## Focused level evaluation
-
-The Training Lab evaluates the currently selected level, not the entire campaign, so a specific puzzle can be diagnosed independently. Single-agent evaluation and the three-agent comparison each run 30 greedy episodes on that level. Training and evaluation are separate: evaluation does not update the policy. Changing levels clears previous results so metrics are never mistaken for results from a different puzzle.
+The evaluation engine is in `src/rl/evaluation.ts`; tests are in `src/rl/evaluation.test.ts`. Tabular evaluation accepts the shared Q-learning agent interface, while `evaluateDqnAgent` evaluates the neural policy asynchronously. Both operate on fresh `SokobanEnvironment` instances and are independent of the UI renderer.
