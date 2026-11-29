@@ -1,40 +1,51 @@
-# DQN v0.3 — implementation design
+# DQN baseline — implementation design
 
 ## Goal
 
-Add a renderer-independent Deep Q-Network (DQN) agent as the next learning algorithm after the tabular Q-learning and SARSA baselines. Keep the existing game, training controls, and tabular agents working unchanged while the neural agent is developed and evaluated independently.
+Provide a renderer-independent Deep Q-Network (DQN) agent as a third learning algorithm alongside tabular Q-learning and SARSA. The agent runs in the browser and remains independent of React and Three.js.
 
-## Scope
+## Current implementation
 
-- Use TensorFlow.js in the browser; prefer its WebGL backend when available and retain a CPU fallback.
-- Represent each Sokoban state as a fixed-size, channel-first board tensor. The current campaign's largest board is 8 × 8, with four binary planes: walls, goals, crates, and player. A crate on a goal activates both planes.
-- Use four discrete actions in the existing order: up, down, left, right.
-- Start with a compact online Q-network: 256 inputs → 128 ReLU → 64 ReLU → 4 linear outputs.
-- Select actions with epsilon-greedy exploration and expose the same episode result shape used by the tabular agents.
-- Train with one-step TD targets and Huber loss using Adam. Keep the agent independent of React and Three.js.
-- Bound every episode by the same decision limit used by the current environment.
-- Keep model/tensor lifecycle explicit: use tidy scopes for temporary tensors and dispose models when an agent is reset or replaced.
+- **Runtime:** TensorFlow.js in the browser, using the available backend.
+- **State representation:** four channel-first binary planes, each 14×8: walls, goals, crates, and player. Smaller boards are zero-padded. A crate on a goal activates both the goal and crate planes.
+- **Input size:** 14 × 8 × 4 = 448 values.
+- **Actions:** four discrete actions in the existing order: up, down, left, right. Illegal actions are masked during selection and evaluation.
+- **Network:** compact feed-forward Q-network with 448 inputs, hidden layers of 128 and 64 ReLU units, and four linear outputs.
+- **Action selection:** epsilon-greedy over legal actions.
+- **Learning:** online one-step temporal-difference updates with Huber loss and Adam.
+- **Episode bounds:** the same 180-decision limit used by the environment.
+- **Resource handling:** temporary tensors are scoped and disposed; the agent exposes model disposal when it is reset or replaced.
 
-## Deliberate version boundary
+## Deliberate baseline limitations
 
-v0.3 is the neural-function-approximation baseline, not the full stabilized DQN stack. Experience replay and a separately updated target network are reserved for v0.4 so their effects can be measured as a distinct milestone. Do not silently add replay/target-network behavior to the v0.3 baseline.
+This is an intentionally simple online DQN baseline. It trains from the latest transition and does not currently implement:
 
-## Validation plan
+- Experience replay.
+- A separately synchronized target network.
+- Checkpoint persistence across page reloads.
 
-1. Unit-test state encoding for player, crate, goal, wall, crate-on-goal, and board bounds.
-2. Test action selection in greedy and exploratory modes with deterministic randomness.
-3. Test terminal and non-terminal TD targets and bounded episode termination.
-4. Assert that training returns finite losses/rewards and does not leak tensors across repeated updates.
-5. Compare DQN, Q-learning, and SARSA on the same six levels and evaluation episode matrix. Report success, deadlocks, timeouts, moves, reward, and training cost; do not assume DQN wins on these small boards.
-6. Run the full CI suite and production build before connecting the agent to the dashboard.
+These features are possible future improvements, not implemented features. Keeping the baseline small makes it easier to inspect and compare the effect of later stabilizers.
+
+## Evaluation
+
+The Training Lab evaluates the currently selected level using 30 greedy episodes per algorithm. The comparison runs Q-learning, SARSA, and DQN against the same level and episode count. Metrics include success rate, deadlocks, repeated loops, timeouts, average decisions, average moves among solved episodes, and average reward.
+
+Evaluation does not train the agent. DQN evaluation yields between episodes so the browser can remain responsive.
 
 ## Implementation status
 
-- [x] Fixed-size four-plane state encoder and bounds tests.
-- [x] Online TensorFlow.js Q-network, epsilon-greedy selection, one-step TD update, Huber loss, bounded episode loop, and tensor disposal tests.
-- [x] Read-only DQN campaign evaluation with episode-level yielding and shared metrics.
-- [x] Add DQN as a third algorithm option, keeping Q-learning as the default and each agent's model/table isolated.
+- [x] Four-plane 14×8 state encoder with board and position bounds checks.
+- [x] Online TensorFlow.js Q-network and epsilon-greedy legal-action selection.
+- [x] One-step TD updates with Huber loss.
+- [x] Bounded episode execution and tensor disposal.
+- [x] DQN integration in the Training Lab.
+- [x] Greedy evaluation and comparison metrics shared with the tabular agents.
 
-The Training Lab exposes Q-learning, SARSA, and DQN. DQN supports animated one-transition updates and fast independent episodes. Its Adam learning rate remains fixed at 0.001 for the baseline; the tabular learning-rate slider is hidden for DQN. Campaign evaluation compares all three policies using the same 30-episode matrix.
-- Add model lifecycle controls and evaluation labels so the neural model is never confused with a tabular Q-table.
-- Keep experience replay, target-network synchronization, checkpoint persistence, and custom board editing out of this milestone.
+## Validation
+
+The implementation is covered by state-encoder and DQN-agent tests. Run the full project checks before contributing:
+
+```bash
+npm test
+npm run build
+```
