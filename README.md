@@ -14,11 +14,11 @@ CrateMind is a beginner-friendly, browser-based 3D Sokoban playground for learni
 - Animated and fast training, adjustable playback speeds, action explanations, and greedy policy playback.
 - A Training Lab with reward history, Q-value diagnostics, and repeatable policy evaluation.
 - Evaluation metrics for success, deadlocks, loops, timeouts, decisions, and reward.
-- Training-loop protection for Q-learning, SARSA, and DQN.
+- Training-loop protection for Q-learning, SARSA, and DQN training.
 - Responsive layouts, light/dark/system themes, and a custom animated 3D ghost companion.
 - Beginner-friendly in-app guides for gameplay and reinforcement-learning concepts.
 
-The DQN is currently an online-learning baseline. Experience replay and a target network are tracked as a future stabilization milestone.
+The DQN is currently an online-learning baseline; it does not yet use experience replay or a target network.
 
 ## Quick start
 
@@ -40,11 +40,11 @@ The CI workflow runs the test suite and production build on pull requests target
 
 ## Documentation
 
-- [Beginner guide](docs/BEGINNER_GUIDE.md)
-- [Documentation index](docs/README.md)
-- [DQN design notes](docs/DQN_DESIGN.md)
-- [Product and engineering roadmap](ROADMAP.md)
-- [Changelog](CHANGELOG.md)
+- [Beginner guide](docs/BEGINNER_GUIDE.md) — gameplay and reinforcement-learning concepts in one place.
+- [Troubleshooting](docs/TROUBLESHOOTING.md) — common setup and gameplay issues.
+- [DQN design notes](docs/DQN_DESIGN.md) — implementation details and current baseline limitations.
+- [Agent evaluation](docs/AGENT_EVALUATION.md) — evaluation methodology and metrics.
+- [Changelog](CHANGELOG.md) — notable project changes.
 
 ## Tech stack
 
@@ -62,4 +62,4 @@ Release versions therefore come from Git tags; the package version does not need
 
 ## Branching and release policy
 
-Use feature branches → `development` → `main`. Open pull requests for milestones and require passing CI before merging. GitHub Pages is the production deployment and is built from `main` only; the temporary `development` preview deployment has been retired. Promote to `main` only after the development branch is verified and release checks pass.
+Use feature branches → `development` → `main`. Open pull requests for milestones and require passing CI before merging. GitHub Pages is the production deployment and is built from `main` only. Promote to `main` only after the development branch is verified and release checks pass.
