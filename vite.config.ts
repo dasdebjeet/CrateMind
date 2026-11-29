@@ -8,20 +8,25 @@ const { version: packageVersion } = JSON.parse(
 ) as { version: string };
 
 function resolveAppVersion(): string {
+  let description = "";
   try {
-    const description = execFileSync(
+    description = execFileSync(
       "git",
       ["describe", "--tags", "--match", "v[0-9]*", "--long", "--dirty"],
       { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
     ).trim();
-    const tagged = description.match(/^v?(\\d+\\.\\d+\\.\\d+)-(\\d+)-g([0-9a-f]+)(-dirty)?$/i);
+  } catch {
+    // A repository without release tags uses its commit SHA below.
+  }
 
-    if (tagged) {
-      const [, baseVersion, distance, sha, dirty] = tagged;
-      if (distance === "0" && !dirty) return baseVersion;
-      return `${baseVersion}-dev.${distance}+${sha}${dirty ? ".dirty" : ""}`;
-    }
+  const tagged = description.match(/^v?(\d+\.\d+\.\d+)-(\d+)-g([0-9a-f]+)(-dirty)?$/i);
+  if (tagged) {
+    const [, baseVersion, distance, sha, dirty] = tagged;
+    if (distance === "0" && !dirty) return baseVersion;
+    return `${baseVersion}-dev.${distance}+${sha}${dirty ? ".dirty" : ""}`;
+  }
 
+  try {
     const hash = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"]
