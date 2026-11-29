@@ -72,6 +72,7 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 66 | `feat/app-version-indicator` | [#80](https://github.com/dasdebjeet/CrateMind/pull/80) | Deleted | `f846e70918af810de11eda3393440ade7a1bfdb4` | `archive/feat/app-version-indicator` | 2026-11-28T20:23:28Z | 2026-11-28T23:37:49.097Z | Available |
 | 67 | `fix/rl-training-loop-detection` | [#82](https://github.com/dasdebjeet/CrateMind/pull/82) | Deleted | `1f633da10b94f73804273df6000088f890cb92e5` | `archive/fix/rl-training-loop-detection` | 2026-11-29T08:14:46Z | 2026-11-29T13:10:38.451Z | Available |
 | 68 | `chore/production-release-cleanup` | [#83](https://github.com/dasdebjeet/CrateMind/pull/83) | Deleted | `64d7d3c5f93be5dc26ae1047bf91662535313c32` | `archive/chore/production-release-cleanup` | 2026-11-29T13:30:07Z | 2026-11-29T14:04:46.730Z | Available |
+| 69 | `feat/lucide-box-favicon` | [#86](https://github.com/dasdebjeet/CrateMind/pull/86) | Archived | `af6559681a665cfdca2d5c181f072a2e534425e3` | `archive/feat/lucide-box-favicon` | 2026-11-29T14:24:15Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 
