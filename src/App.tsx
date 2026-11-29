@@ -783,7 +783,7 @@ export default function App() {
   useEffect(() => {
     if (!aiPlaying || training) return;
     const timer = window.setInterval(() => {
-      if (env.solved || env.deadlocked || env.steps >= 180) {
+      if (env.solved || env.deadlocked || env.getLegalActions().length === 0 || env.steps >= 180) {
         setAiPlaying(false);
         return;
       }
@@ -801,8 +801,8 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex, animationSpeed, reactGhost]);
 
-  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
+  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; trainingLoopGuardRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
+  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; trainingLoopGuardRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const runEvaluation = async () => setEvaluation(algorithm === "dqn" ? await evaluateDqnAgent(dqnAgent, [LEVELS[levelIndex]], 30, 180) : evaluateAgent(agent, [LEVELS[levelIndex]], 30, 180));
   const runComparison = async () => setComparison({ qLearning: evaluateAgent(qAgent, [LEVELS[levelIndex]], 30, 180), sarsa: evaluateAgent(sarsaAgent, [LEVELS[levelIndex]], 30, 180), dqn: await evaluateDqnAgent(dqnAgent, [LEVELS[levelIndex]], 30, 180) });
   const qCount = algorithm === "dqn" ? dqnAgent.model.countParams() : agent.q.size;
