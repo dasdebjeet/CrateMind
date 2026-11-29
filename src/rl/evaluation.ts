@@ -119,6 +119,7 @@ export async function evaluateDqnAgent(
 
   let solved = 0;
   let deadlocked = 0;
+  let looped = 0;
   let timedOut = 0;
   let totalMoves = 0;
   let solvedMoves = 0;
@@ -170,9 +171,11 @@ export async function evaluateDqnAgent(
     episodes,
     solved,
     deadlocked,
+    looped,
     timedOut,
     successRate: solved / episodes,
     deadlockRate: deadlocked / episodes,
+    loopRate: looped / episodes,
     averageMoves: totalMoves / episodes,
     averageMovesWhenSolved: solved ? solvedMoves / solved : 0,
     averageReward: totalReward / episodes
