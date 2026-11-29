@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { QLearningAgent } from "./qLearning";
+import type { Level } from "../game/types";
+import { SokobanEnvironment } from "../game/environment";
 
 describe("QLearningAgent decision diagnostics", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -71,5 +73,28 @@ describe("batched training", () => {
     const agent = new QLearningAgent();
     expect(trainEpisodeBatch(agent, LEVELS[0], 0)).toEqual([]);
     expect(agent.epsilon).toBe(0.25);
+  });
+});
+
+describe("Q-learning episode loop protection", () => {
+  it("penalizes and stops a deterministic player-position cycle", () => {
+    const level: Level = {
+      id: 77, name: "Loop fixture", width: 5, height: 4, walls: [],
+      goals: [{ x: 3, y: 1 }], player: { x: 1, y: 1 }, crates: [{ x: 3, y: 2 }]
+    };
+    const agent = new QLearningAgent();
+    agent.epsilon = 0;
+    agent.q.set("level:77|1,1|3,2", [0, 0, 0, 1]);
+    agent.q.set("level:77|2,1|3,2", [0, 0, 1, 0]);
+
+    const result = agent.trainEpisode(new SokobanEnvironment(level), 30);
+    expect(result.loopDetected).toBe(true);
+    expect(result.steps).toBe(3);
+    expect(result.reward).toBeLessThan(0);
+  });
+
+  it("rejects action selection when the environment has no legal actions", () => {
+    const agent = new QLearningAgent();
+    expect(() => agent.decideAction("blocked", true, [])).toThrow("no legal actions");
   });
 });
