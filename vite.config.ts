@@ -1,8 +1,38 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { readFileSync } from "node:fs";
 
-const { version: appVersion } = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
+const { version: packageVersion } = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8")
+) as { version: string };
+
+function resolveAppVersion(): string {
+  try {
+    const description = execFileSync(
+      "git",
+      ["describe", "--tags", "--match", "v[0-9]*", "--long", "--dirty"],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
+    ).trim();
+    const tagged = description.match(/^v?(\\d+\\.\\d+\\.\\d+)-(\\d+)-g([0-9a-f]+)(-dirty)?$/i);
+
+    if (tagged) {
+      const [, baseVersion, distance, sha, dirty] = tagged;
+      if (distance === "0" && !dirty) return baseVersion;
+      return `${baseVersion}-dev.${distance}+${sha}${dirty ? ".dirty" : ""}`;
+    }
+
+    const hash = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    }).trim();
+    return `${packageVersion}-dev+${hash}`;
+  } catch {
+    return packageVersion;
+  }
+}
+
+const appVersion = resolveAppVersion();
 
 export default defineConfig({
   base: "/CrateMind/",
