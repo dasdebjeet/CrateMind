@@ -28,8 +28,15 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Resolve release version
+        id: version
+        run: |
+          VERSION="$(git describe --tags --match 'v[0-9]*' --abbrev=0)"
+          echo "app_version=${VERSION#v}" >> "$GITHUB_OUTPUT"
       - name: Build
         run: npm run build
+        env:
+          APP_VERSION: ${{ steps.version.outputs.app_version }}
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
