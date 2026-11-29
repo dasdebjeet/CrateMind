@@ -2,59 +2,64 @@
 
 **Push. Learn. Adapt. Conquer.**
 
-CrateMind is a browser-based 3D Sokoban playground for learning Reinforcement Learning by watching an agent learn to solve box-pushing puzzles.
+CrateMind is a beginner-friendly, browser-based 3D Sokoban playground for learning reinforcement learning by watching agents learn to solve box-pushing puzzles.
 
-## What is implemented
+## What is included
 
-- 3D grid environment rendered with React Three Fiber and Three.js.
-- Manual keyboard / on-screen movement, crate pushing, and undo (Ctrl+Z / Cmd+Z).
-- Six progressively unlocked puzzle layouts, including multi-crate and turn-based challenges.
-- Renderer-independent Sokoban environment with state encoding and reward signals.
-- Tabular Q-learning agent with configurable epsilon, alpha, and gamma.
-- Animated training with adjustable playback speed, fast batched training, decision explanations, and greedy agent playback.
-- Level progression with locally persisted unlocks.
-- Training controls, episode reward chart, and current-state Q-value display.
+- A 3D Sokoban environment built with React Three Fiber and Three.js.
+- Keyboard and on-screen controls, crate pushing, undo, and ten progressively challenging levels.
+- Renderer-independent environment transitions, state encoding, legal-action masks, and reward signals.
+- Tabular Q-learning and SARSA agents with configurable hyperparameters.
+- A browser-side TensorFlow.js DQN baseline with a fixed-size state encoder.
+- Animated and fast training, adjustable playback speeds, action explanations, and greedy policy playback.
+- A Training Lab with reward history, Q-value diagnostics, and repeatable policy evaluation.
+- Evaluation metrics for success, deadlocks, loops, timeouts, decisions, and reward.
+- Training-loop protection for Q-learning, SARSA, and DQN.
+- Responsive layouts, light/dark/system themes, and a custom animated 3D ghost companion.
+- Beginner-friendly in-app guides for gameplay and reinforcement-learning concepts.
 
-## MVP roadmap
+The DQN is currently an online-learning baseline. Experience replay and a target network are tracked as a future stabilization milestone.
 
-- [x] Repository foundation and feature-branch workflow.
-- [x] React + TypeScript + Vite scaffold.
-- [x] 3D environment and human controls.
-- [x] Sokoban transition and reward model.
-- [x] Tabular Q-learning baseline.
-- [x] Visible greedy AI playback after training.
-- [x] Breadth-first solvability validation for all three starter levels.
-- [x] CI tests and production build verification.
-- [x] Basic corner deadlock handling and recovery guidance.
-- [x] Undo the last successful move, including crate pushes.
-- [ ] More advanced deadlock detection and richer puzzle progression.
-- [x] User documentation for setup, gameplay, and the Q-learning lab.
-- [x] Light, dark, and system appearance preferences.
+## Quick start
 
-Deep Q-Networks, neural-network visualization, and advanced physics are intentionally deferred until after the MVP.
-
-## Documentation
-
-Start with [`docs/README.md`](docs/README.md) for the user guide, gameplay instructions, RL concepts, troubleshooting, and feature-branch cleanup register.
-
-## Tech stack
-
-React, TypeScript, Vite, Three.js / React Three Fiber, Drei, Zustand (planned for shared state), Recharts, and Vitest.
-
-## Local development
+Requirements: Node.js 22 or newer and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Run checks:
+## Quality checks
 
 ```bash
 npm test
 npm run build
 ```
 
+The CI workflow runs the test suite and production build on pull requests targeting `development` or `main`.
+
+## Documentation
+
+- [Beginner guide](docs/BEGINNER_GUIDE.md)
+- [Documentation index](docs/README.md)
+- [DQN design notes](docs/DQN_DESIGN.md)
+- [Product and engineering roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+
+## Tech stack
+
+React, TypeScript, Vite, Three.js, React Three Fiber, Drei, Zustand, Recharts, TensorFlow.js, and Vitest.
+
+## Version display
+
+The version shown in the application is resolved automatically during the Vite build from the nearest Git tag matching `vMAJOR.MINOR.PATCH`:
+
+- A build at a release tag displays the clean semantic version (for example, `1.0.0`).
+- Commits after the latest tag display a development version with the commit distance and short SHA.
+- If Git metadata is unavailable, the build falls back to the `package.json` version.
+
+Release versions therefore come from Git tags; the package version does not need to be manually edited for each release.
+
 ## Branching and release policy
 
-Use feature branches → `development` → `main`. Open pull requests for each milestone. The GitHub Pages URL deploys `development` as the live preview and `main` as the production release. Do not promote to `main` until the development preview has been inspected and checks pass. Keep `CHANGELOG.md` current.
+Use feature branches → `development` → `main`. Open pull requests for milestones and require passing CI before merging. GitHub Pages is the production deployment and is built from `main` only; the temporary `development` preview deployment has been retired. Promote to `main` only after the development branch is verified and release checks pass.

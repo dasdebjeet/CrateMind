@@ -68,8 +68,10 @@ This register is maintained by the recoverable branch lifecycle automation. Merg
 | 62 | `fix/cute-solid-body-color` | [#73](https://github.com/dasdebjeet/CrateMind/pull/73) | Deleted | `1d638a787770d5d26b12883096da220c24cfc939` | `archive/fix/cute-solid-body-color` | 2026-11-28T19:19:02Z | 2026-11-28T19:52:34.016Z | Available |
 | 63 | `feat/responsive-mobile-tablet` | [#74](https://github.com/dasdebjeet/CrateMind/pull/74) | Archived | `86c3fcf8301518e0682298cc11e76656dc52efd5` | `archive/feat/responsive-mobile-tablet` | 2026-11-28T19:28:59Z | — | Restore workflow available |
 | 64 | `feat/mesh-grid-floor` | [#76](https://github.com/dasdebjeet/CrateMind/pull/76) | Deleted | `0dc05c1191367185d62a59dd6e6f286f76022ca5` | `archive/feat/mesh-grid-floor` | 2026-11-28T19:51:57Z | 2026-11-28T20:24:01.633Z | Available |
-| 65 | `feat/neon-gradient-foundation-mesh` | [#77](https://github.com/dasdebjeet/CrateMind/pull/77) | Archived | `94076a0fb217f22cf50de6b87f1917607b178c65` | `archive/feat/neon-gradient-foundation-mesh` | 2026-11-28T19:57:35Z | — | Restore workflow available |
-| 66 | `feat/app-version-indicator` | [#80](https://github.com/dasdebjeet/CrateMind/pull/80) | Archived | `f846e70918af810de11eda3393440ade7a1bfdb4` | `archive/feat/app-version-indicator` | 2026-11-28T20:23:28Z | — | Restore workflow available |
+| 65 | `feat/neon-gradient-foundation-mesh` | [#77](https://github.com/dasdebjeet/CrateMind/pull/77) | Deleted | `94076a0fb217f22cf50de6b87f1917607b178c65` | `archive/feat/neon-gradient-foundation-mesh` | 2026-11-28T19:57:35Z | 2026-11-28T23:37:51.304Z | Available |
+| 66 | `feat/app-version-indicator` | [#80](https://github.com/dasdebjeet/CrateMind/pull/80) | Deleted | `f846e70918af810de11eda3393440ade7a1bfdb4` | `archive/feat/app-version-indicator` | 2026-11-28T20:23:28Z | 2026-11-28T23:37:49.097Z | Available |
+| 67 | `fix/rl-training-loop-detection` | [#82](https://github.com/dasdebjeet/CrateMind/pull/82) | Deleted | `1f633da10b94f73804273df6000088f890cb92e5` | `archive/fix/rl-training-loop-detection` | 2026-11-29T08:14:46Z | 2026-11-29T13:10:38.451Z | Available |
+| 68 | `chore/production-release-cleanup` | [#83](https://github.com/dasdebjeet/CrateMind/pull/83) | Archived | `64d7d3c5f93be5dc26ae1047bf91662535313c32` | `archive/chore/production-release-cleanup` | 2026-11-29T13:30:07Z | — | Restore workflow available |
 
 ## Lifecycle and recovery policy
 

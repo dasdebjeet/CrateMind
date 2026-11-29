@@ -1,5 +1,6 @@
 import type { Action } from "../game/types";
 import { SokobanEnvironment } from "../game/environment";
+import { EpisodeLoopGuard } from "./loopGuard";
 
 export const ACTIONS: Action[] = ["up", "down", "left", "right"];
 export type QTable = Map<string, number[]>;
@@ -22,9 +23,10 @@ export class QLearningAgent {
   }
 
   decideAction(state: string, explore = true, legalActions: readonly Action[] = ACTIONS): AgentDecision {
+    if (legalActions.length === 0) throw new Error("Cannot choose an action when no legal actions are available");
     const rawValues = this.values(state);
     const legalIndices = ACTIONS.map((action, index) => legalActions.includes(action) ? index : -1).filter(index => index >= 0);
-    const candidates = legalIndices.length ? legalIndices : ACTIONS.map((_, index) => index);
+    const candidates = legalIndices;
     let bestIndex = candidates[0];
     for (const index of candidates.slice(1)) {
       if (rawValues[index] > rawValues[bestIndex]) bestIndex = index;
@@ -52,9 +54,8 @@ export class QLearningAgent {
   ) {
     const index = ACTIONS.indexOf(action);
     const current = this.values(state);
-    const nextValues = this.values(nextState);
     const legalNextValues = ACTIONS.filter(candidate => nextLegalActions.includes(candidate))
-      .map(candidate => nextValues[ACTIONS.indexOf(candidate)]);
+      .map(candidate => this.values(nextState)[ACTIONS.indexOf(candidate)]);
     const nextMax = done || legalNextValues.length === 0 ? 0 : Math.max(...legalNextValues);
     current[index] += this.alpha * (reward + this.gamma * nextMax - current[index]);
   }
@@ -63,19 +64,31 @@ export class QLearningAgent {
     env.reset();
     let totalReward = 0;
     let steps = 0;
+    let loopDetected = false;
+    const loopGuard = new EpisodeLoopGuard(env.getState());
+
     while (steps < maxSteps && !env.solved && !env.deadlocked) {
       const state = env.getState();
-      const action = this.chooseAction(state, true, env.getLegalActions());
+      const legalActions = env.getLegalActions();
+      if (legalActions.length === 0) break;
+
+      const action = this.chooseAction(state, true, legalActions);
       const result = env.step(action);
-      this.learn(state, action, result.reward, result.state, result.solved || result.deadlocked,
-        env.getLegalActions());
-      totalReward += result.reward;
+      const loop = loopGuard.observe(state, action, result.state);
+      const reward = result.reward + loop.penalty;
+      const nextLegalActions = env.getLegalActions();
+      loopDetected = loop.loopDetected;
+      this.learn(state, action, reward, result.state,
+        result.solved || result.deadlocked || loopDetected || nextLegalActions.length === 0,
+        nextLegalActions);
+      totalReward += reward;
       steps++;
+      if (loopDetected) break;
     }
-    return { reward: totalReward, steps, solved: env.solved, deadlocked: env.deadlocked };
+    const deadlocked = env.deadlocked || (!env.solved && env.getLegalActions().length === 0);
+    return { reward: totalReward, steps, solved: env.solved, deadlocked, loopDetected };
   }
 }
-
 
 /** Train independent episodes in a small batch without coupling learning to rendering. */
 export function trainEpisodeBatch(

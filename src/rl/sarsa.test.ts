@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { SokobanEnvironment } from "../game/environment";
 import { LEVELS } from "../game/levels";
+import type { Level } from "../game/types";
 import { SarsaAgent } from "./sarsa";
 
 describe("SarsaAgent", () => {
@@ -42,4 +43,21 @@ describe("SarsaAgent", () => {
       deadlocked: expect.any(Boolean)
     }));
   });
+});
+
+
+it("penalizes and stops a repeated SARSA transition", () => {
+  const level: Level = {
+    id: 78, name: "SARSA loop fixture", width: 5, height: 4, walls: [],
+    goals: [{ x: 3, y: 1 }], player: { x: 1, y: 1 }, crates: [{ x: 3, y: 2 }]
+  };
+  const agent = new SarsaAgent();
+  agent.epsilon = 0;
+  agent.q.set("level:78|1,1|3,2", [0, 0, 0, 1]);
+  agent.q.set("level:78|2,1|3,2", [0, 0, 1, 0]);
+
+  const result = agent.trainEpisode(new SokobanEnvironment(level), 30);
+  expect(result.loopDetected).toBe(true);
+  expect(result.steps).toBe(3);
+  expect(result.reward).toBeLessThan(0);
 });
