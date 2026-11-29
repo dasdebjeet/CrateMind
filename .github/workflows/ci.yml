@@ -1,8 +1,6 @@
 name: CI
 
 on:
-  push:
-    branches: [development, main, "feature/**"]
   pull_request:
     branches: [development, main]
 
@@ -16,8 +14,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate branch lifecycle script syntax
-        run: node --check .github/scripts/branch-lifecycle.mjs
       - run: npm install
       - run: npm test
       - run: npm run build

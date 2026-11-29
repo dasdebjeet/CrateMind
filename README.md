@@ -2,64 +2,87 @@
 
 **Push. Learn. Adapt. Conquer.**
 
-CrateMind is a beginner-friendly, browser-based 3D Sokoban playground for learning reinforcement learning by watching agents learn to solve box-pushing puzzles.
+A playful 3D Sokoban playground where you can explore **Reinforcement Learning** by watching AI agents learn, make mistakes, and solve puzzles.
 
-## What is included
+![CrateMind](docs/images/cratemind.png)
 
-- A 3D Sokoban environment built with React Three Fiber and Three.js.
-- Keyboard and on-screen controls, crate pushing, undo, and ten progressively challenging levels.
-- Renderer-independent environment transitions, state encoding, legal-action masks, and reward signals.
-- Tabular Q-learning and SARSA agents with configurable hyperparameters.
-- A browser-side TensorFlow.js DQN baseline with a fixed-size state encoder.
-- Animated and fast training, adjustable playback speeds, action explanations, and greedy policy playback.
-- A Training Lab with reward history, Q-value diagnostics, and repeatable policy evaluation.
-- Evaluation metrics for success, deadlocks, loops, timeouts, decisions, and reward.
-- Training-loop protection for Q-learning, SARSA, and DQN.
-- Responsive layouts, light/dark/system themes, and a custom animated 3D ghost companion.
-- Beginner-friendly in-app guides for gameplay and reinforcement-learning concepts.
+## Explore, experiment, and learn
 
-The DQN is currently an online-learning baseline. Experience replay and a target network are tracked as a future stabilization milestone.
+CrateMind turns reinforcement learning into something you can see and play with.
 
-## Quick start
+- **Solve puzzles** — Explore 10 progressively challenging 3D Sokoban levels.
+- **Train agents** — Experiment with Q-learning, SARSA, and a browser-based DQN.
+- **Watch learning happen** — Run animated or fast training and replay learned policies.
+- **Understand the results** — Explore rewards, Q-values, success rates, deadlocks, and training metrics.
+- **Meet your companion** — Learn alongside a little 3D ghost.
+- **Make it yours** — Responsive interface with light, dark, and system themes.
 
-Requirements: Node.js 22 or newer and npm.
+No prior reinforcement-learning experience needed. Just jump in and experiment!
+
+## Get started
+
+**Requirements:** Node.js 22+ and npm.
 
 ```bash
+# Clone the project
+git clone https://github.com/dasdebjeet/CrateMind.git
+cd CrateMind
+
+# Install dependencies
 npm install
+
+# Start the development server
 npm run dev
 ```
 
-## Quality checks
+Open the local URL printed in your terminal and start playing.
+
+## Development
+
+Run the tests and production build:
 
 ```bash
 npm test
 npm run build
 ```
 
-The CI workflow runs the test suite and production build on pull requests targeting `development` or `main`.
+## Project structure
 
-## Documentation
+```text
+CrateMind/
+├── .github/
+│   └── workflows/        # CI and deployment workflows
+├── docs/
+│   ├── images/           # README and project images
+│   ├── BEGINNER_GUIDE.md
+│   ├── DQN_DESIGN.md
+│   ├── AGENT_EVALUATION.md
+│   └── TROUBLESHOOTING.md
+├── src/
+│   ├── game/             # Sokoban environment and game logic
+│   ├── rl/               # Reinforcement-learning algorithms
+│   ├── test/             # Test setup and utilities
+│   ├── App.tsx            # Main application
+│   ├── main.tsx           # Application entry point
+│   └── styles.css         # Global styles
+├── index.html
+├── package.json
+├── vite.config.ts
+└── README.md
+```
 
-- [Beginner guide](docs/BEGINNER_GUIDE.md)
-- [Documentation index](docs/README.md)
-- [DQN design notes](docs/DQN_DESIGN.md)
-- [Product and engineering roadmap](ROADMAP.md)
+## Built with
+
+React · TypeScript · Vite · Three.js · React Three Fiber · Zustand · TensorFlow.js · Recharts · Vitest
+
+## Want to learn more?
+
+- [Beginner Guide](docs/BEGINNER_GUIDE.md)
+- [DQN Design](docs/DQN_DESIGN.md)
+- [Agent Evaluation](docs/AGENT_EVALUATION.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Changelog](CHANGELOG.md)
 
-## Tech stack
+---
 
-React, TypeScript, Vite, Three.js, React Three Fiber, Drei, Zustand, Recharts, TensorFlow.js, and Vitest.
-
-## Version display
-
-The version shown in the application is resolved automatically during the Vite build from the nearest Git tag matching `vMAJOR.MINOR.PATCH`:
-
-- A build at a release tag displays the clean semantic version (for example, `1.0.0`).
-- Commits after the latest tag display a development version with the commit distance and short SHA.
-- If Git metadata is unavailable, the build falls back to the `package.json` version.
-
-Release versions therefore come from Git tags; the package version does not need to be manually edited for each release.
-
-## Branching and release policy
-
-Use feature branches → `development` → `main`. Open pull requests for milestones and require passing CI before merging. GitHub Pages is the production deployment and is built from `main` only; the temporary `development` preview deployment has been retired. Promote to `main` only after the development branch is verified and release checks pass.
+**Have fun, experiment freely, and let your agents learn!**
