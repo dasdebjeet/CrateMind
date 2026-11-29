@@ -26,9 +26,8 @@ describe("evaluateAgent", () => {
     expect(result.averageMovesWhenSolved).toBe(1);
   });
 
-  it("counts episodes that reach the step limit as timeouts", () => {
+  it("detects repeated greedy policy loops instead of counting them as timeouts", () => {
     const agent = new QLearningAgent();
-    vi.spyOn(agent, "chooseAction").mockReturnValue("left");
     const result = evaluateAgent(agent, [solvedInOne], 2, 4);
     expect(result.solved).toBe(0);
     expect(result.looped).toBe(2);
