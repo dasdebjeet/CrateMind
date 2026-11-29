@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
 import { QLearningAgent } from "./rl/qLearning";
+import { EpisodeLoopGuard } from "./rl/loopGuard";
 import { SarsaAgent } from "./rl/sarsa";
 import { DqnAgent } from "./rl/dqn/agent";
 import { encodeDqnState } from "./rl/dqn/stateEncoder";
@@ -428,6 +429,7 @@ export default function App() {
   const [comparison, setComparison] = useState<{ qLearning: AgentEvaluation; sarsa: AgentEvaluation; dqn: AgentEvaluation } | null>(null);
   const sarsaNextDecisionRef = useRef<AgentDecision | null>(null);
   const trainingEnvRef = useRef<SokobanEnvironment | null>(null);
+  const trainingLoopGuardRef = useRef<EpisodeLoopGuard | null>(null);
   const dqnDecisionCountRef = useRef(0);
   const episodeRewardRef = useRef(0);
   const trainingParamsRef = useRef({ alpha, gamma, epsilon });
@@ -595,6 +597,7 @@ export default function App() {
           if (!trainingEnvRef.current) {
             const fresh = new SokobanEnvironment(LEVELS[levelIndex]);
             trainingEnvRef.current = fresh;
+            trainingLoopGuardRef.current = new EpisodeLoopGuard(fresh.getState());
             dqnDecisionCountRef.current = 0;
             episodeRewardRef.current = 0;
             setEnv(fresh);
@@ -603,26 +606,45 @@ export default function App() {
           }
           const trainingEnv = trainingEnvRef.current;
           if (!trainingEnv) { inFlight = false; return; }
+          const legalActions = trainingEnv.getLegalActions();
+          if (legalActions.length === 0) {
+            setEpisodes(value => value + 1);
+            setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
+            dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
+            setEpsilon(dqnAgent.epsilon);
+            trainingEnvRef.current = null;
+            trainingLoopGuardRef.current = null;
+            dqnDecisionCountRef.current = 0;
+            inFlight = false;
+            schedule(16);
+            return;
+          }
+          const stateKey = trainingEnv.getState();
           const state = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
-          const decision = dqnAgent.decideAction(state, true, trainingEnv.getLegalActions());
+          const decision = dqnAgent.decideAction(state, true, legalActions);
           const result = trainingEnv.step(decision.action);
+          const loop = trainingLoopGuardRef.current?.observe(stateKey, decision.action, result.state)
+            ?? { loopDetected: false, penalty: 0 };
+          const shapedReward = result.reward + loop.penalty;
+          const nextLegalActions = trainingEnv.getLegalActions();
           const nextState = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
           dqnDecisionCountRef.current += 1;
-          const done = result.solved || result.deadlocked || dqnDecisionCountRef.current >= 180;
+          const done = result.solved || result.deadlocked || loop.loopDetected ||
+            nextLegalActions.length === 0 || dqnDecisionCountRef.current >= 180;
           try {
-            await dqnAgent.learn(state, decision.action, result.reward, nextState, done, trainingEnv.getLegalActions());
+            await dqnAgent.learn(state, decision.action, shapedReward, nextState, done, nextLegalActions);
           } catch {
             inFlight = false;
             if (!cancelled) setTraining(false);
             return;
           }
           if (cancelled) { inFlight = false; return; }
-          episodeRewardRef.current += result.reward;
+          episodeRewardRef.current += shapedReward;
           setSelectedDecision(decision);
-          setLastReward(result.reward);
-          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+          setLastReward(shapedReward);
+          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked || (!trainingEnv.solved && nextLegalActions.length === 0) });
           if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
-          else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+          else if (result.deadlocked || loop.loopDetected || nextLegalActions.length === 0 || !result.moved) reactGhost("error", "error");
           else reactGhost("move", "move");
           if (done) {
             const completedReward = episodeRewardRef.current;
@@ -631,6 +653,7 @@ export default function App() {
             dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
             setEpsilon(dqnAgent.epsilon);
             trainingEnvRef.current = null;
+            trainingLoopGuardRef.current = null;
             dqnDecisionCountRef.current = 0;
             inFlight = false;
             schedule(16);
@@ -691,41 +714,60 @@ export default function App() {
         trainingEnvRef.current = new SokobanEnvironment(LEVELS[levelIndex]);
         episodeRewardRef.current = 0;
         const fresh = trainingEnvRef.current;
+        trainingLoopGuardRef.current = new EpisodeLoopGuard(fresh.getState());
         setEnv(fresh);
         setSnapshot({ player: { ...fresh.player }, crates: fresh.crates.map(p => ({ ...p })), steps: 0, solved: false, deadlocked: fresh.deadlocked });
         setLastReward(0);
       }
       const trainingEnv = trainingEnvRef.current;
       if (!trainingEnv) return;
+      const legalActions = trainingEnv.getLegalActions();
+      if (legalActions.length === 0) {
+        setEpisodes(value => value + 1);
+        setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
+        agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
+        setEpsilon(agent.epsilon);
+        trainingEnvRef.current = null;
+        trainingLoopGuardRef.current = null;
+        sarsaNextDecisionRef.current = null;
+        schedule();
+        return;
+      }
       const state = trainingEnv.getState();
       const decision = algorithm === "sarsa"
-        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true, trainingEnv.getLegalActions()))
-        : agent.decideAction(state, true, trainingEnv.getLegalActions());
+        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true, legalActions))
+        : agent.decideAction(state, true, legalActions);
       sarsaNextDecisionRef.current = null;
       const action = decision.action;
       const result = trainingEnv.step(action);
+      const loop = trainingLoopGuardRef.current?.observe(state, action, result.state)
+        ?? { loopDetected: false, penalty: 0 };
+      const shapedReward = result.reward + loop.penalty;
+      const nextLegalActions = trainingEnv.getLegalActions();
+      const done = result.solved || result.deadlocked || loop.loopDetected ||
+        nextLegalActions.length === 0 || trainingEnv.steps >= 180;
       if (algorithm === "sarsa") {
-        const done = result.solved || result.deadlocked || trainingEnv.steps >= 180;
-        const nextDecision = done ? null : agent.decideAction(result.state, true, trainingEnv.getLegalActions());
-        sarsaAgent.learnOnPolicy(state, action, result.reward, result.state, nextDecision?.action ?? null, done);
+        const nextDecision = done ? null : agent.decideAction(result.state, true, nextLegalActions);
+        sarsaAgent.learnOnPolicy(state, action, shapedReward, result.state, nextDecision?.action ?? null, done);
         sarsaNextDecisionRef.current = nextDecision;
       } else {
-        agent.learn(state, action, result.reward, result.state, result.solved || result.deadlocked, trainingEnv.getLegalActions());
+        agent.learn(state, action, shapedReward, result.state, done, nextLegalActions);
       }
-      episodeRewardRef.current += result.reward;
+      episodeRewardRef.current += shapedReward;
       setSelectedDecision(decision);
-      setLastReward(result.reward);
-      setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+      setLastReward(shapedReward);
+      setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked || (!trainingEnv.solved && nextLegalActions.length === 0) });
       if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
-      else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+      else if (result.deadlocked || loop.loopDetected || nextLegalActions.length === 0 || !result.moved) reactGhost("error", "error");
       else reactGhost("move", "move");
-      if (result.solved || result.deadlocked || trainingEnv.steps >= 180) {
+      if (done) {
         const completedReward = episodeRewardRef.current;
         setEpisodes(v => v + 1);
         setHistory(h => [...h.slice(-39), { episode: (h[h.length - 1]?.episode ?? 0) + 1, reward: completedReward }]);
         agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
         setEpsilon(agent.epsilon);
         trainingEnvRef.current = null;
+        trainingLoopGuardRef.current = null;
         sarsaNextDecisionRef.current = null;
       }
 
