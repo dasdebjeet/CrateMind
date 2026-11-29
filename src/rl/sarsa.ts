@@ -1,6 +1,7 @@
 import type { Action, Level } from "../game/types";
 import { SokobanEnvironment } from "../game/environment";
 import { ACTIONS, QLearningAgent } from "./qLearning";
+import { EpisodeLoopGuard } from "./loopGuard";
 
 /**
  * On-policy SARSA agent. Unlike Q-learning, the target uses the value of the
@@ -28,22 +29,34 @@ export class SarsaAgent extends QLearningAgent {
     env.reset();
     let totalReward = 0;
     let steps = 0;
+    let loopDetected = false;
     let state = env.getState();
-    let action = this.chooseAction(state, true, env.getLegalActions());
+    const loopGuard = new EpisodeLoopGuard(state);
+    let legalActions = env.getLegalActions();
+    if (legalActions.length === 0) {
+      return { reward: 0, steps: 0, solved: env.solved, deadlocked: true, loopDetected: false };
+    }
+    let action = this.chooseAction(state, true, legalActions);
 
     while (steps < maxSteps && !env.solved && !env.deadlocked) {
       const result = env.step(action);
-      const done = result.solved || result.deadlocked || steps + 1 >= maxSteps;
-      const nextAction = done ? null : this.chooseAction(result.state, true, env.getLegalActions());
-      this.learnOnPolicy(state, action, result.reward, result.state, nextAction, done);
-      totalReward += result.reward;
+      const loop = loopGuard.observe(state, action, result.state);
+      const reward = result.reward + loop.penalty;
+      const nextLegalActions = env.getLegalActions();
+      const done = result.solved || result.deadlocked || loop.loopDetected ||
+        nextLegalActions.length === 0 || steps + 1 >= maxSteps;
+      const nextAction = done ? null : this.chooseAction(result.state, true, nextLegalActions);
+      this.learnOnPolicy(state, action, reward, result.state, nextAction, done);
+      totalReward += reward;
       steps += 1;
+      loopDetected = loop.loopDetected;
       state = result.state;
       if (nextAction === null) break;
       action = nextAction;
     }
 
-    return { reward: totalReward, steps, solved: env.solved, deadlocked: env.deadlocked };
+    const deadlocked = env.deadlocked || (!env.solved && env.getLegalActions().length === 0);
+    return { reward: totalReward, steps, solved: env.solved, deadlocked, loopDetected };
   }
 
   trainEpisodeOnLevel(level: Level, maxSteps = 180) {
