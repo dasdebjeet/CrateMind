@@ -1,5 +1,9 @@
-## Unreleased
-- Retire the temporary development GitHub Pages preview; production Pages deployments now run from `main` only.\n- Resolve the displayed app version from Git tags at build time, with a commit-distance/SHA development suffix and a package-version fallback.\n- Detect repeated state-action transitions during Q-learning, SARSA, and DQN training; apply a loop penalty, end the episode, prevent invalid action selection when no legal moves remain, and report loop counts during greedy evaluation.
+# Changelog
+
+## [Unreleased]
+- Retire the temporary development GitHub Pages preview; production Pages deployments now run from `main` only.
+- Resolve the displayed app version from Git tags at build time, with a commit-distance/SHA development suffix and a package-version fallback.
+- Detect repeated state-action transitions during Q-learning, SARSA, and DQN training; apply a loop penalty, end the episode, prevent invalid action selection when no legal moves remain, and report loop counts during greedy evaluation.
 - Display the package's semantic version in the header and footer, with Vite injecting the value directly from `package.json` so the UI stays in sync with releases.
 - Further soften the foundation mesh in dark mode with a muted teal-to-indigo-to-plum palette and 0.12 line opacity; keep the light-mode gradient unchanged.
 - Reduce the neon foundation mesh opacity to 0.32 in dark mode and 0.26 in light mode so the gradient stays atmospheric and the game board remains the visual focus.
@@ -32,11 +36,6 @@
 - Improve the RL learning-cycle guide with clearly separated, numbered steps; lock page scrolling and background keyboard moves while help dialogs are open; rename the About entry point to Help & Learn.
 - Move the gameplay and reinforcement-learning guides into the About CrateMind dialog, keeping the main header focused and the guides one click away.
 
-# Changelog
-
-All notable project changes are documented here.
-
-## [Unreleased]
 - Replace Cute's rotating, banded aurora vertex colours with a consistent soft lavender-periwinkle body colour; preserve the 3D lighting, eyes, hover, cursor-following tilt, and six-foot animation.
 ### Added
 - Add two beginner-friendly in-app guide panels: How to play and How reinforcement learning works, including a plain-language explanation of Q-learning, SARSA, DQN, rewards, exploration, evaluation, and the current DQN baseline limitations.
