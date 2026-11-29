@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { LEVELS } from "./game/levels";
 import { SokobanEnvironment } from "./game/environment";
 import { QLearningAgent } from "./rl/qLearning";
+import { EpisodeLoopGuard } from "./rl/loopGuard";
 import { SarsaAgent } from "./rl/sarsa";
 import { DqnAgent } from "./rl/dqn/agent";
 import { encodeDqnState } from "./rl/dqn/stateEncoder";
@@ -428,6 +429,7 @@ export default function App() {
   const [comparison, setComparison] = useState<{ qLearning: AgentEvaluation; sarsa: AgentEvaluation; dqn: AgentEvaluation } | null>(null);
   const sarsaNextDecisionRef = useRef<AgentDecision | null>(null);
   const trainingEnvRef = useRef<SokobanEnvironment | null>(null);
+  const trainingLoopGuardRef = useRef<EpisodeLoopGuard | null>(null);
   const dqnDecisionCountRef = useRef(0);
   const episodeRewardRef = useRef(0);
   const trainingParamsRef = useRef({ alpha, gamma, epsilon });
@@ -595,6 +597,7 @@ export default function App() {
           if (!trainingEnvRef.current) {
             const fresh = new SokobanEnvironment(LEVELS[levelIndex]);
             trainingEnvRef.current = fresh;
+            trainingLoopGuardRef.current = new EpisodeLoopGuard(fresh.getState());
             dqnDecisionCountRef.current = 0;
             episodeRewardRef.current = 0;
             setEnv(fresh);
@@ -603,26 +606,47 @@ export default function App() {
           }
           const trainingEnv = trainingEnvRef.current;
           if (!trainingEnv) { inFlight = false; return; }
+          const legalActions = trainingEnv.getLegalActions();
+          if (legalActions.length === 0) {
+            setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: false, deadlocked: true });
+            reactGhost("error", "error");
+            setEpisodes(value => value + 1);
+            setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
+            dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
+            setEpsilon(dqnAgent.epsilon);
+            trainingEnvRef.current = null;
+            trainingLoopGuardRef.current = null;
+            dqnDecisionCountRef.current = 0;
+            inFlight = false;
+            schedule(16);
+            return;
+          }
+          const stateKey = trainingEnv.getState();
           const state = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
-          const decision = dqnAgent.decideAction(state, true, trainingEnv.getLegalActions());
+          const decision = dqnAgent.decideAction(state, true, legalActions);
           const result = trainingEnv.step(decision.action);
+          const loop = trainingLoopGuardRef.current?.observe(stateKey, decision.action, result.state)
+            ?? { loopDetected: false, penalty: 0 };
+          const shapedReward = result.reward + loop.penalty;
+          const nextLegalActions = trainingEnv.getLegalActions();
           const nextState = encodeDqnState(trainingEnv.level, trainingEnv.player, trainingEnv.crates);
           dqnDecisionCountRef.current += 1;
-          const done = result.solved || result.deadlocked || dqnDecisionCountRef.current >= 180;
+          const done = result.solved || result.deadlocked || loop.loopDetected ||
+            nextLegalActions.length === 0 || dqnDecisionCountRef.current >= 180;
           try {
-            await dqnAgent.learn(state, decision.action, result.reward, nextState, done, trainingEnv.getLegalActions());
+            await dqnAgent.learn(state, decision.action, shapedReward, nextState, done, nextLegalActions);
           } catch {
             inFlight = false;
             if (!cancelled) setTraining(false);
             return;
           }
           if (cancelled) { inFlight = false; return; }
-          episodeRewardRef.current += result.reward;
+          episodeRewardRef.current += shapedReward;
           setSelectedDecision(decision);
-          setLastReward(result.reward);
-          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+          setLastReward(shapedReward);
+          setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked || (!trainingEnv.solved && nextLegalActions.length === 0) });
           if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
-          else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+          else if (result.deadlocked || loop.loopDetected || nextLegalActions.length === 0 || !result.moved) reactGhost("error", "error");
           else reactGhost("move", "move");
           if (done) {
             const completedReward = episodeRewardRef.current;
@@ -631,6 +655,7 @@ export default function App() {
             dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
             setEpsilon(dqnAgent.epsilon);
             trainingEnvRef.current = null;
+            trainingLoopGuardRef.current = null;
             dqnDecisionCountRef.current = 0;
             inFlight = false;
             schedule(16);
@@ -691,41 +716,62 @@ export default function App() {
         trainingEnvRef.current = new SokobanEnvironment(LEVELS[levelIndex]);
         episodeRewardRef.current = 0;
         const fresh = trainingEnvRef.current;
+        trainingLoopGuardRef.current = new EpisodeLoopGuard(fresh.getState());
         setEnv(fresh);
         setSnapshot({ player: { ...fresh.player }, crates: fresh.crates.map(p => ({ ...p })), steps: 0, solved: false, deadlocked: fresh.deadlocked });
         setLastReward(0);
       }
       const trainingEnv = trainingEnvRef.current;
       if (!trainingEnv) return;
+      const legalActions = trainingEnv.getLegalActions();
+      if (legalActions.length === 0) {
+        setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: false, deadlocked: true });
+        reactGhost("error", "error");
+        setEpisodes(value => value + 1);
+        setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
+        agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
+        setEpsilon(agent.epsilon);
+        trainingEnvRef.current = null;
+        trainingLoopGuardRef.current = null;
+        sarsaNextDecisionRef.current = null;
+        schedule();
+        return;
+      }
       const state = trainingEnv.getState();
       const decision = algorithm === "sarsa"
-        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true, trainingEnv.getLegalActions()))
-        : agent.decideAction(state, true, trainingEnv.getLegalActions());
+        ? (sarsaNextDecisionRef.current ?? agent.decideAction(state, true, legalActions))
+        : agent.decideAction(state, true, legalActions);
       sarsaNextDecisionRef.current = null;
       const action = decision.action;
       const result = trainingEnv.step(action);
+      const loop = trainingLoopGuardRef.current?.observe(state, action, result.state)
+        ?? { loopDetected: false, penalty: 0 };
+      const shapedReward = result.reward + loop.penalty;
+      const nextLegalActions = trainingEnv.getLegalActions();
+      const done = result.solved || result.deadlocked || loop.loopDetected ||
+        nextLegalActions.length === 0 || trainingEnv.steps >= 180;
       if (algorithm === "sarsa") {
-        const done = result.solved || result.deadlocked || trainingEnv.steps >= 180;
-        const nextDecision = done ? null : agent.decideAction(result.state, true, trainingEnv.getLegalActions());
-        sarsaAgent.learnOnPolicy(state, action, result.reward, result.state, nextDecision?.action ?? null, done);
+        const nextDecision = done ? null : agent.decideAction(result.state, true, nextLegalActions);
+        sarsaAgent.learnOnPolicy(state, action, shapedReward, result.state, nextDecision?.action ?? null, done);
         sarsaNextDecisionRef.current = nextDecision;
       } else {
-        agent.learn(state, action, result.reward, result.state, result.solved || result.deadlocked, trainingEnv.getLegalActions());
+        agent.learn(state, action, shapedReward, result.state, done, nextLegalActions);
       }
-      episodeRewardRef.current += result.reward;
+      episodeRewardRef.current += shapedReward;
       setSelectedDecision(decision);
-      setLastReward(result.reward);
-      setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked });
+      setLastReward(shapedReward);
+      setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: trainingEnv.solved, deadlocked: trainingEnv.deadlocked || (!trainingEnv.solved && nextLegalActions.length === 0) });
       if (result.solved) { completeLevel(levelIndex); reactGhost("success", "success"); }
-      else if (result.deadlocked || !result.moved) reactGhost("error", "error");
+      else if (result.deadlocked || loop.loopDetected || nextLegalActions.length === 0 || !result.moved) reactGhost("error", "error");
       else reactGhost("move", "move");
-      if (result.solved || result.deadlocked || trainingEnv.steps >= 180) {
+      if (done) {
         const completedReward = episodeRewardRef.current;
         setEpisodes(v => v + 1);
         setHistory(h => [...h.slice(-39), { episode: (h[h.length - 1]?.episode ?? 0) + 1, reward: completedReward }]);
         agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
         setEpsilon(agent.epsilon);
         trainingEnvRef.current = null;
+        trainingLoopGuardRef.current = null;
         sarsaNextDecisionRef.current = null;
       }
 
@@ -741,7 +787,7 @@ export default function App() {
   useEffect(() => {
     if (!aiPlaying || training) return;
     const timer = window.setInterval(() => {
-      if (env.solved || env.deadlocked || env.steps >= 180) {
+      if (env.solved || env.deadlocked || env.getLegalActions().length === 0 || env.steps >= 180) {
         setAiPlaying(false);
         return;
       }
@@ -759,8 +805,8 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [aiPlaying, training, env, agent, algorithm, dqnAgent, sync, completeLevel, levelIndex, animationSpeed, reactGhost]);
 
-  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
-  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
+  const reset = () => { setTraining(false); setAiPlaying(false); trainingEnvRef.current = null; trainingLoopGuardRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); const next = new SokobanEnvironment(LEVELS[levelIndex]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setLastReward(0); };
+  const changeLevel = (index: number) => { if (index < 0 || index > unlockedLevel) return; trainingEnvRef.current = null; trainingLoopGuardRef.current = null; dqnDecisionCountRef.current = 0; episodeRewardRef.current = 0; sarsaNextDecisionRef.current = null; setSelectedDecision(null); setLevelIndex(index); const next = new SokobanEnvironment(LEVELS[index]); setEnv(next); setSnapshot({ player: next.player, crates: next.crates, steps: 0, solved: false, deadlocked: next.deadlocked }); setTraining(false); setAiPlaying(false); };
   const runEvaluation = async () => setEvaluation(algorithm === "dqn" ? await evaluateDqnAgent(dqnAgent, [LEVELS[levelIndex]], 30, 180) : evaluateAgent(agent, [LEVELS[levelIndex]], 30, 180));
   const runComparison = async () => setComparison({ qLearning: evaluateAgent(qAgent, [LEVELS[levelIndex]], 30, 180), sarsa: evaluateAgent(sarsaAgent, [LEVELS[levelIndex]], 30, 180), dqn: await evaluateDqnAgent(dqnAgent, [LEVELS[levelIndex]], 30, 180) });
   const qCount = algorithm === "dqn" ? dqnAgent.model.countParams() : agent.q.size;
@@ -804,7 +850,7 @@ export default function App() {
           {algorithm!=="dqn"&&<div className="parameter"><div><label>Learning rate <em>α</em></label><strong>{alpha.toFixed(2)}</strong></div><input type="range" min="0.01" max="1" step="0.01" value={alpha} onChange={e=>{const value=Number(e.target.value);agent.alpha=value;setAlpha(value)}}/><small>How strongly new information updates its knowledge.</small></div>}{algorithm==="dqn"&&<div className="parameter"><div><label>Optimizer</label><strong>Adam · 0.001</strong></div><small>DQN v0.3 uses a fixed baseline learning rate; optimizer tuning is deferred until the replay/target-network milestone.</small></div>}
           <div className="parameter"><div><label>Discount factor <em>γ</em></label><strong>{gamma.toFixed(2)}</strong></div><input type="range" min="0" max="0.99" step="0.01" value={gamma} onChange={e=>{const value=Number(e.target.value);if(algorithm==="dqn")dqnAgent.gamma=value;else agent.gamma=value;setGamma(value)}}/><small>How much future rewards matter right now.</small></div>
         </div>
-        <div className="panel chart-panel"><div className="panel-head"><div><span className="panel-kicker">Learning progress</span><h3><Activity size={16}/> Episode rewards</h3></div><span className="chart-unit">Reward</span></div><div className="chart-area">{history.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={history}><defs><linearGradient id="rewardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55d9a5" stopOpacity={0.3}/><stop offset="100%" stopColor="#55d9a5" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#23322b" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="episode" tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false} width={30}/><Tooltip contentStyle={{background:"#111a16",border:"1px solid #2c4036",borderRadius:8,color:"#e6f1eb"}}/><Area type="monotone" dataKey="reward" stroke="#55d9a5" fill="url(#rewardFill)" strokeWidth={2} /></AreaChart></ResponsiveContainer>:<div className="empty-chart"><Activity size={22}/><span>Start training to see the agent learn</span></div>}</div><div className="evaluation-controls"><div className="evaluation-actions"><button className="subtle-button" onClick={runEvaluation} disabled={training || aiPlaying}><Activity size={14}/> Evaluate {algorithm==="sarsa"?"SARSA":algorithm==="dqn"?"DQN":"Q-learning"} · 30 runs on this level</button><button className="subtle-button" onClick={runComparison} disabled={training || aiPlaying}><Activity size={14}/> Compare agents on this level</button></div>{evaluation&&<div className="evaluation-results"><div><strong>{Math.round(evaluation.successRate*100)}%</strong><span>Success rate</span></div><div><strong>{evaluation.averageMovesWhenSolved.toFixed(1)}</strong><span>Avg. moves solved</span></div><div><strong>{Math.round(evaluation.deadlockRate*100)}%</strong><span>Deadlock rate</span></div><div><strong>{evaluation.timedOut}</strong><span>Timed out</span></div><small>{evaluation.episodes} greedy episodes · avg reward {evaluation.averageReward.toFixed(1)}</small></div>}{comparison&&<div className="comparison-results"><div className="comparison-heading"><strong>Algorithm comparison</strong><small>30 greedy episodes each · {LEVELS[levelIndex].name}</small></div><div className="comparison-grid"><div><b>Q-learning</b><strong>{Math.round(comparison.qLearning.successRate*100)}%</strong><small>{comparison.qLearning.solved}/{comparison.qLearning.episodes} solved</small></div><div><b>SARSA</b><strong>{Math.round(comparison.sarsa.successRate*100)}%</strong><small>{comparison.sarsa.solved}/{comparison.sarsa.episodes} solved</small></div><div><b>DQN</b><strong>{Math.round(comparison.dqn.successRate*100)}%</strong><small>{comparison.dqn.solved}/{comparison.dqn.episodes} solved</small></div></div><div className="comparison-foot"><span>Deadlock Q/SARSA/DQN: {Math.round(comparison.qLearning.deadlockRate*100)}% / {Math.round(comparison.sarsa.deadlockRate*100)}% / {Math.round(comparison.dqn.deadlockRate*100)}%</span><span>Avg. solved moves Q/SARSA/DQN: {comparison.qLearning.averageMovesWhenSolved.toFixed(1)} / {comparison.sarsa.averageMovesWhenSolved.toFixed(1)} / {comparison.dqn.averageMovesWhenSolved.toFixed(1)}</span></div></div>}</div></div>
+        <div className="panel chart-panel"><div className="panel-head"><div><span className="panel-kicker">Learning progress</span><h3><Activity size={16}/> Episode rewards</h3></div><span className="chart-unit">Reward</span></div><div className="chart-area">{history.length?<ResponsiveContainer width="100%" height="100%"><AreaChart data={history}><defs><linearGradient id="rewardFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#55d9a5" stopOpacity={0.3}/><stop offset="100%" stopColor="#55d9a5" stopOpacity={0}/></linearGradient></defs><CartesianGrid stroke="#23322b" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="episode" tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false}/><YAxis tick={{fill:"#718078",fontSize:10}} axisLine={false} tickLine={false} width={30}/><Tooltip contentStyle={{background:"#111a16",border:"1px solid #2c4036",borderRadius:8,color:"#e6f1eb"}}/><Area type="monotone" dataKey="reward" stroke="#55d9a5" fill="url(#rewardFill)" strokeWidth={2} /></AreaChart></ResponsiveContainer>:<div className="empty-chart"><Activity size={22}/><span>Start training to see the agent learn</span></div>}</div><div className="evaluation-controls"><div className="evaluation-actions"><button className="subtle-button" onClick={runEvaluation} disabled={training || aiPlaying}><Activity size={14}/> Evaluate {algorithm==="sarsa"?"SARSA":algorithm==="dqn"?"DQN":"Q-learning"} · 30 runs on this level</button><button className="subtle-button" onClick={runComparison} disabled={training || aiPlaying}><Activity size={14}/> Compare agents on this level</button></div>{evaluation&&<div className="evaluation-results"><div><strong>{Math.round(evaluation.successRate*100)}%</strong><span>Success rate</span></div><div><strong>{evaluation.averageMovesWhenSolved.toFixed(1)}</strong><span>Avg. moves solved</span></div><div><strong>{Math.round(evaluation.deadlockRate*100)}%</strong><span>Deadlock rate</span></div><div><strong>{evaluation.looped}</strong><span>Loops</span></div><div><strong>{evaluation.timedOut}</strong><span>Timed out</span></div><small>{evaluation.episodes} greedy episodes · {evaluation.looped} loops detected · avg reward {evaluation.averageReward.toFixed(1)}</small></div>}{comparison&&<div className="comparison-results"><div className="comparison-heading"><strong>Algorithm comparison</strong><small>30 greedy episodes each · {LEVELS[levelIndex].name}</small></div><div className="comparison-grid"><div><b>Q-learning</b><strong>{Math.round(comparison.qLearning.successRate*100)}%</strong><small>{comparison.qLearning.solved}/{comparison.qLearning.episodes} solved</small></div><div><b>SARSA</b><strong>{Math.round(comparison.sarsa.successRate*100)}%</strong><small>{comparison.sarsa.solved}/{comparison.sarsa.episodes} solved</small></div><div><b>DQN</b><strong>{Math.round(comparison.dqn.successRate*100)}%</strong><small>{comparison.dqn.solved}/{comparison.dqn.episodes} solved</small></div></div><div className="comparison-foot"><span>Deadlock Q/SARSA/DQN: {Math.round(comparison.qLearning.deadlockRate*100)}% / {Math.round(comparison.sarsa.deadlockRate*100)}% / {Math.round(comparison.dqn.deadlockRate*100)}%</span><span>Loops Q/SARSA/DQN: {comparison.qLearning.looped} / {comparison.sarsa.looped} / {comparison.dqn.looped}</span><span>Avg. solved moves Q/SARSA/DQN: {comparison.qLearning.averageMovesWhenSolved.toFixed(1)} / {comparison.sarsa.averageMovesWhenSolved.toFixed(1)} / {comparison.dqn.averageMovesWhenSolved.toFixed(1)}</span></div></div>}</div></div>
         <div className="panel q-panel"><div className="panel-head"><div><span className="panel-kicker">Current position</span><h3><Cpu size={16}/> Action values · Q(s,a)</h3></div><span className="chart-unit">{algorithm === "dqn" ? "Neural network" : "Q-table"}</span></div><div className="q-bars">{(["UP","RIGHT","DOWN","LEFT"] as const).map((name,i)=><div className="q-row" key={name}><span>{name}</span><div className="q-track"><i style={{width:`${Math.max(3,Math.min(100,(qValues[[0,3,1,2][i]]+2)/5*100))}%`}}/></div><b>{qValues[[0,3,1,2][i]].toFixed(2)}</b></div>)}</div><p className="q-note">Higher Q-values mean the agent expects more long-term reward from that action.</p>{selectedDecision&&<div className="decision-summary"><div className="decision-head"><span>Latest decision</span><b className={selectedDecision.mode}>{selectedDecision.mode==="explore"?"Exploration":"Exploitation"}</b></div><div className="decision-action"><strong>{selectedDecision.action.toUpperCase()}</strong><span>Q-value {selectedDecision.qValue.toFixed(2)}</span></div><p>{selectedDecision.mode==="explore"?"The agent tried a random action to gather experience.":"The agent selected its highest-valued action based on current knowledge."}{selectedDecision.mode==="explore"?" Its current best-known action is "+selectedDecision.bestAction.toUpperCase()+" ("+selectedDecision.bestQValue.toFixed(2)+").":""}</p><div className="decision-alternatives"><span>Other options</span>{selectedDecision.alternatives.slice(0,2).map(item=><small key={item.action}>{item.action.toUpperCase()} · {item.value.toFixed(2)}</small>)}</div></div>}</div>
       </aside>
     </section>
@@ -828,9 +874,9 @@ export default function App() {
               <li><span className="learning-step-number">02</span><div className="learning-step-copy"><strong>Choose a move</strong><p>Move up, down, left, or right. The move is the <em>action</em>. The game filters out moves that are not legal.</p></div></li>
               <li><span className="learning-step-number">03</span><div className="learning-step-copy"><strong>Get feedback</strong><p>The game changes the board and gives a <em>reward</em>: helpful progress is encouraged, bad outcomes are discouraged.</p></div></li>
               <li><span className="learning-step-number">04</span><div className="learning-step-copy"><strong>Learn from it</strong><p>The agent updates its estimate of how useful that action was in that situation.</p></div></li>
-              <li><span className="learning-step-number">05</span><div className="learning-step-copy"><strong>Try again</strong><p>The next move starts another cycle. A sequence of moves until solved, stuck, or the step limit is an <em>episode</em>.</p></div></li>
+              <li><span className="learning-step-number">05</span><div className="learning-step-copy"><strong>Try again</strong><p>The next move starts another cycle. A sequence of moves until solved, stuck, a repeated loop is detected, or the step limit is an <em>episode</em>.</p></div></li>
             </ol></section>
-            <section className="guide-section"><h3>What counts as a good or bad result?</h3><ul><li><strong>Solve the puzzle:</strong> a large positive reward.</li><li><strong>Push a crate closer to a goal:</strong> a positive progress reward.</li><li><strong>Push a crate farther from its nearest goal:</strong> a negative progress reward.</li><li><strong>Make an ordinary move:</strong> a small cost, so wandering forever is not attractive.</li><li><strong>Reach a detected deadlock:</strong> a strong penalty; that training episode ends.</li></ul><p>These rewards are guidance, not a complete plan. The distance-based crate reward is a simple hint and can be imperfect in puzzles where a crate must temporarily move away from a goal.</p></section>
+            <section className="guide-section"><h3>What counts as a good or bad result?</h3><ul><li><strong>Solve the puzzle:</strong> a large positive reward.</li><li><strong>Push a crate closer to a goal:</strong> a positive progress reward.</li><li><strong>Push a crate farther from its nearest goal:</strong> a negative progress reward.</li><li><strong>Make an ordinary move:</strong> a small cost, so wandering forever is not attractive.</li><li><strong>Reach a detected deadlock:</strong> a strong penalty; that training episode ends.</li><li><strong>Repeat the same state-action transition:</strong> a loop penalty; the episode ends and evaluation records the loop.</li></ul><p>These rewards are guidance, not a complete plan. The distance-based crate reward is a simple hint and can be imperfect in puzzles where a crate must temporarily move away from a goal.</p></section>
             <section className="guide-section"><h3>Explore or use what you know?</h3><p>At first, the agent needs to <strong>explore</strong>: it sometimes tries a random legal move to gather experience. At other times it <strong>exploits</strong>: it chooses the move it currently believes is best. The Exploration (ε) setting controls how often it takes a random action. CrateMind gradually lowers this value during training, so the agent usually explores more early and uses what it has learned more later.</p><p>The action values shown in the dashboard are the agent's estimates of future reward for each move. They are <strong>not percentages or probabilities</strong>. A higher value means “this move currently looks more promising to me.”</p></section>
             <section className="guide-section"><h3>Three ways the agents learn</h3><div className="guide-grid algorithm-guide-grid"><div><strong>Q-learning · a score table</strong><span>Stores scores for situations it has seen. It learns toward the best estimated next move, even if it did not actually choose that move.</span></div><div><strong>SARSA · a score table</strong><span>Also stores scores, but learns from the next move it actually chose. That makes its learning follow its real behaviour more closely.</span></div><div><strong>DQN · a neural network</strong><span>Instead of remembering a separate table entry for every board arrangement, a small neural network looks at the board layout and estimates scores for the four moves.</span></div></div><p>Q-learning and SARSA are often easier to learn on small, discrete puzzles like these. DQN can generalize through a neural network, but it is more complicated to train and is not automatically better.</p></section>
             <section className="guide-section"><h3>Why is DQN currently weaker?</h3><p>The current DQN is an intentionally simple <strong>v0.3 baseline</strong>. It updates its neural network immediately after each move using that single recent experience. It does not yet have <strong>experience replay</strong> (a memory that lets it learn from a varied mix of past moves) or a <strong>target network</strong> (a steadier reference for learning targets). Without these stabilizers, consecutive moves are highly related and learning can become noisy or forgetful.</p><p>Those two stabilizers are planned for v0.4. So a weaker DQN result is useful evidence about this early implementation—not proof that neural networks are always worse at Sokoban.</p></section>

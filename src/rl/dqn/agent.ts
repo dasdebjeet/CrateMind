@@ -3,6 +3,7 @@ import type { Action } from "../../game/types";
 import { SokobanEnvironment } from "../../game/environment";
 import { ACTIONS } from "../qLearning";
 import type { AgentDecision } from "../qLearning";
+import { EpisodeLoopGuard } from "../loopGuard";
 import { DQN_STATE_SIZE, encodeDqnState } from "./stateEncoder";
 
 export type DqnTrainingResult = {
@@ -10,6 +11,7 @@ export type DqnTrainingResult = {
   steps: number;
   solved: boolean;
   deadlocked: boolean;
+  loopDetected: boolean;
   averageLoss: number;
 };
 
@@ -19,7 +21,7 @@ export function computeDqnTarget(
   done: boolean,
   gamma: number
 ) {
-  return done ? reward : reward + gamma * Math.max(...nextValues);
+  return done || nextValues.length === 0 ? reward : reward + gamma * Math.max(...nextValues);
 }
 
 /** Browser-side online DQN baseline. Replay and target networks are v0.4. */
@@ -56,9 +58,10 @@ export class DqnAgent {
   }
 
   decideAction(state: Float32Array, explore = true, legalActions: readonly Action[] = ACTIONS): AgentDecision {
+    if (legalActions.length === 0) throw new Error("Cannot choose an action when no legal actions are available");
     const values = this.predictQValues(state);
     const legalIndices = ACTIONS.map((action, index) => legalActions.includes(action) ? index : -1).filter(index => index >= 0);
-    const candidates = legalIndices.length ? legalIndices : ACTIONS.map((_, index) => index);
+    const candidates = legalIndices;
     let bestIndex = candidates[0];
     for (const index of candidates.slice(1)) {
       if (values[index] > values[bestIndex]) bestIndex = index;
@@ -122,23 +125,35 @@ export class DqnAgent {
     let reward = 0;
     let totalLoss = 0;
     let decisions = 0;
+    let loopDetected = false;
+    const loopGuard = new EpisodeLoopGuard(env.getState());
 
     while (decisions < maxSteps && !env.solved && !env.deadlocked) {
-      const action = this.chooseAction(state, true, env.getLegalActions());
+      const legalActions = env.getLegalActions();
+      if (legalActions.length === 0) break;
+      const stateKey = env.getState();
+      const action = this.chooseAction(state, true, legalActions);
       const result = env.step(action);
+      const loop = loopGuard.observe(stateKey, action, result.state);
+      const shapedReward = result.reward + loop.penalty;
       const nextState = encodeDqnState(env.level, env.player, env.crates);
-      const done = result.solved || result.deadlocked || decisions + 1 >= maxSteps;
-      totalLoss += await this.learn(state, action, result.reward, nextState, done, env.getLegalActions());
-      reward += result.reward;
+      const nextLegalActions = env.getLegalActions();
+      const done = result.solved || result.deadlocked || loop.loopDetected ||
+        nextLegalActions.length === 0 || decisions + 1 >= maxSteps;
+      totalLoss += await this.learn(state, action, shapedReward, nextState, done, nextLegalActions);
+      reward += shapedReward;
       decisions += 1;
       state = nextState;
+      loopDetected = loop.loopDetected;
+      if (loopDetected) break;
     }
 
     return {
       reward,
       steps: decisions,
       solved: env.solved,
-      deadlocked: env.deadlocked,
+      deadlocked: env.deadlocked || (!env.solved && env.getLegalActions().length === 0),
+      loopDetected,
       averageLoss: decisions ? totalLoss / decisions : 0
     };
   }
