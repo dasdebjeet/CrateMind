@@ -1,13 +1,15 @@
 # CrateMind documentation
 
-Welcome to the CrateMind user guide. CrateMind is a browser-based 3D Sokoban game with a tabular Q-learning lab.
+CrateMind is a browser-based 3D Sokoban game for exploring reinforcement learning.
 
-## Guides
+## User guides
 
-- [Getting started](GETTING_STARTED.md) — launch the app and understand the workspace.
-- [How to play](GAMEPLAY.md) — controls, levels, goals, and AI playback.
-- [Reinforcement learning lab](REINFORCEMENT_LEARNING.md) — episodes, Q-values, and the ε / α / γ parameters.
-- [Troubleshooting](TROUBLESHOOTING.md) — common setup and gameplay issues.
-- [Feature branch cleanup register](BRANCH_CLEANUP.md) — merged branches awaiting deletion.
+- [Beginner guide](BEGINNER_GUIDE.md) — how to play and understand the learning agents.
+- [Troubleshooting](TROUBLESHOOTING.md) — common local setup and gameplay issues.
 
-For development commands and contribution workflow, see the repository [README](../README.md).
+## Technical notes
+
+- [DQN design](DQN_DESIGN.md) — the browser-side DQN baseline and its limitations.
+- [Agent evaluation](AGENT_EVALUATION.md) — how learned policies are evaluated and compared.
+
+For installation, development commands, tests, and release workflow, see the repository [README](../README.md).
