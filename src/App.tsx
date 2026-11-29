@@ -608,6 +608,8 @@ export default function App() {
           if (!trainingEnv) { inFlight = false; return; }
           const legalActions = trainingEnv.getLegalActions();
           if (legalActions.length === 0) {
+            setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: false, deadlocked: true });
+            reactGhost("error", "error");
             setEpisodes(value => value + 1);
             setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
             dqnAgent.epsilon = Math.max(0.03, dqnAgent.epsilon * 0.992);
@@ -723,6 +725,8 @@ export default function App() {
       if (!trainingEnv) return;
       const legalActions = trainingEnv.getLegalActions();
       if (legalActions.length === 0) {
+        setSnapshot({ player: { ...trainingEnv.player }, crates: trainingEnv.crates.map(p => ({ ...p })), steps: trainingEnv.steps, solved: false, deadlocked: true });
+        reactGhost("error", "error");
         setEpisodes(value => value + 1);
         setHistory(current => [...current.slice(-39), { episode: (current[current.length - 1]?.episode ?? 0) + 1, reward: episodeRewardRef.current }]);
         agent.epsilon = Math.max(0.03, agent.epsilon * 0.992);
