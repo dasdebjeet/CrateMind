@@ -7,37 +7,39 @@ const { version: packageVersion } = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8")
 ) as { version: string };
 
-function resolveAppVersion(): string {
-  let description = "";
+function readGitValue(args: string[]): string {
   try {
-    description = execFileSync(
-      "git",
-      ["describe", "--tags", "--match", "v[0-9]*", "--long", "--dirty"],
-      { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
-    ).trim();
+    return execFileSync("git", args, {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"]
+    }).trim();
   } catch {
-    // A repository without release tags uses its commit SHA below.
+    return "";
   }
+}
 
+function resolveAppVersion(): string {
+  const description = readGitValue([
+    "describe", "--tags", "--match", "v[0-9]*", "--long", "--dirty"
+  ]);
   const tagged = description.match(/^v?(\d+\.\d+\.\d+)-(\d+)-g([0-9a-f]+)(-dirty)?$/i);
+
   if (tagged) {
     const [, baseVersion, distance, sha, dirty] = tagged;
+    const branch = process.env.GITHUB_REF_NAME || readGitValue(["branch", "--show-current"]);
+
+    // Production is a release channel: routine commits and merges must not
+    // change the public version until a new release tag is created.
+    if (branch === "main") return baseVersion;
     if (distance === "0" && !dirty) return baseVersion;
     return `${baseVersion}-dev.${distance}+${sha}${dirty ? ".dirty" : ""}`;
   }
 
-  try {
-    const hash = execFileSync("git", ["rev-parse", "--short=7", "HEAD"], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"]
-    }).trim();
-    return `${packageVersion}-dev+${hash}`;
-  } catch {
-    return packageVersion;
-  }
+  const hash = readGitValue(["rev-parse", "--short=7", "HEAD"]);
+  return hash ? `${packageVersion}-dev+${hash}` : packageVersion;
 }
 
-const appVersion = resolveAppVersion();
+const appVersion = process.env.APP_VERSION?.trim() || resolveAppVersion();
 
 export default defineConfig({
   base: "/CrateMind/",
